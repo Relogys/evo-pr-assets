@@ -557,21 +557,22 @@ body {
   min-width: 0;
   background: var(--black);
   color: var(--white);
-  padding: 0 36px 0 48px;
+  padding: 0 46px 0 48px;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 22px;
 }
 .ftr-item {
   display: inline-flex;
   align-items: baseline;
-  gap: 9px;
+  gap: 8px;
   flex: none;
   white-space: nowrap;
 }
 .ftr-item.ftr-branch {
-  flex: 0 1 235px;
-  min-width: 0;
+  flex: 0 1 270px;
+  min-width: 140px;
+  overflow: hidden;
 }
 .ftr-lbl {
   font-family: "Chakra Petch", sans-serif;
@@ -585,10 +586,12 @@ body {
   font-size: 14px;
   font-weight: 600;
   color: var(--white);
+  white-space: nowrap;
+}
+.ftr-branch .ftr-val {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 260px;
 }
 .ftr-val.hi { color: var(--blue-hi); }
 .ftr-val.muted { color: rgba(255, 255, 255, 0.72); }
