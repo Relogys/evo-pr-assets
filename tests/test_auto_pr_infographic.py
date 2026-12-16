@@ -61,7 +61,7 @@ class TestAutoPrInfographic(unittest.TestCase):
             "before": "旧版阻塞主循环",
             "after": "新版后台单飞",
             "changes": ["match_recording：后台开录"],
-            "checks": ["代码复核: 已核实", "Red-on-base: 通过", "性能: 异步卸载"],
+            "checks": ["独立审计: 通过", "Red-on-base: 通过", "性能: 异步卸载"],
         }
         body1 = f"## 信息图\n\n<!-- PR_INFOGRAPHIC -->\n<!-- PR_INFOGRAPHIC_SPEC\n{json.dumps(spec1, ensure_ascii=False)}\n-->"
         pr = {"user": {"login": "google-labs-stitch[bot]"}, "body": body1, "title": "t"}
@@ -107,7 +107,7 @@ class TestAutoPrInfographic(unittest.TestCase):
             "before": "主循环同步阻塞",
             "after": "后台单飞且超时中止",
             "changes": ["match_recording：异步开录"],
-            "checks": ["代码复核: 已核实", "Red-on-base: 通过", "性能: 异步卸载"],
+            "checks": ["独立审计: 通过", "Red-on-base: 通过", "性能: 异步卸载"],
         }
         all_state = {
             "Relogys/Evo#11": {
