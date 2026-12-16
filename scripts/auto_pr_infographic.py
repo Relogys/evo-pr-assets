@@ -247,6 +247,15 @@ def find_reusable_spec_from_state(
     return None, None
 
 
+def format_pr_stats(pr: dict[str, Any]) -> str:
+    changed = pr.get("changed_files")
+    adds = pr.get("additions")
+    dels = pr.get("deletions")
+    if changed is None or adds is None or dels is None:
+        return ""
+    return f"{changed} 文件 · +{adds} / -{dels}"
+
+
 def evaluate_pr_action(
     pr: dict[str, Any],
     state_entry: dict[str, Any] | None,
@@ -257,7 +266,11 @@ def evaluate_pr_action(
     has_gemini_key: bool = False,
     allowed_authors: frozenset[str] = ALLOWED_AUTHORS,
 ) -> tuple[str, str, dict[str, Any]]:
-    """决定单个 PR 的处理动作 零浪费保护 并自动修正 Fork 提主仓带来的旧编号错配"""
+    """决定单个 PR 的处理动作 零浪费保护 支持新提交 0 Token 追平 DIFF 与 Fork 编号错配重标"""
+    pr_state = str(pr.get("state") or "open").strip().lower()
+    if pr_state != "open" and not force:
+        return "skip", "pr_not_open", {"state": pr_state}
+
     author = str((pr.get("user") or {}).get("login") or "").strip().lower()
     if author not in allowed_authors:
         return "skip", "author_not_allowed", {"author": author}
@@ -269,6 +282,7 @@ def evaluate_pr_action(
         return "skip", "no_placeholder", {}
 
     pr_num = int(pr.get("number") or 0)
+    pr_head_sha = str((pr.get("head") or {}).get("sha") or "").strip()
     expected_path = asset_rel_path(repo_full_name, pr_num) if repo_full_name and pr_num else ""
     rendered_block_text = rendered_match.group(0) if rendered_match else ""
     rendered_path = extract_rendered_asset_path(rendered_block_text)
@@ -277,6 +291,8 @@ def evaluate_pr_action(
 
     has_bp_tag, bp_spec, bp_hash = extract_blueprint_spec(body)
     state_entry = state_entry or {}
+    saved_head_sha = str(state_entry.get("head_sha") or "").strip()
+    saved_stats = str(state_entry.get("stats") or "").strip()
 
     if has_bp_tag:
         if bp_spec is None:
@@ -287,6 +303,14 @@ def evaluate_pr_action(
             if start_meta.get("mode") == "manual":
                 return "skip", "manual_override_preserved", {}
             if start_meta.get("spec") == bp_hash:
+                if pr_head_sha and pr_head_sha != saved_head_sha:
+                    return "check_stats", "spec", {
+                        "spec": bp_spec,
+                        "spec_hash": bp_hash,
+                        "input_hash": input_hash,
+                        "start_meta": f"spec={bp_hash}",
+                        "prev_stats": saved_stats,
+                    }
                 return "skip", "spec_up_to_date", {}
         if not force and not path_mismatch and state_entry.get("input_hash") == input_hash and state_entry.get("status") != "ok":
             return "skip", "prev_failed_same_spec", {"input_hash": input_hash}
@@ -297,8 +321,23 @@ def evaluate_pr_action(
             "start_meta": f"spec={bp_hash}",
         }
 
-    # 无蓝图场景 路径与本 PR 匹配且已贴图则锁定 不因后续追加 commit 重复消耗 Token
+    # 无蓝图且已贴图场景 仅在有新提交且账本存有脱敏 spec 时 0 Token 核对 DIFF 数值
     if rendered_match and not force and not path_mismatch:
+        start_meta = parse_start_meta(rendered_match.group(1) or "")
+        if start_meta.get("mode") == "manual":
+            return "skip", "manual_override_preserved", {}
+        if (
+            pr_head_sha
+            and pr_head_sha != saved_head_sha
+            and state_entry.get("status") == "ok"
+            and isinstance(state_entry.get("spec"), dict)
+        ):
+            return "check_stats", "refresh_stats", {
+                "spec": state_entry["spec"],
+                "input_hash": str(state_entry.get("input_hash") or ""),
+                "start_meta": "mode=auto",
+                "prev_stats": saved_stats,
+            }
         return "skip", "already_rendered", {}
 
     # 优先尝试 0-Token 复用 Fork 已生成的脱敏 spec 如 Relogys/Evo#11 -> Evo-Apex/Evo#169
@@ -569,7 +608,7 @@ def main() -> None:
                 force=args.force,
                 has_gemini_key=bool(gemini_key),
             )
-            if action != "render":
+            if action not in ("render", "check_stats"):
                 print(f"[SKIP] {key}: {mode}")
                 author = str((pr_summary.get("user") or {}).get("login") or "").strip().lower()
                 raw_body = str(pr_summary.get("body") or "")
@@ -578,17 +617,41 @@ def main() -> None:
                     footer_cleanup_jobs.append({"repo": repo_name, "pr": pr_num, "key": key})
                 continue
 
-            print(f"[PLAN] {key}: mode={mode} input_hash={info['input_hash']}")
+            print(f"[PLAN] {key}: action={action} mode={mode} input_hash={info['input_hash']}")
             if args.dry_run:
                 continue
 
-            pr_detail, files, commit_titles = fetch_pr_context(repo_name, pr_num, token)
+            if action == "check_stats":
+                pr_detail = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{pr_num}", token)
+                files, commit_titles = [], []
+                live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
+                live_stats = format_pr_stats(pr_detail)
+                now_iso = datetime.now(timezone.utc).isoformat()
+                prev_stats = str(info.get("prev_stats") or "").strip()
+                # 兼容旧账本或纯 rebase 场景 仅补记 head_sha 与 stats 不做无谓重绘
+                if not prev_stats or live_stats == prev_stats:
+                    entry = dict(state.get(key) or {})
+                    entry["head_sha"] = live_head_sha
+                    if live_stats:
+                        entry["stats"] = live_stats
+                    entry["updated_at"] = now_iso
+                    state[key] = entry
+                    state_dirty = True
+                    reason_tag = "backfill_stats" if not prev_stats else "stats_unchanged"
+                    print(f"[SKIP] {key}: {reason_tag} ({live_stats})")
+                    continue
+                print(f"[DIFF-CHANGED] {key}: {prev_stats} -> {live_stats} (0-Token 重绘)")
+            else:
+                pr_detail, files, commit_titles = fetch_pr_context(repo_name, pr_num, token)
+                live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
+                live_stats = format_pr_stats(pr_detail)
+                now_iso = datetime.now(timezone.utc).isoformat()
+
             rel_png = asset_rel_path(repo_name, pr_num)
             out_png = REPO_ROOT / rel_png
-            now_iso = datetime.now(timezone.utc).isoformat()
 
             try:
-                if mode in ("spec", "reuse"):
+                if mode in ("spec", "reuse", "refresh_stats"):
                     raw_spec_to_save = info["spec"]
                     spec = finalize_spec_from_pr(raw_spec_to_save, pr_detail)
                     fit_val = render_png(spec, out_png)
@@ -651,6 +714,8 @@ def main() -> None:
                 "status": "ok",
                 "asset_path": rel_png,
                 "branch": str((pr_detail.get("head") or {}).get("ref") or "").strip(),
+                "head_sha": live_head_sha,
+                "stats": live_stats,
                 "spec": reusable_fields,
                 "updated_at": now_iso,
             }

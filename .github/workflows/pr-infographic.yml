@@ -1,9 +1,11 @@
 name: Auto PR Infographic
 
-# 此处有意为之 仅允许定时与手动触发 绝不挂载 pull_request 或 pull_request_target 保护 Secrets
+# 此处有意为之 仅允许定时 手动与受信任 repository_dispatch 触发 绝不挂载 pull_request 或 pull_request_target 保护 Secrets
 on:
   schedule:
     - cron: "*/30 * * * *"
+  repository_dispatch:
+    types: [pr-infographic]
   workflow_dispatch:
     inputs:
       repo:
@@ -53,9 +55,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           ASSETS_REPO: ${{ github.repository }}
-          INPUT_REPO: ${{ github.event.inputs.repo }}
-          INPUT_PR: ${{ github.event.inputs.pr_number }}
-          INPUT_FORCE: ${{ github.event.inputs.force }}
+          INPUT_REPO: ${{ github.event.inputs.repo || github.event.client_payload.repo }}
+          INPUT_PR: ${{ github.event.inputs.pr_number || github.event.client_payload.pr_number }}
+          INPUT_FORCE: ${{ github.event.inputs.force || github.event.client_payload.force }}
         shell: pwsh
         run: |
           $argsList = @("scripts/auto_pr_infographic.py", "--push")

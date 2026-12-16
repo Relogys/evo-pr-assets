@@ -164,6 +164,62 @@ class TestAutoPrInfographic(unittest.TestCase):
         )
         self.assertEqual((a3, m3), ("skip", "already_rendered"))
 
+    def test_new_commit_checks_stats_zero_token_and_respects_manual_and_closed(self) -> None:
+        saved_spec = {
+            "kicker": "RECORDING",
+            "title": "录像异步卸载",
+            "module": "录像模块",
+            "before": "旧阻塞",
+            "after": "新异步",
+            "changes": ["match_recording：异步", "obs_engine：超时", "tests：测试"],
+            "metrics": [
+                {"value": "502ms → <10ms", "label": "耗时", "accent": True},
+                {"value": "fail-closed", "label": "中止", "accent": False},
+                {"value": "单飞锁", "label": "并发", "accent": False},
+            ],
+            "specs": [
+                {"key": "策略", "value": "中止"},
+                {"key": "锁", "value": "单飞"},
+                {"key": "边界", "value": "零依赖"},
+            ],
+            "checks": ["独立审计: 通过", "Red-on-base: 通过", "性能: 异步卸载"],
+            "note": "CI 绿",
+        }
+        body_auto = (
+            "## 信息图\n\n"
+            "<!-- PR_INFOGRAPHIC:START mode=auto -->\n"
+            "![PR #169 信息图](https://raw.githubusercontent.com/Relogys/evo-pr-assets/sha1/evo-apex/evo/pr_169.png)\n"
+            "<!-- PR_INFOGRAPHIC:END -->\n"
+        )
+        state_entry = {
+            "status": "ok",
+            "head_sha": "aaa111",
+            "stats": "5 文件 · +805 / -64",
+            "input_hash": "gemini:abc",
+            "spec": saved_spec,
+        }
+        pr_same = {"number": 169, "state": "open", "user": {"login": "Relogys"}, "head": {"sha": "aaa111"}, "body": body_auto}
+        a1, m1, _ = auto_mod.evaluate_pr_action(pr_same, state_entry, repo_full_name="Evo-Apex/Evo", has_gemini_key=False)
+        self.assertEqual((a1, m1), ("skip", "already_rendered"))
+
+        pr_new_commit = dict(pr_same, head={"sha": "bbb222"})
+        a2, m2, info2 = auto_mod.evaluate_pr_action(
+            pr_new_commit, state_entry, repo_full_name="Evo-Apex/Evo", has_gemini_key=False
+        )
+        self.assertEqual((a2, m2), ("check_stats", "refresh_stats"))
+        self.assertEqual(info2["prev_stats"], "5 文件 · +805 / -64")
+        self.assertEqual(info2["spec"], saved_spec)
+
+        # mode=manual 绝不被覆盖
+        pr_manual = dict(pr_new_commit, body=body_auto.replace("mode=auto", "mode=manual"))
+        a3, m3, _ = auto_mod.evaluate_pr_action(pr_manual, state_entry, repo_full_name="Evo-Apex/Evo", has_gemini_key=False)
+        self.assertEqual((a3, m3), ("skip", "manual_override_preserved"))
+
+        # 已关闭 PR 跳过
+        pr_closed = dict(pr_new_commit, state="closed")
+        a4, m4, _ = auto_mod.evaluate_pr_action(pr_closed, state_entry, repo_full_name="Evo-Apex/Evo", has_gemini_key=False)
+        self.assertEqual((a4, m4), ("skip", "pr_not_open"))
+
     def test_leak_guard_blocks_internal_id(self) -> None:
         with self.assertRaises(render_mod.InfographicError):
             render_mod.check_leaks([("title", "修复 M-061 坑位")])
