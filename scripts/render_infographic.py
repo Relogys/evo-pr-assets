@@ -837,7 +837,8 @@ def build_html(spec: dict) -> str:
         cells = []
         for m in metrics:
             cls = "kpi-cell accent" if m["accent"] else "kpi-cell"
-            val_html = html.escape(m["value"]).replace("→", '<span class="kpi-arrow">→</span>')
+            norm_val = re.sub(r"\s*->\s*", " → ", m["value"])
+            val_html = html.escape(norm_val).replace("→", '<span class="kpi-arrow">→</span>')
             cells.append(
                 f'<div class="{cls}">'
                 f'<div class="kpi-val">{val_html}</div>'

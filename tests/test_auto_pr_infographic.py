@@ -100,6 +100,70 @@ class TestAutoPrInfographic(unittest.TestCase):
         a3, m3, _ = auto_mod.evaluate_pr_action(pr_done, None, has_gemini_key=True)
         self.assertEqual((a3, m3), ("skip", "already_rendered"))
 
+    def test_fork_promoted_to_upstream_reuses_spec_zero_token(self) -> None:
+        fork_spec = {
+            "title": "异步开录轮询与配置锁安全加固",
+            "module": "录像模块",
+            "before": "主循环同步阻塞",
+            "after": "后台单飞且超时中止",
+            "changes": ["match_recording：异步开录"],
+            "checks": ["代码复核: 已核实", "Red-on-base: 通过", "性能: 异步卸载"],
+        }
+        all_state = {
+            "Relogys/Evo#11": {
+                "status": "ok",
+                "asset_path": "relogys/evo/pr_11.png",
+                "branch": "stitch/offload-recorder",
+                "spec": fork_spec,
+            }
+        }
+        # 情况 1: Hark 复制了带旧图的正文 relogys/evo/pr_11.png 到主仓 #169 必须识别错配并 0 Token 重标
+        pr_copied_img = {
+            "number": 169,
+            "user": {"login": "Relogys"},
+            "title": "录像：异步卸载",
+            "head": {"ref": "stitch/offload-recorder"},
+            "body": (
+                "## 信息图\n\n"
+                "<!-- PR_INFOGRAPHIC:START mode=auto -->\n"
+                "![PR #11 信息图](https://raw.githubusercontent.com/Relogys/evo-pr-assets/sha1/relogys/evo/pr_11.png)\n"
+                "<!-- PR_INFOGRAPHIC:END -->\n"
+            ),
+        }
+        a1, m1, info1 = auto_mod.evaluate_pr_action(
+            pr_copied_img, None, repo_full_name="Evo-Apex/Evo", all_state=all_state, has_gemini_key=False
+        )
+        self.assertEqual((a1, m1), ("render", "reuse"))
+        self.assertEqual(info1["source_key"], "Relogys/Evo#11")
+        self.assertEqual(info1["spec"], fork_spec)
+
+        # 情况 2: Hark 保留占位并在审查记录里链接了 fork PR 链接 同样 0 Token 复用
+        pr_with_link = {
+            "number": 169,
+            "user": {"login": "Relogys"},
+            "title": "录像：异步卸载",
+            "head": {"ref": "other-branch"},
+            "body": "## 信息图\n\n<!-- PR_INFOGRAPHIC -->\n\n## 审查记录\n- fork 审查 PR：https://github.com/Relogys/Evo/pull/11\n",
+        }
+        a2, m2, info2 = auto_mod.evaluate_pr_action(
+            pr_with_link, None, repo_full_name="Evo-Apex/Evo", all_state=all_state, has_gemini_key=False
+        )
+        self.assertEqual((a2, m2), ("render", "reuse"))
+        self.assertEqual(info2["source_key"], "Relogys/Evo#11")
+
+        # 替换后路径变为 evo-apex/evo/pr_169.png 再次扫描必须跳过
+        patched = auto_mod.patch_pr_body(
+            pr_copied_img["body"],
+            "https://raw.githubusercontent.com/Relogys/evo-pr-assets/sha2/evo-apex/evo/pr_169.png",
+            169,
+            start_meta="mode=auto",
+        )
+        pr_done = dict(pr_copied_img, body=patched)
+        a3, m3, _ = auto_mod.evaluate_pr_action(
+            pr_done, None, repo_full_name="Evo-Apex/Evo", all_state=all_state, has_gemini_key=False
+        )
+        self.assertEqual((a3, m3), ("skip", "already_rendered"))
+
     def test_leak_guard_blocks_internal_id(self) -> None:
         with self.assertRaises(render_mod.InfographicError):
             render_mod.check_leaks([("title", "修复 M-061 坑位")])

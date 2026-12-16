@@ -27,7 +27,8 @@ STATE_PATH = REPO_ROOT / ".state" / "processed.json"
 
 # 此处有意为之 严格锁定两位白名单作者 防外部陌生 PR 触发回填或消耗 API 额度
 ALLOWED_AUTHORS = frozenset({"relogys", "google-labs-stitch[bot]"})
-DEFAULT_REPOS = ["Evo-Apex/Evo", "Relogys/Evo"]
+# 此处有意为之 先扫 Fork 再扫主仓 同一轮内主仓可直接 0 Token 复用刚生成的 Fork 蓝图
+DEFAULT_REPOS = ["Relogys/Evo", "Evo-Apex/Evo"]
 DEFAULT_ASSETS_REPO = "Relogys/evo-pr-assets"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
@@ -37,6 +38,8 @@ RENDERED_BLOCK_RE = re.compile(
     re.DOTALL,
 )
 BLUEPRINT_RE = re.compile(r"<!--\s*PR_INFOGRAPHIC_SPEC\s*(.*?)\s*-->", re.DOTALL | re.IGNORECASE)
+ASSET_IMG_REF_RE = re.compile(r"/([a-z0-9_.-]+/[a-z0-9_.-]+/pr_(\d+)\.png)", re.IGNORECASE)
+FORK_PR_LINK_RE = re.compile(r"https?://github\.com/Relogys/Evo/pull/(\d+)", re.IGNORECASE)
 STITCH_FOOTER_RE = re.compile(
     r"(?:(?:\r?\n)[ \t]*(?:---|\*\*\*|___)[ \t]*)?"
     r"(?:\r?\n)*[ \t]*[*_]Automated PR from \[Stitch Loop\]\(https://stitch\.google\.com/[^\)]+\)[^\r\n]*[*_][ \t]*",
@@ -179,15 +182,63 @@ def asset_rel_path(repo_full_name: str, pr_number: int) -> str:
     return f"{owner.lower()}/{repo.lower()}/pr_{pr_number}.png"
 
 
+def extract_rendered_asset_path(rendered_block: str) -> str:
+    m = ASSET_IMG_REF_RE.search(rendered_block or "")
+    return m.group(1).lower() if m else ""
+
+
+def find_reusable_spec_from_state(
+    pr: dict[str, Any],
+    repo_full_name: str,
+    rendered_block: str,
+    all_state: dict[str, Any],
+) -> tuple[str, dict[str, Any]] | tuple[None, None]:
+    """Fork 审查通过提到主仓时 自动复用 Fork 已生成的脱敏蓝图 0 Token 改标主仓 PR 编号"""
+    if not all_state:
+        return None, None
+    candidates: list[str] = []
+
+    # 1 优先匹配正文已复制过来的旧信息图路径 如 relogys/evo/pr_11.png
+    old_path = extract_rendered_asset_path(rendered_block)
+    if old_path:
+        for k, entry in all_state.items():
+            if isinstance(entry, dict) and str(entry.get("asset_path") or "").lower() == old_path:
+                candidates.append(k)
+
+    # 2 其次匹配正文审查记录里的 fork PR 链接 如 https://github.com/Relogys/Evo/pull/11
+    body = str(pr.get("body") or "")
+    for m in FORK_PR_LINK_RE.finditer(body):
+        candidates.append(f"Relogys/Evo#{m.group(1)}")
+
+    # 3 兜底按同名特性分支匹配 非主干分支
+    branch = str((pr.get("head") or {}).get("ref") or "").strip()
+    if branch and branch not in ("main", "beta", "master"):
+        for k, entry in all_state.items():
+            if not k.startswith(f"{repo_full_name}#") and isinstance(entry, dict) and entry.get("branch") == branch:
+                candidates.append(k)
+
+    seen: set[str] = set()
+    for src_key in candidates:
+        if src_key in seen or src_key == f"{repo_full_name}#{pr.get('number')}":
+            continue
+        seen.add(src_key)
+        entry = all_state.get(src_key)
+        if isinstance(entry, dict) and isinstance(entry.get("spec"), dict):
+            return src_key, entry["spec"]
+    return None, None
+
+
 def evaluate_pr_action(
     pr: dict[str, Any],
     state_entry: dict[str, Any] | None,
     *,
+    repo_full_name: str = "",
+    all_state: dict[str, Any] | None = None,
     force: bool = False,
     has_gemini_key: bool = False,
     allowed_authors: frozenset[str] = ALLOWED_AUTHORS,
 ) -> tuple[str, str, dict[str, Any]]:
-    """决定单个 PR 的处理动作 零浪费保护 避免重复调用 Gemini"""
+    """决定单个 PR 的处理动作 零浪费保护 并自动修正 Fork 提主仓带来的旧编号错配"""
     author = str((pr.get("user") or {}).get("login") or "").strip().lower()
     if author not in allowed_authors:
         return "skip", "author_not_allowed", {"author": author}
@@ -198,6 +249,13 @@ def evaluate_pr_action(
     if not rendered_match and not has_placeholder:
         return "skip", "no_placeholder", {}
 
+    pr_num = int(pr.get("number") or 0)
+    expected_path = asset_rel_path(repo_full_name, pr_num) if repo_full_name and pr_num else ""
+    rendered_block_text = rendered_match.group(0) if rendered_match else ""
+    rendered_path = extract_rendered_asset_path(rendered_block_text)
+    # 此处有意为之 Fork PR 正文连图带注释直接复制到主仓时 路径仍是 relogys/evo/pr_XX.png 必须识别错配并重标为主仓编号
+    path_mismatch = bool(rendered_match and expected_path and rendered_path and rendered_path != expected_path)
+
     has_bp_tag, bp_spec, bp_hash = extract_blueprint_spec(body)
     state_entry = state_entry or {}
 
@@ -205,13 +263,13 @@ def evaluate_pr_action(
         if bp_spec is None:
             return "skip", "invalid_blueprint_json", {}
         input_hash = f"spec:{bp_hash}"
-        if rendered_match and not force:
+        if rendered_match and not force and not path_mismatch:
             start_meta = parse_start_meta(rendered_match.group(1) or "")
             if start_meta.get("mode") == "manual":
                 return "skip", "manual_override_preserved", {}
             if start_meta.get("spec") == bp_hash:
                 return "skip", "spec_up_to_date", {}
-        if not force and state_entry.get("input_hash") == input_hash and state_entry.get("status") != "ok":
+        if not force and not path_mismatch and state_entry.get("input_hash") == input_hash and state_entry.get("status") != "ok":
             return "skip", "prev_failed_same_spec", {"input_hash": input_hash}
         return "render", "spec", {
             "spec": bp_spec,
@@ -220,9 +278,26 @@ def evaluate_pr_action(
             "start_meta": f"spec={bp_hash}",
         }
 
-    # 无蓝图场景 已贴图则锁定不因后续追加 commit 重复消耗 Token
-    if rendered_match and not force:
+    # 无蓝图场景 路径与本 PR 匹配且已贴图则锁定 不因后续追加 commit 重复消耗 Token
+    if rendered_match and not force and not path_mismatch:
         return "skip", "already_rendered", {}
+
+    # 优先尝试 0-Token 复用 Fork 已生成的脱敏 spec 如 Relogys/Evo#11 -> Evo-Apex/Evo#169
+    src_key, reused_spec = find_reusable_spec_from_state(
+        pr, repo_full_name, rendered_block_text, all_state or {}
+    )
+    if reused_spec is not None:
+        canonical = json.dumps(reused_spec, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        reused_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+        input_hash = f"reuse:{src_key}:{reused_hash}"
+        if not force and state_entry.get("input_hash") == input_hash and state_entry.get("status") != "ok":
+            return "skip", "prev_failed_same_reuse", {"input_hash": input_hash}
+        return "render", "reuse", {
+            "spec": reused_spec,
+            "source_key": src_key,
+            "input_hash": input_hash,
+            "start_meta": "mode=auto",
+        }
 
     clean_text = clean_body_for_llm(body)
     title = str(pr.get("title") or "").strip()
@@ -230,7 +305,7 @@ def evaluate_pr_action(
     input_hash = f"gemini:{digest}"
 
     # 此处有意为之 即使上次提炼失败或溢出 只要 PR 正文未变绝不循环重试烧额度
-    if not force and state_entry.get("input_hash") == input_hash:
+    if not force and not path_mismatch and state_entry.get("input_hash") == input_hash:
         return "skip", "state_already_processed", {"input_hash": input_hash}
 
     if not has_gemini_key:
@@ -470,6 +545,8 @@ def main() -> None:
             action, mode, info = evaluate_pr_action(
                 pr_summary,
                 state.get(key),
+                repo_full_name=repo_name,
+                all_state=state,
                 force=args.force,
                 has_gemini_key=bool(gemini_key),
             )
@@ -492,13 +569,15 @@ def main() -> None:
             now_iso = datetime.now(timezone.utc).isoformat()
 
             try:
-                if mode == "spec":
-                    spec = finalize_spec_from_pr(info["spec"], pr_detail)
+                if mode in ("spec", "reuse"):
+                    raw_spec_to_save = info["spec"]
+                    spec = finalize_spec_from_pr(raw_spec_to_save, pr_detail)
                     fit_val = render_png(spec, out_png)
                 else:
                     raw_spec = extract_spec_with_gemini(
                         gemini_key, gemini_model, pr_detail, info["clean_body"], files, commit_titles
                     )
+                    raw_spec_to_save = raw_spec
                     spec = finalize_spec_from_pr(raw_spec, pr_detail)
                     try:
                         fit_val = render_png(spec, out_png)
@@ -513,6 +592,7 @@ def main() -> None:
                             commit_titles,
                             previous_spec=raw_spec,
                         )
+                        raw_spec_to_save = raw_spec
                         spec = finalize_spec_from_pr(raw_spec, pr_detail)
                         fit_val = render_png(spec, out_png)
             except OverflowInfographicError as exc:
@@ -540,11 +620,19 @@ def main() -> None:
                 continue
 
             print(f"[RENDERED] {key} -> {rel_png} ({fit_val})")
+            # 保存脱敏后的公共文案字段 供 Fork 审查 PR 提到主仓时 0 Token 改标复用
+            reusable_fields = {
+                k: raw_spec_to_save[k]
+                for k in ("title", "module", "before", "after", "changes", "metrics", "checks", "note", "specs")
+                if k in raw_spec_to_save
+            }
             state[key] = {
                 "mode": mode,
                 "input_hash": info["input_hash"],
                 "status": "ok",
                 "asset_path": rel_png,
+                "branch": str((pr_detail.get("head") or {}).get("ref") or "").strip(),
+                "spec": reusable_fields,
                 "updated_at": now_iso,
             }
             state_dirty = True
