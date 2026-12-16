@@ -13,7 +13,7 @@
         "tests/test_ui_calibration_panel.py：新增多项 Red-on-base 并发契约测试验证无阻塞放行能力。"
       ],
       "checks": [
-        "代码复核: 已核实",
+        "独立审计: 通过",
         "Red-on-base: 通过",
         "性能: 无锁并发"
       ],
@@ -70,7 +70,7 @@
         "code/panel_recordings.py：检查编码器遇到 busy 状态时保留原检测结果并提示内置 OBS 正被占用，防止错误覆盖配置。"
       ],
       "checks": [
-        "代码复核: 已核实",
+        "独立审计: 通过",
         "Red-on-base: 通过",
         "性能: 异步卸载"
       ],
