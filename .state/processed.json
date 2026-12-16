@@ -1,4 +1,61 @@
 {
+  "Evo-Apex/Evo#168": {
+    "asset_path": "evo-apex/evo/pr_168.png",
+    "branch": "stitch/fix-calibration-workspace-lock-io-jm0-0c7f31e9-1365-462e-867b-5bb0b8fb7935",
+    "input_hash": "reuse:Relogys/Evo#12:c14de09e0ed8",
+    "mode": "reuse",
+    "spec": {
+      "after": "将图片解码、配置读取与子进程调用全部移至无锁状态执行，锁内仅维护纯内存单调序号表，确保并发请求即时返回。",
+      "before": "此前在执行长达数十秒的自动校准与大文件暂存期间，工作区锁持续持有导致并发预览、上传与字段试读请求全部被阻塞等待。",
+      "changes": [
+        "code/panel_ui_calibration.py：移除 image 与校准流程中的工作区锁，通过内存单调序号表打破时间戳并列。",
+        "code/panel_ui_calibration.py：将暂存图片写入与清理移至锁外，采用隐藏临时文件与原子替换保障安全性。",
+        "tests/test_ui_calibration_panel.py：新增多项 Red-on-base 并发契约测试验证无阻塞放行能力。"
+      ],
+      "checks": [
+        "代码复核: 已核实",
+        "Red-on-base: 通过",
+        "性能: 无锁并发"
+      ],
+      "kicker": "WORKSPACE LOCK OPTIMIZATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "2项并发测试耗时显著下降且用例全部通过",
+          "value": "6.071s → 0.062s"
+        },
+        {
+          "accent": false,
+          "label": "暂存图写入与删除异常捕获处理",
+          "value": "锁外原子替换"
+        },
+        {
+          "accent": false,
+          "label": "文件句柄占用时跳过旧图回收不报错",
+          "value": "Windows 容错"
+        }
+      ],
+      "module": "识别校准中心",
+      "note": "CI 全绿 · 2轮审查通过 · 真实 Windows 锁定与截图建议实机核验",
+      "specs": [
+        {
+          "key": "锁策略",
+          "value": "锁外完成IO纯内存维护序号"
+        },
+        {
+          "key": "并发安全",
+          "value": "FileNotFound捕获返回404"
+        },
+        {
+          "key": "改动范围",
+          "value": "2文件修改计新增测试用例"
+        }
+      ],
+      "title": "移除工作区锁内阻塞 IO 与子进程调用提升并发性能"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T08:24:17.436780+00:00"
+  },
   "Evo-Apex/Evo#169": {
     "asset_path": "evo-apex/evo/pr_169.png",
     "branch": "stitch/offload-recorder-start-poll-fail-closed-lock-jm1-3159ed81-a2f4-4616-a7cb-2fa973ef8d64",
@@ -62,5 +119,62 @@
     "mode": "gemini",
     "status": "ok",
     "updated_at": "2026-12-16T08:12:44.858341+00:00"
+  },
+  "Relogys/Evo#12": {
+    "asset_path": "relogys/evo/pr_12.png",
+    "branch": "stitch/fix-calibration-workspace-lock-io-jm0-0c7f31e9-1365-462e-867b-5bb0b8fb7935",
+    "input_hash": "gemini:c9a7095ebb1a80ad",
+    "mode": "gemini",
+    "spec": {
+      "after": "将图片解码、配置读取与子进程调用全部移至无锁状态执行，锁内仅维护纯内存单调序号表，确保并发请求即时返回。",
+      "before": "此前在执行长达数十秒的自动校准与大文件暂存期间，工作区锁持续持有导致并发预览、上传与字段试读请求全部被阻塞等待。",
+      "changes": [
+        "code/panel_ui_calibration.py：移除 image 与校准流程中的工作区锁，通过内存单调序号表打破时间戳并列。",
+        "code/panel_ui_calibration.py：将暂存图片写入与清理移至锁外，采用隐藏临时文件与原子替换保障安全性。",
+        "tests/test_ui_calibration_panel.py：新增多项 Red-on-base 并发契约测试验证无阻塞放行能力。"
+      ],
+      "checks": [
+        "代码复核: 已核实",
+        "Red-on-base: 通过",
+        "性能: 无锁并发"
+      ],
+      "kicker": "WORKSPACE LOCK OPTIMIZATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "2项并发测试耗时显著下降且用例全部通过",
+          "value": "6.071s → 0.062s"
+        },
+        {
+          "accent": false,
+          "label": "暂存图写入与删除异常捕获处理",
+          "value": "锁外原子替换"
+        },
+        {
+          "accent": false,
+          "label": "文件句柄占用时跳过旧图回收不报错",
+          "value": "Windows 容错"
+        }
+      ],
+      "module": "识别校准中心",
+      "note": "CI 全绿 · 2轮审查通过 · 真实 Windows 锁定与截图建议实机核验",
+      "specs": [
+        {
+          "key": "锁策略",
+          "value": "锁外完成IO纯内存维护序号"
+        },
+        {
+          "key": "并发安全",
+          "value": "FileNotFound捕获返回404"
+        },
+        {
+          "key": "改动范围",
+          "value": "2文件修改计新增测试用例"
+        }
+      ],
+      "title": "移除工作区锁内阻塞 IO 与子进程调用提升并发性能"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T08:24:06.219458+00:00"
   }
 }
