@@ -2,35 +2,59 @@
   "Evo-Apex/Evo#169": {
     "asset_path": "evo-apex/evo/pr_169.png",
     "branch": "stitch/offload-recorder-start-poll-fail-closed-lock-jm1-3159ed81-a2f4-4616-a7cb-2fa973ef8d64",
-    "input_hash": "gemini:1302a0ff0420549d",
+    "input_hash": "gemini:07abb4141fe0b492",
     "mode": "gemini",
     "spec": {
-      "after": "开录与轮询转入后台异步执行，配置锁超时执行 fail-closed 停止写配置与启动。",
-      "before": "捕获循环同步调用 MatchRecorder 更新导致卡顿，配置锁超时后仍继续写配置并启动 OBS。",
+      "after": "开录与状态轮询全面移至后台线程执行，主循环 update 每次在极短时间内返回；配置锁超时一律停手不写配置不启动 OBS，并通过锁收缩与事件合并优化并发性能。",
+      "before": "主循环同步调用 MatchRecorder 更新导致卡顿，开录探编码器轮询 OBS 状态以及等待跨进程配置锁耗时极长，配置锁超时后仍继续写入配置并启动便携版 OBS 实例。",
       "changes": [
-        "match_recording.py：异步卸载开录与状态轮询",
-        "obs_engine.py：配置锁超时 fail-closed",
-        "obs_engine.py：收缩探测锁范围并合并并发",
-        "panel_recordings.py：处理编码器忙状态提示"
+        "code/match_recording.py：把开录与轮询放入后台线程异步执行，暂存开录期间状态并就绪后回放，确保 update 快速返回。",
+        "code/obs_engine.py：配置锁超时一律 fail closed 直接中止，不写便携版配置也不启动 OBS，收缩探测锁范围避免 OBS IO 期间占锁。",
+        "code/panel_recordings.py：检查编码器遇到 busy 状态时保留原检测结果并提示内置 OBS 正被占用，防止错误覆盖配置。"
       ],
       "checks": [
         "代码复核: 已核实",
         "Red-on-base: 通过",
         "性能: 异步卸载"
       ],
+      "kicker": "RECORDING OFFLOAD AND LOCK FAIL CLOSED",
       "metrics": [
         {
           "accent": true,
-          "label": "update 耗时",
+          "label": "主循环 update 耗时大幅压降避免卡顿",
           "value": "502ms → <10ms"
+        },
+        {
+          "accent": false,
+          "label": "配置锁等待超时后直接停手放弃启动",
+          "value": "fail-closed"
+        },
+        {
+          "accent": false,
+          "label": "OBS IO 移出锁外并合并并发探测请求",
+          "value": "后台单飞探测锁"
         }
       ],
-      "module": "录像模块",
-      "note": "后台线程改变了开录时序，建议实机验证",
-      "title": "录像异步卸载与配置锁安全收口"
+      "module": "录像引擎与配置锁",
+      "note": "CI 全绿 · 2 轮审查通过 · 真实 OBS 路径建议实机核验",
+      "specs": [
+        {
+          "key": "配置锁策略",
+          "value": "超时中止不写配置不启动OBS"
+        },
+        {
+          "key": "并发探测",
+          "value": "IO期间释锁同进程合并"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改库结构"
+        }
+      ],
+      "title": "异步卸载录像开录与状态轮询并实现配置锁超时保护"
     },
     "status": "ok",
-    "updated_at": "2026-12-16T08:17:51.481542+00:00"
+    "updated_at": "2026-12-16T08:22:37.826097+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
