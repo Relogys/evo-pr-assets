@@ -1,0 +1,65 @@
+name: Auto PR Infographic
+
+# 此处有意为之 仅允许定时与手动触发 绝不挂载 pull_request 或 pull_request_target 保护 Secrets
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Optional single repo (e.g. Relogys/Evo or Evo-Apex/Evo)"
+        required: false
+        default: ""
+      pr_number:
+        description: "Optional single PR number (requires repo)"
+        required: false
+        default: ""
+      force:
+        description: "Force re-render even if already rendered or cached"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: pr-infographic-render
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render-and-embed:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout assets repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install Gemini SDK
+        run: python -m pip install -r requirements.txt
+
+      - name: Scan PRs, render PNGs, push assets and patch PR bodies
+        env:
+          PR_EDIT_TOKEN: ${{ secrets.PR_EDIT_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          ASSETS_REPO: ${{ github.repository }}
+          INPUT_REPO: ${{ github.event.inputs.repo }}
+          INPUT_PR: ${{ github.event.inputs.pr_number }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
+        shell: pwsh
+        run: |
+          $argsList = @("scripts/auto_pr_infographic.py", "--push")
+          if ($env:INPUT_REPO) { $argsList += @("--repo", $env:INPUT_REPO) }
+          if ($env:INPUT_PR) { $argsList += @("--pr", $env:INPUT_PR) }
+          if ($env:INPUT_FORCE -eq "true") { $argsList += "--force" }
+          python @argsList
