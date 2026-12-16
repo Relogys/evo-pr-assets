@@ -566,8 +566,12 @@ body {
   display: inline-flex;
   align-items: baseline;
   gap: 9px;
-  min-width: 0;
+  flex: none;
   white-space: nowrap;
+}
+.ftr-item.ftr-branch {
+  flex: 0 1 235px;
+  min-width: 0;
 }
 .ftr-lbl {
   font-family: "Chakra Petch", sans-serif;
@@ -793,7 +797,7 @@ def split_change_item(item: str) -> tuple[str | None, str]:
         if sep in item:
             head, body = item.split(sep, 1)
             head, body = head.strip(), body.strip()
-            if head and body and len(head) <= 28:
+            if head and body and len(head) <= 38:
                 return head, body
     return None, item.strip()
 
@@ -916,7 +920,7 @@ def build_html(spec: dict) -> str:
     meta_items = []
     if spec.get("branch"):
         meta_items.append(
-            f'<div class="ftr-item"><span class="ftr-lbl">BRANCH</span>'
+            f'<div class="ftr-item ftr-branch"><span class="ftr-lbl">BRANCH</span>'
             f'<span class="ftr-val mono">{html.escape(spec["branch"])}</span></div>'
         )
     if spec.get("module"):
