@@ -343,6 +343,64 @@
     "status": "ok",
     "updated_at": "2026-12-16T16:19:44.981818+00:00"
   },
+  "Evo-Apex/Evo#176": {
+    "asset_path": "evo-apex/evo/pr_176.png",
+    "branch": "fix/window-memory-and-tray-idle",
+    "head_sha": "67d05140947c8b4dbdef0be9bc94fc46199e7da7",
+    "input_hash": "spec:114b99e9e5be",
+    "mode": "spec",
+    "spec": {
+      "after": "收紧直播回溯至 30 秒并在停播切流与离页时彻底销毁播放器、监听、视频及 TS 队列；窗口降为低优先级且最小化自动切低内存水位，托盘仅在状态或局数变化时重绘。",
+      "before": "看直播页 mpegts 默认保留 180 秒回溯且切流遗漏全局点击监听与解码器释放；录像页离开不卸载视频缓冲，窗口最小化未降内存水位，托盘空闲每 5 秒重复重绘图标菜单。",
+      "changes": [
+        "esports_watch.html：回溯压至 30s/15s，stopCell 卸载监听、分步销毁并清空视频与 iframe",
+        "recordings_watch.html / hls_relay.py：离页经 pagehide 释放解码缓冲，中转结束与失败清空 TS 分片",
+        "app_window.py：窗口进程设低于正常优先级，监听 Resize 在最小化与还原间切换 WebView2 低内存水位",
+        "evo_app.py：Recorder._set_state 仅在状态变化时调用 on_change，消除空闲期每 5 秒重绘托盘与菜单"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 缓冲收紧"
+      ],
+      "kicker": "MEMORY & IDLE PERF",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "直播回溯缓冲上限",
+          "value": "180s -> 30s"
+        },
+        {
+          "label": "WebView2 闲置回收",
+          "value": "最小化 -> 低内存水位"
+        },
+        {
+          "label": "托盘图标与菜单更新",
+          "value": "5s 空刷 -> 按变化重绘"
+        }
+      ],
+      "module": "app_window · watch · evo_app",
+      "note": "与内存归因修复完全零文件交叉，改动与在途窗口/多语言/波形 PR 同文件需留意合并顺序",
+      "specs": [
+        {
+          "key": "后台播放兼容",
+          "value": "最小化仅调内存水位，不挂起后台直播与音频"
+        },
+        {
+          "key": "旧运行时兜底",
+          "value": "缺失低内存接口记标记跳过，零额外异常开销"
+        },
+        {
+          "key": "并发线程安全",
+          "value": "HLS 缓冲清空留在 stream 同线程防跨线程竞态"
+        }
+      ],
+      "title": "降低窗口直播缓冲占用并消除托盘空闲重绘"
+    },
+    "stats": "10 文件 · +174 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-16T16:24:54.706423+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
