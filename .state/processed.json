@@ -285,6 +285,64 @@
     "status": "ok",
     "updated_at": "2026-12-16T13:36:47.981385+00:00"
   },
+  "Evo-Apex/Evo#175": {
+    "asset_path": "evo-apex/evo/pr_175.png",
+    "branch": "fix/memory-attribution-accuracy",
+    "head_sha": "2b3e92a4029614360a2a4016a202e622a0a09b8b",
+    "input_hash": "spec:67c3da82c27a",
+    "mode": "spec",
+    "spec": {
+      "after": "单点 own_descendants 仅统计 Evo 自身与内置组件并剪枝第三方子树，按启动时刻缓存区分内置与独立 OBS；角色标记绑启动时刻自动清理失效项，日志与面板统一为专用工作集口径。",
+      "before": "无过滤累加子进程树会将外部浏览器、资源管理器及玩家独立 OBS 计入 Evo 占用；角色标记未绑启动时刻易因 PID 复用错标，日志 memory_mb 取总工作集比任务管理器偏高。",
+      "changes": [
+        "evo_usage.py：新增 own_descendants 白名单剪枝非 Evo 子树，按路径与启动时刻缓存区分内置与独立 OBS",
+        "evo_usage.py：角色 _marks 绑定 created 并在扫描时自动清理已退出或复用项，LiveUsage 移出锁外采样",
+        "process_info.py：memory_mb 改读 EX2 专用工作集与内核私有峰值，旧版 Win10 自动回退，新增 image_path",
+        "tests/test_usage.py：补充外部子树剔除、内置与独立 OBS 区分、PID 复用防错标及专用工作集口径契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 口径对齐"
+      ],
+      "kicker": "MEMORY ATTRIBUTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "浏览器 / 独立 OBS 归因",
+          "value": "外部子树 -> 剪枝剔除"
+        },
+        {
+          "label": "日志与任务管理器口径",
+          "value": "工作集 -> 专用工作集"
+        },
+        {
+          "label": "角色标记防复用",
+          "value": "PID -> 启动时刻绑定"
+        }
+      ],
+      "module": "evo_usage · process_info",
+      "note": "仅排除 Evo 进程树下拉起的第三方进程，不隐藏任何 Evo 自身与 WebView2 真实内存",
+      "specs": [
+        {
+          "key": "保留真实占用",
+          "value": "Evo / WebView2 / ffmpeg / 内置 OBS 全量计入"
+        },
+        {
+          "key": "原则 1 边界",
+          "value": "仅查子树内 obs64.exe 路径，绝不触碰游戏进程"
+        },
+        {
+          "key": "兼容旧系统",
+          "value": "Win10 缺 EX2 自动回退 snapshot 专用工作集"
+        }
+      ],
+      "title": "修复内存占用归因偏误并对齐专用工作集口径"
+    },
+    "stats": "4 文件 · +291 / -31",
+    "status": "ok",
+    "updated_at": "2026-12-16T16:19:44.981818+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
