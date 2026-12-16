@@ -113,6 +113,120 @@
     "status": "ok",
     "updated_at": "2026-12-16T08:22:37.826097+00:00"
   },
+  "Evo-Apex/Evo#170": {
+    "asset_path": "evo-apex/evo/pr_170.png",
+    "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
+    "input_hash": "spec:8e56741c3e9e",
+    "mode": "spec",
+    "spec": {
+      "after": "EmbeddedRecording 持久化最终生效的会话日志路径，poll 在异常自停或管道断开时于锁外按 UTF-8 读取末尾 32KB 日志并提取去重报错，写入单条告警并返还结构化诊断字典。",
+      "before": "EmbeddedRecording 未保留本次会话日志路径，且 poll 在状态变为非录制时直接硬编码内置 OBS 自己停了并返回 None，4K60 局中编码器或显存异常自停后玩家日志缺失根因证据。",
+      "changes": [
+        "code/obs_engine.py：新增 _read_log_tail 与 extract_obs_errors 无状态解析函数，覆盖编码器显存采集磁盘故障且不误报正常启动日志",
+        "code/obs_engine.py：在 EmbeddedRecording 跟踪 log_path 与 lost_reason，poll 异常自停时锁外采集并返还结构化诊断与单条精简告警",
+        "tests/test_obs_engine.py：新增 poll_diag_checks 2 组 Red-on-base 契约测试，覆盖报错采集、缺失日志、非法 UTF-8 与重复轮询幂等"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "静态与 Ruff: 全部通过",
+        "回归测试: 13/13 通过"
+      ],
+      "kicker": "RECORDING DIAGNOSTICS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "末尾 seek 安全读取 避免长对局日志内存膨胀",
+          "value": "32KB 尾部窗口"
+        },
+        {
+          "accent": false,
+          "label": "尾部优先去重裁剪 防止报错刷屏污染日志",
+          "value": "3 行 / 240 字"
+        },
+        {
+          "accent": false,
+          "label": "脱离配置锁与探测锁 重复轮询短路幂等",
+          "value": "零锁内 IO"
+        }
+      ],
+      "module": "内置 OBS 录像",
+      "note": "Linux 沙箱已验证纯 Python 契约与静态检查，Windows 实机路径由 CI 覆盖",
+      "specs": [
+        {
+          "key": "编码容错",
+          "value": "UTF-8 errors=replace"
+        },
+        {
+          "key": "并发边界",
+          "value": "全程锁外只读一次"
+        },
+        {
+          "key": "调用兼容",
+          "value": "不改控制插件与调用方"
+        }
+      ],
+      "title": "内置 OBS 异常自停采集会话日志尾部报错"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:08:07.817864+00:00"
+  },
+  "Evo-Apex/Evo#171": {
+    "asset_path": "evo-apex/evo/pr_171.png",
+    "branch": "stitch/fix-hub-api-read-capped-bytes-jm0-0d5ffd8e-19db-413f-8753-0c0d4e28a9b7",
+    "input_hash": "spec:9942f240c9c7",
+    "mode": "spec",
+    "spec": {
+      "after": "验签前改为复用仓库现有的 readCappedBytes 流式限长读取请求体，在请求头长度超限或流式累计字节超过 256 KiB 的首个分片即取消流并抛出原有拒绝错误，合法请求摘要验签与解析行为保持不变",
+      "before": "协作后台在会话与同源校验前分发外部签名接口并在验签前直接调用无上限的 arrayBuffer 读取请求体，未认证请求只需伪造合法格式请求头即可迫使 Worker 完整缓冲超大流式请求体并触发内存耗尽风险",
+      "changes": [
+        "server/team/hub_api.js：顶部导入 readCappedBytes，verifyRequest 改用流式限长读取非 GET 与 HEAD 请求体，超限时立即取消流并抛出原有 Refuse",
+        "server/team/hub_api.js：GET 与 HEAD 返回空 Uint8Array 与下游 SHA-256 摘要、TextDecoder 解码及 multipart 队徽上传保持完全兼容",
+        "server/team/test_hub_api.mjs：新增未认证分块流、显式超大长度头流与 256 KiB 临界值契约测试，确认基线先红后绿并全量回归通过"
+      ],
+      "checks": [
+        "Red-on-base: 2/854 先红后绿",
+        "Team 套件: 854/854 通过",
+        "全部服务端: 14/14 通过"
+      ],
+      "kicker": "WORKER SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "无长度头 1 MiB 流式读取字节上限收口",
+          "value": "1048576 → 327680"
+        },
+        {
+          "accent": false,
+          "label": "显式超大长度头请求零分片读取即取消",
+          "value": "1048576 → 0"
+        },
+        {
+          "accent": false,
+          "label": "恰好上限合法签名通过 超一字节即拒",
+          "value": "256 KiB 临界"
+        }
+      ],
+      "module": "协作后台接口",
+      "note": "仅调整 /api/hub/* 请求体读取路径 合法请求与 multipart 上传回归全部通过",
+      "specs": [
+        {
+          "key": "限长策略",
+          "value": "复用 readCappedBytes 256 KiB"
+        },
+        {
+          "key": "超限动作",
+          "value": "立即 cancel 流返回 400 JSON"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改协作后台接口与测试"
+        }
+      ],
+      "title": "接口验签前改用流式限长防内存耗尽"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:08:13.240168+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
@@ -176,5 +290,235 @@
     },
     "status": "ok",
     "updated_at": "2026-12-16T08:24:06.219458+00:00"
+  },
+  "Relogys/Evo#13": {
+    "asset_path": "relogys/evo/pr_13.png",
+    "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
+    "input_hash": "spec:8e56741c3e9e",
+    "mode": "spec",
+    "spec": {
+      "after": "EmbeddedRecording 持久化最终生效的会话日志路径，poll 在异常自停或管道断开时于锁外按 UTF-8 读取末尾 32KB 日志并提取去重报错，写入单条告警并返还结构化诊断字典。",
+      "before": "EmbeddedRecording 未保留本次会话日志路径，且 poll 在状态变为非录制时直接硬编码内置 OBS 自己停了并返回 None，4K60 局中编码器或显存异常自停后玩家日志缺失根因证据。",
+      "changes": [
+        "code/obs_engine.py：新增 _read_log_tail 与 extract_obs_errors 无状态解析函数，覆盖编码器显存采集磁盘故障且不误报正常启动日志",
+        "code/obs_engine.py：在 EmbeddedRecording 跟踪 log_path 与 lost_reason，poll 异常自停时锁外采集并返还结构化诊断与单条精简告警",
+        "tests/test_obs_engine.py：新增 poll_diag_checks 2 组 Red-on-base 契约测试，覆盖报错采集、缺失日志、非法 UTF-8 与重复轮询幂等"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "静态与 Ruff: 全部通过",
+        "回归测试: 13/13 通过"
+      ],
+      "kicker": "RECORDING DIAGNOSTICS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "末尾 seek 安全读取 避免长对局日志内存膨胀",
+          "value": "32KB 尾部窗口"
+        },
+        {
+          "accent": false,
+          "label": "尾部优先去重裁剪 防止报错刷屏污染日志",
+          "value": "3 行 / 240 字"
+        },
+        {
+          "accent": false,
+          "label": "脱离配置锁与探测锁 重复轮询短路幂等",
+          "value": "零锁内 IO"
+        }
+      ],
+      "module": "内置 OBS 录像",
+      "note": "Linux 沙箱已验证纯 Python 契约与静态检查，Windows 实机路径由 CI 覆盖",
+      "specs": [
+        {
+          "key": "编码容错",
+          "value": "UTF-8 errors=replace"
+        },
+        {
+          "key": "并发边界",
+          "value": "全程锁外只读一次"
+        },
+        {
+          "key": "调用兼容",
+          "value": "不改控制插件与调用方"
+        }
+      ],
+      "title": "内置 OBS 异常自停采集会话日志尾部报错"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:07:44.553079+00:00"
+  },
+  "Relogys/Evo#14": {
+    "asset_path": "relogys/evo/pr_14.png",
+    "branch": "stitch/fix-hub-api-read-capped-bytes-jm0-0d5ffd8e-19db-413f-8753-0c0d4e28a9b7",
+    "input_hash": "spec:9942f240c9c7",
+    "mode": "spec",
+    "spec": {
+      "after": "验签前改为复用仓库现有的 readCappedBytes 流式限长读取请求体，在请求头长度超限或流式累计字节超过 256 KiB 的首个分片即取消流并抛出原有拒绝错误，合法请求摘要验签与解析行为保持不变",
+      "before": "协作后台在会话与同源校验前分发外部签名接口并在验签前直接调用无上限的 arrayBuffer 读取请求体，未认证请求只需伪造合法格式请求头即可迫使 Worker 完整缓冲超大流式请求体并触发内存耗尽风险",
+      "changes": [
+        "server/team/hub_api.js：顶部导入 readCappedBytes，verifyRequest 改用流式限长读取非 GET 与 HEAD 请求体，超限时立即取消流并抛出原有 Refuse",
+        "server/team/hub_api.js：GET 与 HEAD 返回空 Uint8Array 与下游 SHA-256 摘要、TextDecoder 解码及 multipart 队徽上传保持完全兼容",
+        "server/team/test_hub_api.mjs：新增未认证分块流、显式超大长度头流与 256 KiB 临界值契约测试，确认基线先红后绿并全量回归通过"
+      ],
+      "checks": [
+        "Red-on-base: 2/854 先红后绿",
+        "Team 套件: 854/854 通过",
+        "全部服务端: 14/14 通过"
+      ],
+      "kicker": "WORKER SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "无长度头 1 MiB 流式读取字节上限收口",
+          "value": "1048576 → 327680"
+        },
+        {
+          "accent": false,
+          "label": "显式超大长度头请求零分片读取即取消",
+          "value": "1048576 → 0"
+        },
+        {
+          "accent": false,
+          "label": "恰好上限合法签名通过 超一字节即拒",
+          "value": "256 KiB 临界"
+        }
+      ],
+      "module": "协作后台接口",
+      "note": "仅调整 /api/hub/* 请求体读取路径 合法请求与 multipart 上传回归全部通过",
+      "specs": [
+        {
+          "key": "限长策略",
+          "value": "复用 readCappedBytes 256 KiB"
+        },
+        {
+          "key": "超限动作",
+          "value": "立即 cancel 流返回 400 JSON"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改协作后台接口与测试"
+        }
+      ],
+      "title": "接口验签前改用流式限长防内存耗尽"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:07:56.431479+00:00"
+  },
+  "Relogys/Evo#15": {
+    "asset_path": "relogys/evo/pr_15.png",
+    "branch": "stitch/async-obs-start-event-backfill-jm1-f392cb4d-3a8f-478c-bd7b-bb79dcf6541d",
+    "input_hash": "spec:9028206b0798",
+    "mode": "spec",
+    "spec": {
+      "after": "缓冲阶段同步记录与 rec.clock 同源的绝对时间戳，就绪后单点按 max(0, ts - t0) 准确对齐回填并保留击倒原位改写；为 EmbeddedRecording 增加可选 cancel 事件，在轮询间隙毫秒级中止并终止子进程。",
+      "before": "后台开录完成前产生的倒地、击倒、右上角变化与击杀切片未记录发生时刻，就绪后按 flush 时刻统一打标导致时间轴整体后移；命中未勾选模式或 close 退出时无法打断内置 OBS 的轮询等待。",
+      "changes": [
+        "code/match_recording.py：启动窗口期记录绝对时间戳并在 _flush_early 按 t0 对齐回填，统一 cancel 通知与主循环异常消费。",
+        "code/obs_engine.py：EmbeddedRecording.start/_open/_begin/_check_window 支持可选 cancel 参数，取消立即 quit_obs 退出。",
+        "tests/test_recorder.py：新增 Red-on-base 契约测试覆盖主循环非阻塞、t0 回填、原位改写助攻击倒与模式/close 取消收敛。",
+        "tests/test_obs_engine.py：新增可取消启动单测验证 _begin 与 _check_window 收到 cancel 后毫秒级退出并终止子进程。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 63/63 通过",
+        "静态门禁: 全部通过"
+      ],
+      "kicker": "RECORDING PIPELINE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "启动中调用 close 收敛耗时",
+          "value": "5001ms → 0.2ms"
+        },
+        {
+          "accent": false,
+          "label": "早段事件按真实 t0 对齐回填",
+          "value": "0.0 / 1.5 / 3.0s"
+        },
+        {
+          "accent": false,
+          "label": "_begin 与 _check_window 取消退出",
+          "value": "2.1ms / 0.4ms"
+        }
+      ],
+      "module": "录像与内置 OBS",
+      "note": "Linux 沙箱完成纯逻辑与并发契约验证，真录与 Win32 COM 路径由 Windows CI 覆盖",
+      "specs": [
+        {
+          "key": "时间戳对齐",
+          "value": "按 ts - rec.t0 单点回填"
+        },
+        {
+          "key": "取消机制",
+          "value": "签名兼容 + Event.wait 唤醒"
+        },
+        {
+          "key": "锁边界",
+          "value": "锁内纯内存读写零 IO"
+        }
+      ],
+      "title": "异步开录事件时间戳对齐回填与可取消启动"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:07:51.407593+00:00"
+  },
+  "Relogys/Evo#16": {
+    "asset_path": "relogys/evo/pr_16.png",
+    "branch": "stitch/fix-single-flight-fetch-lock-io-jm1-ff77126e-be17-4e94-bbe0-d25856bc6556",
+    "input_hash": "spec:d492694eb095",
+    "mode": "spec",
+    "spec": {
+      "after": "模块锁收敛为微秒级纯内存状态保护，锁外通过 threading.Event 实现 single-flight 并发合并与唯一临时文件原子替换，异常兜底清理残留并唤醒等待线程不死锁",
+      "before": "网络抖动或服务器超时时 global_stats、map_rotation 与 predator_line 在持有模块锁期间直接执行远程拉取与磁盘替换，并发刷新串行阻塞超过 15 秒并重复发起相同请求",
+      "changes": [
+        "code/global_stats.py：引入 _inflight 槽位与锁外拉取，唯一临时文件原子替换并在 finally 清理与唤醒",
+        "code/map_rotation.py：将地图轮换网络拉取与落盘移出模块锁，并发调用等待同一事件并返回独立副本",
+        "code/predator_line.py：猎杀线拉取改用纯内存锁与单飞合并，异常兜底不覆盖缓存且后续刷新可恢复",
+        "tests/test_*.py：三个测试集均补充 Red-on-base 契约测试，覆盖锁释放、请求合并与异常不死锁"
+      ],
+      "checks": [
+        "AST 持锁 IO: 归零",
+        "Red-on-base: 9 项通过",
+        "CI 静态门禁: 全部通过"
+      ],
+      "kicker": "CONCURRENCY PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "500ms 延迟下 2 并发刷新总耗时减半",
+          "value": "1006ms → 510ms"
+        },
+        {
+          "accent": false,
+          "label": "网络阻塞期间模块锁持有占比归零",
+          "value": "99.5% → 0.0%"
+        },
+        {
+          "accent": false,
+          "label": "同进程并发请求合并为单次网络拉取",
+          "value": "2 GET → 1 GET"
+        }
+      ],
+      "module": "数据拉取与缓存锁",
+      "note": "三目标单测与 net_route 回归全过，Windows 专有套件由 CI 补验",
+      "specs": [
+        {
+          "key": "并发策略",
+          "value": "锁内纯内存单飞合并"
+        },
+        {
+          "key": "写盘安全",
+          "value": "唯一临时文件原子替换"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改三模块与三测试"
+        }
+      ],
+      "title": "三处数据拉取去持锁阻塞并引入单飞合并"
+    },
+    "status": "ok",
+    "updated_at": "2026-12-16T10:08:01.519526+00:00"
   }
 }
