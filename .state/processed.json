@@ -1358,6 +1358,65 @@
     "status": "ok",
     "updated_at": "2026-12-17T17:46:36.351003+00:00"
   },
+  "Evo-Apex/Evo#194": {
+    "asset_path": "evo-apex/evo/pr_194.png",
+    "branch": "fix/hud-handover-guard",
+    "head_sha": "be055b943fff9ec59a43d1e2c022bcdd119043a5",
+    "input_hash": "spec:d81f1113b28e",
+    "mode": "spec",
+    "spec": {
+      "after": "PostMatch 全写入路径统一接入 _match_exists 守卫，删局立即整轮 reset 阻断复活与孤儿记录；PostMatch 与 InMatchWatcher 共用 300 秒统一过期窗口，实现双向拦截与超窗即时交接。",
+      "before": "面板删局后 on_hud_final 与 settle 直接下标访问 None 抛 TypeError，残留状态还会借 finish 复活或写孤儿表；同时旧局 HUD 在超窗新局结算页不交接，滞留多局后跨局污染新战绩。",
+      "changes": [
+        "code/post_match.py：新增 _match_exists 与 _stale_hud，覆盖删局整轮 reset、全写表判空及双向过期拦截",
+        "code/in_match.py：复用 HUD_STALE_SECONDS 常量，在超窗遇新局结算页时即时交接并安全推进 done_at",
+        "tests/test_in_match.py：新增删局防复活防孤儿与双向过期窗口、同局 150s 过渡、超窗即时交接全场景契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 删局防污染"
+      ],
+      "kicker": "MATCH DATA INTEGRITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "删局全路径判空并清空整轮状态",
+          "value": "0 崩溃 0 复活"
+        },
+        {
+          "accent": false,
+          "label": "双向拦截旧局 HUD 跨局污染",
+          "value": "300s 统一窗口"
+        },
+        {
+          "accent": false,
+          "label": "新局结算页触发旧局交接防滞留",
+          "value": "超窗即时交接"
+        }
+      ],
+      "module": "对局收尾与交接",
+      "note": "本机 Python 3.14 对局与采集回归全绿，已过独立只读审计两轮复核。",
+      "specs": [
+        {
+          "key": "删局策略",
+          "value": "全路径判空 整轮 reset"
+        },
+        {
+          "key": "窗口口径",
+          "value": "统一 300 秒防误丢同局"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改表结构 零主循环阻塞"
+        }
+      ],
+      "title": "战绩收尾补齐删局防复活与过期HUD双向拦截"
+    },
+    "stats": "3 文件 · +338 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-17T17:47:19.747971+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
