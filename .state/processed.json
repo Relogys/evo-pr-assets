@@ -1411,5 +1411,65 @@
     "stats": "5 文件 · +243 / -22",
     "status": "ok",
     "updated_at": "2026-12-17T14:08:47.747027+00:00"
+  },
+  "Relogys/Evo#19": {
+    "asset_path": "relogys/evo/pr_19.png",
+    "branch": "stitch/fix-tooling-utf8-and-native-folder-lookup-jm0-35ed4256-fb6d-472c-b5ed-17276300e671",
+    "head_sha": "3d82453b190b91692073001236e56b83769a5498",
+    "input_hash": "spec:fd6c6dc52529",
+    "mode": "spec",
+    "spec": {
+      "after": "install.special_folder 改为原生 SHGetKnownFolderPath 查询并释放指针，三处工具脚本统一显式使用 UTF-8 与 replace 容错解码，PowerShell 输出设为无 BOM UTF-8 保证状态比对稳定。",
+      "before": "tools 下 install、build 与 build_ffmpeg 的 subprocess 调用省略 encoding 参数，且 PowerShell 沿用默认控制台编码，在 GBK 环境下查询中文或 OneDrive 路径易乱码或签名输出异常。",
+      "changes": [
+        "tools/install.py：special_folder 改用 SHGetKnownFolderPath 与 CoTaskMemFree 并校验目录名，make_shortcut 设无 BOM UTF-8",
+        "tools/build.py：get_webview2_setup 在 PowerShell 命令前置无 BOM UTF-8 编码，子进程显式传入 UTF-8 与 replace",
+        "tools/build_ffmpeg.py：self_check 的 ffmpeg 组件检查子进程显式传入 encoding=utf-8 与 errors=replace",
+        "tests/test_tools_encoding.py：新增兼容 run_all 的两组 Red-on-base 契约测试，覆盖四个真实入口与中文路径"
+      ],
+      "checks": [
+        "Red-on-base: 6/6 通过",
+        "Ruff 与规范检查: 通过",
+        "运行环境: 待 Windows CI 复核"
+      ],
+      "kicker": "TOOLING UTF-8 SAFETY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "工具脚本省略 UTF-8 的 text=True 子进程调用清零",
+          "value": "3 → 0 处"
+        },
+        {
+          "accent": false,
+          "label": "Desktop 与 Programs 目录查询摆脱 PowerShell 编码依赖",
+          "value": "原生 Win32 API"
+        },
+        {
+          "accent": false,
+          "label": "Red-on-base 6 项断言从全红转为全绿并接入 quick 发现",
+          "value": "6/6 契约通过"
+        }
+      ],
+      "module": "构建与安装工具",
+      "note": "仅修改四个文件，不触碰 code 运行时与锁顺序，测试目录子进程改造留待后续拆分",
+      "specs": [
+        {
+          "key": "已知目录查询",
+          "value": "SHGetKnownFolderPath 原生调用"
+        },
+        {
+          "key": "PowerShell 编码",
+          "value": "无 BOM UTF-8 避免破坏状态比对"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅限 tools 三脚本与新增契约测试"
+        }
+      ],
+      "title": "工具脚本统一无BOM编码并改用原生系统目录查询"
+    },
+    "stats": "4 文件 · +228 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-17T16:41:08.004060+00:00"
   }
 }
