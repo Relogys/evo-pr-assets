@@ -2609,7 +2609,7 @@
   "Relogys/Evo#25": {
     "asset_path": "relogys/evo/pr_25.png",
     "branch": "stitch/win11-24h2-default-wgc-capture-jm0-6f64ba4d-2107-4ec0-bea5-8155c2c406d1",
-    "head_sha": "7a6db38b28898d7b15373283f1333d1e2e9a15d3",
+    "head_sha": "0d1d9f9ac57affa8f3a730f4e59a2a094e963922",
     "input_hash": "spec:c47c23a97e51",
     "mode": "spec",
     "spec": {
@@ -2663,6 +2663,6 @@
     },
     "stats": "3 文件 · +36 / -3",
     "status": "ok",
-    "updated_at": "2026-12-17T19:13:02.137056+00:00"
+    "updated_at": "2026-12-17T20:31:58.398635+00:00"
   }
 }
