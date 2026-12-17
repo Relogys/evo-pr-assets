@@ -1539,7 +1539,7 @@
   "Evo-Apex/Evo#197": {
     "asset_path": "evo-apex/evo/pr_197.png",
     "branch": "Relogys/fix-tray-exit",
-    "head_sha": "3b6c431a5284d94a4c4c77cf28d12abcb023c77a",
+    "head_sha": "62b9c61d2a112b2d8da3ad1eeb167164d9a0b137",
     "input_hash": "gemini:0fdb5993d3772d76",
     "mode": "gemini",
     "spec": {
@@ -1593,7 +1593,7 @@
     },
     "stats": "3 文件 · +314 / -22",
     "status": "ok",
-    "updated_at": "2026-12-17T19:06:17.911057+00:00"
+    "updated_at": "2026-12-17T21:33:24.122481+00:00"
   },
   "Evo-Apex/Evo#198": {
     "asset_path": "evo-apex/evo/pr_198.png",
