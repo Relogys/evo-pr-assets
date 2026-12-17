@@ -643,7 +643,7 @@
   "Evo-Apex/Evo#182": {
     "asset_path": "evo-apex/evo/pr_182.png",
     "branch": "fix/screen-resolution-detect-and-setting",
-    "head_sha": "c69ec0baf0d008129d63d01508c3f5a0387ff5b4",
+    "head_sha": "b0babde1d8012b300b8c92385937f8659b8a30b7",
     "input_hash": "spec:ce5f0ce4c39d",
     "mode": "spec",
     "spec": {
@@ -696,9 +696,9 @@
       ],
       "title": "修复屏幕分辨率锁死错报并升级右侧下拉配置"
     },
-    "stats": "12 文件 · +511 / -29",
+    "stats": "12 文件 · +530 / -29",
     "status": "ok",
-    "updated_at": "2026-12-17T10:47:43.095292+00:00"
+    "updated_at": "2026-12-17T11:42:45.000026+00:00"
   },
   "Evo-Apex/Evo#183": {
     "asset_path": "evo-apex/evo/pr_183.png",
