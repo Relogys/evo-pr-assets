@@ -1837,6 +1837,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T20:40:37.585974+00:00"
   },
+  "Evo-Apex/Evo#203": {
+    "asset_path": "evo-apex/evo/pr_203.png",
+    "branch": "fix/flaky-concurrency-tests",
+    "head_sha": "1673e067105b68b15606a83074958e6dfc031e83",
+    "input_hash": "spec:4f277cadceb4",
+    "mode": "spec",
+    "spec": {
+      "after": "统一在恢复刷新前先读取失败后缓存快照；抽离并发同步辅助，以事件计数追踪单飞入队、以条件轮询替代盲睡，退出时显式 join 回收线程并清理 wake 信号防串扰。",
+      "before": "3 份单飞单测在恢复刷新覆写秒级时间戳后才比对旧缓存导致跨秒必挂；5 份单飞与 2 份后台线程单测依赖短盲睡且退出未回收线程，CI 并发负载下高频假红。",
+      "changes": [
+        "tests/_bootstrap.py：新增 wait_until、join_thread 与单飞入队事件追踪辅助",
+        "tests/test_map_rotation.py 等 3 份：先读失败后缓存再恢复刷新，根治跨秒必挂",
+        "tests/test_finance.py 等 5 份：事件追踪 3 线程入队取代 50ms 盲睡并放宽 join",
+        "test_follow_alerts 与 test_notice.py：条件等待取代短盲睡并显式 join 回收线程"
+      ],
+      "checks": [
+        "Claude 审查: 通过",
+        "Red-on-base: 通过",
+        "修复: 消除竞态"
+      ],
+      "kicker": "TEST RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "map_rotation 并发压测失败归零",
+          "value": "4/6 -> 0/5"
+        },
+        {
+          "accent": false,
+          "label": "8 组单测 4 并发 × 5 轮压测全绿",
+          "value": "40/40 通过"
+        },
+        {
+          "accent": false,
+          "label": "CI Windows 单测一次全绿无抖动",
+          "value": "120 过 / 0 复跑"
+        }
+      ],
+      "module": "单测与并发同步",
+      "note": "仅改 tests/ 下 8 个测试文件，未动业务代码，无运行时回退风险。",
+      "specs": [
+        {
+          "key": "缓存断言",
+          "value": "先读快照再恢复刷新"
+        },
+        {
+          "key": "线程同步",
+          "value": "事件计数与条件轮询"
+        },
+        {
+          "key": "改动边界",
+          "value": "零业务改动零新依赖"
+        }
+      ],
+      "title": "修复单飞缓存断言错位与后台线程单测竞态"
+    },
+    "stats": "8 文件 · +118 / -32",
+    "status": "ok",
+    "updated_at": "2026-12-17T20:41:30.628724+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
