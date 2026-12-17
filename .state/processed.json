@@ -2245,5 +2245,65 @@
     "stats": "3 文件 · +234 / -18",
     "status": "ok",
     "updated_at": "2026-12-17T18:30:13.431087+00:00"
+  },
+  "Relogys/Evo#25": {
+    "asset_path": "relogys/evo/pr_25.png",
+    "branch": "stitch/win11-24h2-default-wgc-capture-jm0-6f64ba4d-2107-4ec0-bea5-8155c2c406d1",
+    "head_sha": "de43ec06822b2138770848085ec8cbca1c595104",
+    "input_hash": "spec:16c5dbf32201",
+    "mode": "spec",
+    "spec": {
+      "after": "新增按系统版本判定的单一真源 default_capture_choice，Win11 24H2 起默认 WGC 窗口采集并调优限频至 250ms、无帧回退缩短至 8 秒，旧版与显式配置保持不变。",
+      "before": "原 capture_choice 对所有 Windows 版本统一默认返回 screen，导致 Win11 24H2 满载场景默认走 DXcam 整屏复制；同时 WGC 限频固定 100ms 且前台无帧回退长达 20 秒。",
+      "changes": [
+        "code/game_window.py：新增 WGC_DEFAULT_BUILD 与 default_capture_choice，按系统版本收敛默认截屏策略并保留合法配置",
+        "code/wgc_winrt.py：INTERVAL_BUILD 复用 WGC_DEFAULT_BUILD 保持兼容，MIN_UPDATE_MS 调优为 250ms 并保留 FRESH_WAIT",
+        "code/wgc_capture.py：NO_FRAME_SECONDS 缩短至 8 秒，GameCamera 初始策略与异常兜底统一收敛至系统版本默认值",
+        "code/panel_settings.py 与 tests/test_wgc_capture.py：capture_view 透传 default 字段保持轻量边界，补充 2 组 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "静态与边界检查: 通过",
+        "契约逻辑与 Red-on-base: 通过",
+        "Windows 单测: 交由 CI 执行"
+      ],
+      "kicker": "CAPTURE PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "WGC 限频对齐主循环 0.3s 采样周期",
+          "value": "100ms → 250ms"
+        },
+        {
+          "accent": false,
+          "label": "前台无帧自动回退 DXcam 窗口缩短",
+          "value": "20s → 8s"
+        },
+        {
+          "accent": false,
+          "label": "Win11 24H2 起默认窗口采集且保留手动设置",
+          "value": "build >= 26100"
+        }
+      ],
+      "module": "截屏与设置页",
+      "note": "仅改动 4 个核心文件与 1 个测试文件，旧版系统与显式配置完全兼容",
+      "specs": [
+        {
+          "key": "默认策略阈值",
+          "value": "build >= 26100 优先 WGC"
+        },
+        {
+          "key": "限频与回退",
+          "value": "250ms 限频 / 8s 自动回退"
+        },
+        {
+          "key": "模块轻量边界",
+          "value": "面板进程不导入视觉采集依赖"
+        }
+      ],
+      "title": "Win11 24H2 默认启用 WGC 并优化限频与快速回退"
+    },
+    "stats": "5 文件 · +128 / -34",
+    "status": "ok",
+    "updated_at": "2026-12-17T18:30:52.154562+00:00"
   }
 }
