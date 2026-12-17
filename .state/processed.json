@@ -464,7 +464,7 @@
   "Evo-Apex/Evo#179": {
     "asset_path": "evo-apex/evo/pr_179.png",
     "branch": "feat/recording-keep-wins",
-    "head_sha": "685d5390c8494bad545980d5f2a18c5bf131b04a",
+    "head_sha": "6344144bc23e112da0d468660c3465bc803c20f8",
     "input_hash": "spec:0d68a03250ee",
     "mode": "spec",
     "spec": {
@@ -517,9 +517,9 @@
       ],
       "title": "新增只保留吃鸡局预设与删前两道防误删核对"
     },
-    "stats": "10 文件 · +381 / -35",
+    "stats": "10 文件 · +465 / -35",
     "status": "ok",
-    "updated_at": "2026-12-17T10:33:33.032335+00:00"
+    "updated_at": "2026-12-17T12:37:31.115497+00:00"
   },
   "Evo-Apex/Evo#180": {
     "asset_path": "evo-apex/evo/pr_180.png",
