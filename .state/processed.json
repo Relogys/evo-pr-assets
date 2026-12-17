@@ -1595,6 +1595,65 @@
     "status": "ok",
     "updated_at": "2026-12-17T18:52:43.780543+00:00"
   },
+  "Evo-Apex/Evo#199": {
+    "asset_path": "evo-apex/evo/pr_199.png",
+    "branch": "stitch/fix-esports-status-lock-delta-query-jm1-fd6f0a1a-6dcf-4760-b039-e49f07a4e3cf",
+    "head_sha": "bfa21195e4eb085a7f16266d02955cafc584fbf9",
+    "input_hash": "spec:38156f3630f7",
+    "mode": "spec",
+    "spec": {
+      "after": "将 _status_lock 收缩为仅保护内存缓存与单飞表读写，锁外仅对缺失选手发起差量查询，结合缓存代次 _status_gen 防止代理切换前的慢查询回写旧结果",
+      "before": "players_status 在持有全局 _status_lock 期间直接执行同步跨平台网络请求，阻塞并发缓存命中与代理保存，且有效缓存单人未命中会触发全量重查并刷新旧缓存时间戳",
+      "changes": [
+        "code/panel_esports.py：收缩 _status_lock 至纯内存读写，锁外仅差量查询缺失子集并支持按选手 ID 单飞去重与异常安全唤醒",
+        "code/panel_esports.py：POST /esports/proxy 失效缓存时递增 _status_gen 并清空缓存，GET /esports/live 短持锁读取时间戳",
+        "tests/test_esports_watch.py：新增 2 个 Red-on-base 契约测试覆盖差量查询、并发非阻塞与代理失效防回写"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "回归套件: 4 组全通过",
+        "静态检查: CI 全通过"
+      ],
+      "kicker": "ESPORTS CONCURRENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "200ms 慢网络下并发缓存命中耗时",
+          "value": "200.59ms → 0.018ms"
+        },
+        {
+          "accent": false,
+          "label": "50 已缓存叠加 1 缺失时的查询人数",
+          "value": "51 → 1"
+        },
+        {
+          "accent": false,
+          "label": "并发未命中合并查询且代理失效不回写",
+          "value": "单飞 + 代次校验"
+        }
+      ],
+      "module": "电竞开播状态",
+      "note": "Linux 沙箱已通过电竞与代理回归及静态检查，Windows 套件由 CI 复核",
+      "specs": [
+        {
+          "key": "锁临界区",
+          "value": "仅内存读写无网络 IO"
+        },
+        {
+          "key": "差量补齐",
+          "value": "保留原缓存时间戳"
+        },
+        {
+          "key": "改动边界",
+          "value": "2 个文件零新增依赖"
+        }
+      ],
+      "title": "收缩电竞状态锁范围并改为锁外差量查询"
+    },
+    "stats": "2 文件 · +168 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-17T19:02:44.412683+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
