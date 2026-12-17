@@ -2545,60 +2545,59 @@
     "asset_path": "relogys/evo/pr_25.png",
     "branch": "stitch/win11-24h2-default-wgc-capture-jm0-6f64ba4d-2107-4ec0-bea5-8155c2c406d1",
     "head_sha": "7a6db38b28898d7b15373283f1333d1e2e9a15d3",
-    "input_hash": "spec:16c5dbf32201",
+    "input_hash": "spec:c47c23a97e51",
     "mode": "spec",
     "spec": {
-      "after": "新增按系统版本判定的单一真源 default_capture_choice，Win11 24H2 起默认 WGC 窗口采集并调优限频至 250ms、无帧回退缩短至 8 秒，旧版与显式配置保持不变。",
-      "before": "原 capture_choice 对所有 Windows 版本统一默认返回 screen，导致 Win11 24H2 满载场景默认走 DXcam 整屏复制；同时 WGC 限频固定 100ms 且前台无帧回退长达 20 秒。",
+      "after": "将 Win11 24H2 起生效的 MIN_UPDATE_MS 调优至 250ms 并留出 50ms FRESH_WAIT 余量，保持默认截整个屏幕与 20 秒无帧回退阈值不变，同步底座文档并补充恢复不回退测试。",
+      "before": "原 wgc_winrt.MIN_UPDATE_MS 固定为 100ms，高于对局中主循环最快 300ms 采样周期，Win11 24H2 下 WGC 限频频率偏高，且缺少前台 8 到 20 秒恢复不回退的契约覆盖。",
       "changes": [
-        "code/game_window.py：新增 WGC_DEFAULT_BUILD 与 default_capture_choice，按系统版本收敛默认截屏策略并保留合法配置",
-        "code/wgc_winrt.py：INTERVAL_BUILD 复用 WGC_DEFAULT_BUILD 保持兼容，MIN_UPDATE_MS 调优为 250ms 并保留 FRESH_WAIT",
-        "code/wgc_capture.py：NO_FRAME_SECONDS 缩短至 8 秒，GameCamera 初始策略与异常兜底统一收敛至系统版本默认值",
-        "code/panel_settings.py 与 tests/test_wgc_capture.py：capture_view 透传 default 字段保持轻量边界，补充 2 组 Red-on-base 契约测试"
+        "code/wgc_winrt.py：将 MIN_UPDATE_MS 调优为 250ms（仅 Win11 24H2+ build >= 26100 生效），保持 INTERVAL_BUILD 与 FRESH_WAIT 不变",
+        "docs/底座.md：同步更新 Windows 11 24H2 起 WGC 限频 250 毫秒的文档说明，保持注释与文档一致",
+        "tests/test_wgc_capture.py：新增 wgc_tuning_contract_checks 校验 250ms 限频及前台 8–20 秒画面恢复不回退"
       ],
       "checks": [
-        "静态与边界检查: 通过",
-        "契约逻辑与 Red-on-base: 通过",
-        "Windows 单测: 交由 CI 执行"
+        "静态与规范检查: 通过",
+        "契约逻辑校验: 通过",
+        "Windows 实机: 需 Windows 未实测"
       ],
-      "kicker": "CAPTURE PERFORMANCE",
+      "kicker": "CAPTURE RATE LIMIT",
       "metrics": [
         {
           "accent": true,
-          "label": "WGC 限频对齐主循环 0.3s 采样周期",
+          "label": "Win11 24H2+ WGC 限频对齐主循环 0.3s 周期",
           "value": "100ms → 250ms"
         },
         {
           "accent": false,
-          "label": "前台无帧自动回退 DXcam 窗口缩短",
-          "value": "20s → 8s"
+          "label": "保持用户已定的默认截整个屏幕策略不变",
+          "value": "默认 screen"
         },
         {
           "accent": false,
-          "label": "Win11 24H2 起默认窗口采集且保留手动设置",
-          "value": "build >= 26100"
+          "label": "保持 20 秒回退阈值 覆盖 8–20 秒恢复不回退",
+          "value": "NO_FRAME 20s"
         }
       ],
-      "module": "截屏与设置页",
-      "note": "仅改动 4 个核心文件与 1 个测试文件，旧版系统与显式配置完全兼容",
+      "module": "截屏与文档",
+      "note": "撤回默认策略与回退阈值改动 仅保留 250ms 限频 Windows 实机行为未实测",
       "specs": [
         {
-          "key": "默认策略阈值",
-          "value": "build >= 26100 优先 WGC"
+          "key": "限频生效范围",
+          "value": "仅 Win11 24H2+ (build >= 26100)"
         },
         {
-          "key": "限频与回退",
-          "value": "250ms 限频 / 8s 自动回退"
+          "key": "默认与回退",
+          "value": "默认 screen / 无帧回退 20s"
         },
         {
-          "key": "模块轻量边界",
-          "value": "面板进程不导入视觉采集依赖"
+          "key": "改动边界",
+          "value": "仅改 1 处源码 1 处文档与 1 组测试"
         }
       ],
-      "title": "Win11 24H2 默认启用 WGC 并优化限频与快速回退"
+      "title": "Win11 24H2 窗口采集限频调优至 250ms"
     },
     "stats": "3 文件 · +36 / -3",
     "status": "ok",
-    "updated_at": "2026-12-17T19:11:54.356690+00:00"
+    "updated_at": "2026-12-17T19:13:02.137056+00:00"
   }
 }
