@@ -1182,7 +1182,7 @@
   "Evo-Apex/Evo#191": {
     "asset_path": "evo-apex/evo/pr_191.png",
     "branch": "fix/aspect-candidates-current",
-    "head_sha": "b27a4f2870be562e64abf467768f62ffbeb0203c",
+    "head_sha": "d77ffdc7796e84fadb5e104c89f04f2c7072d9d4",
     "input_hash": "spec:006b60196c87",
     "mode": "spec",
     "spec": {
@@ -1234,9 +1234,9 @@
       ],
       "title": "非标全屏比例纳入核对候选并支持旧缓存自愈"
     },
-    "stats": "2 文件 · +181 / -11",
+    "stats": "3 文件 · +182 / -12",
     "status": "ok",
-    "updated_at": "2026-12-17T17:28:29.651198+00:00"
+    "updated_at": "2026-12-17T17:44:25.061432+00:00"
   },
   "Evo-Apex/Evo#192": {
     "asset_path": "evo-apex/evo/pr_192.png",
