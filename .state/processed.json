@@ -1780,7 +1780,7 @@
   "Evo-Apex/Evo#202": {
     "asset_path": "evo-apex/evo/pr_202.png",
     "branch": "feat/log-density",
-    "head_sha": "0a23dc193cc085bc21eee690373d855c84ec7f67",
+    "head_sha": "f3f1ec0ad134f976d83a1cc8df35252171809c0a",
     "input_hash": "spec:c5b65b6139d5",
     "mode": "spec",
     "spec": {
@@ -1833,9 +1833,9 @@
       ],
       "title": "多行父子块保序异常高亮与高密度日志排版"
     },
-    "stats": "15 文件 · +673 / -96",
+    "stats": "15 文件 · +681 / -97",
     "status": "ok",
-    "updated_at": "2026-12-17T20:16:43.740189+00:00"
+    "updated_at": "2026-12-17T20:40:37.585974+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
