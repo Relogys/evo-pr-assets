@@ -1119,6 +1119,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T17:00:16.170735+00:00"
   },
+  "Evo-Apex/Evo#190": {
+    "asset_path": "evo-apex/evo/pr_190.png",
+    "branch": "feat/log-export-optimization",
+    "head_sha": "94ca5e3809a53217a071fbcf9029608245b15faa",
+    "input_hash": "spec:d666adf7923a",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 log_export 单点收口导出倒序与写入序恢复，仅重排压缩包副本内的 Evo 日志，保留异常栈、毫秒与跨日空行，工具无缝兼容新旧格式。",
+      "before": "导出和发送压缩包内的 evo.log 与 packs.log 沿用旧到新顺序，排查刚发生的问题需翻到文件末尾，直接倒排又会打乱异常栈与开发脚本解析。",
+      "changes": [
+        "code/log_export.py：新增单点排版模块，支持倒序分栏、跨日空行、异常栈和原生崩溃块保护与写入序还原。",
+        "code/send_logs.py：打包脱敏后仅对 evo_logs 重排并按导出字节统计，OBS 日志与去重指纹维持原样。",
+        "tools/fetch_logs.py 与 log_speed.py：切到 chronological_entries 兼容新旧格式，保留试录摘要旧到新 10 条。",
+        "tests/test_log_export.py 与 test_send_logs.py：补齐毫秒、时钟回拨、原生崩溃与倒序多条试录摘要契约测试。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 新旧兼容"
+      ],
+      "kicker": "LOG EXPORT UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "导出与发送压缩包打开即见最近记录",
+          "value": "最新置顶"
+        },
+        {
+          "accent": false,
+          "label": "本地落盘与 30m 去重指纹保持不变",
+          "value": "原日志零改动"
+        },
+        {
+          "accent": false,
+          "label": "fetch_logs 试录摘要与 log_speed 无缝解析",
+          "value": "新旧双兼容"
+        }
+      ],
+      "module": "日志导出与分析",
+      "note": "未在安装版桌面环境手测点击导出，压缩包与工具链均由单测覆盖",
+      "specs": [
+        {
+          "key": "排版边界",
+          "value": "仅作用于压缩包副本"
+        },
+        {
+          "key": "异常与崩溃栈",
+          "value": "块内行序原样保留"
+        },
+        {
+          "key": "改动约束",
+          "value": "零新依赖零改库"
+        }
+      ],
+      "title": "导出日志倒序重排与工具兼容适配"
+    },
+    "stats": "7 文件 · +230 / -24",
+    "status": "ok",
+    "updated_at": "2026-12-17T17:11:16.885050+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
