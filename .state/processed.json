@@ -461,6 +461,125 @@
     "status": "ok",
     "updated_at": "2026-12-17T10:17:59.483236+00:00"
   },
+  "Evo-Apex/Evo#179": {
+    "asset_path": "evo-apex/evo/pr_179.png",
+    "branch": "feat/recording-keep-wins",
+    "head_sha": "685d5390c8494bad545980d5f2a18c5bf131b04a",
+    "input_hash": "spec:0d68a03250ee",
+    "mode": "spec",
+    "spec": {
+      "after": "设置页保留条件新增只保留吃鸡局预设，清理前统一走 keep_verdict 两道核对并叠加收藏锁保护，对局名次在尾录与直接收尾前锁存落盘，缺名次宁可多留也不误删。",
+      "before": "整局录像缺少一键只留吃鸡局的快捷预设，按条件清理旧录像时仅依赖事件列表判断；若冠军横幅漏认或对局退出回大厅时名次未锁存，容易把吃鸡局误删，且旧分支与近期异步开录冲突。",
+      "changes": [
+        "code/highlights.py：新增 wins 预设与 sidecar_place 及 keep_verdict 删前两道核对，接入 prune_unmatched 并保留收藏加锁二次校验",
+        "code/post_match.py 与 code/match_recording.py：新增 PostMatch.place 与 MatchRecorder.note_place，在尾录及直接 close 前锁存名次写盘",
+        "code/live_collect.py 与设置页模板：接线 place 回调并在退出清理前锁存名次，设置页下拉框新增只保留吃鸡局选项",
+        "tests/test_recorder.py 与 tests/test_recordings_page.py：补齐预设持久化、UI 隐藏勾选、异步开录回大厅及直接收尾防误删契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 双重防误删"
+      ],
+      "kicker": "RECORDING RETENTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "事件加名次双重判定 缺名次默认保留",
+          "value": "2 道核对"
+        },
+        {
+          "accent": false,
+          "label": "设置页一键预设 固定勾选吃鸡不繁琐",
+          "value": "只留吃鸡"
+        },
+        {
+          "accent": false,
+          "label": "完整保留异步开录与收藏加锁保护",
+          "value": "0 回退"
+        }
+      ],
+      "module": "录像保留与防误删",
+      "note": "契约测试基于内存库与异步桩录制器验证，未在真实 Apex 对局客户端实录跑通",
+      "specs": [
+        {
+          "key": "误删兜底",
+          "value": "吃鸡名次与缺名次均保留"
+        },
+        {
+          "key": "收藏保护",
+          "value": "校验标记与库锁二次拦截"
+        },
+        {
+          "key": "异步兼容",
+          "value": "完整保留异步开录与取消"
+        }
+      ],
+      "title": "新增只保留吃鸡局预设与删前两道防误删核对"
+    },
+    "stats": "10 文件 · +381 / -35",
+    "status": "ok",
+    "updated_at": "2026-12-17T10:33:33.032335+00:00"
+  },
+  "Evo-Apex/Evo#180": {
+    "asset_path": "evo-apex/evo/pr_180.png",
+    "branch": "fix/hdr-recording-force-sdr",
+    "head_sha": "ec2e459869b6a071acea32ae688f6de97c695969",
+    "input_hash": "spec:2b4285755106",
+    "mode": "spec",
+    "spec": {
+      "after": "在 obs_engine.make_plan 唯一采集源生成点为全部 window_capture 与 monitor_capture（含隐藏备用源）统一写入 force_sdr 为 True，覆盖开录、重试、切备用源与试录路径。",
+      "before": "Windows 开启 HDR 或自动 HDR 时，内置 OBS 33 的窗口采集与显示器采集未启用 force_sdr，按默认白电平色调映射压回 SDR 画布后与系统亮度失配，导致录出的视频整体发灰发白。",
+      "changes": [
+        "code/obs_engine.py：在 make_plan() 为 monitor_capture 主源、隐藏备用源及 window_capture 统一写入 force_sdr=True",
+        "docs/录像.md：仅在内置 OBS 抓哪里说明处补充 HDR 强制 SDR 原因、取舍及外部 OBS 设置提示",
+        "tests/test_obs_engine.py：补齐单元校验与 EmbeddedRecording.start 五种场景写出 Evo.json 含 force_sdr 的 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: HDR 防发灰"
+      ],
+      "kicker": "HDR CAPTURE FIX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "窗口与显示器采集源全路径开启",
+          "value": "force_sdr: True"
+        },
+        {
+          "accent": false,
+          "label": "覆盖窗口 整屏 Win10 回退与编码重试",
+          "value": "5 种路径"
+        },
+        {
+          "accent": false,
+          "label": "仍仅用 WGC 与 DXGI 不碰游戏捕获",
+          "value": "0 新依赖"
+        }
+      ],
+      "module": "内置 OBS 采集配置",
+      "note": "本机未打包 dist/obs 跳过真录测试，合并前或发版测试建议在开启 HDR 的显示器上实录确认一次",
+      "specs": [
+        {
+          "key": "单点覆盖",
+          "value": "make_plan 统一生效全路径"
+        },
+        {
+          "key": "采集红线",
+          "value": "仅 WGC 与 DXGI 禁游戏捕获"
+        },
+        {
+          "key": "普通屏兼容",
+          "value": "未开 HDR 时参数自动无副作用"
+        }
+      ],
+      "title": "内置 OBS 采集源统一开启强制 SDR 防发灰"
+    },
+    "stats": "3 文件 · +123 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-17T10:33:39.887533+00:00"
+  },
   "Evo-Apex/Evo#181": {
     "asset_path": "evo-apex/evo/pr_181.png",
     "branch": "fix/settings-recording-test-and-mic-meter",
