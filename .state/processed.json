@@ -763,7 +763,7 @@
   "Evo-Apex/Evo#184": {
     "asset_path": "evo-apex/evo/pr_184.png",
     "branch": "feat/team-feedback-log-code",
-    "head_sha": "5d175740b718bc638566f7aed9dff2dcef9a032d",
+    "head_sha": "ec881d62ff13ea3dc893304ea075a60606130ea0",
     "input_hash": "spec:a4da7dabee1e",
     "mode": "spec",
     "spec": {
@@ -816,9 +816,9 @@
       ],
       "title": "反馈服务端支持日志短码搜索与独立日志下载"
     },
-    "stats": "6 文件 · +128 / -10",
+    "stats": "6 文件 · +139 / -10",
     "status": "ok",
-    "updated_at": "2026-12-17T12:20:59.722381+00:00"
+    "updated_at": "2026-12-17T12:44:49.752034+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
