@@ -1539,9 +1539,9 @@
   "Evo-Apex/Evo#197": {
     "asset_path": "evo-apex/evo/pr_197.png",
     "branch": "Relogys/fix-tray-exit",
-    "head_sha": "62b9c61d2a112b2d8da3ad1eeb167164d9a0b137",
+    "head_sha": "110ab25dfa9be43359086782603ab300b63e014d",
     "input_hash": "gemini:0fdb5993d3772d76",
-    "mode": "gemini",
+    "mode": "refresh_stats",
     "spec": {
       "after": "引入统一退出入口实现异步返回与后台收尾，对齐等待时间上限，并通过消息队列兜底与强制退出机制保障进程确定性退出。",
       "before": "对局收尾点退出时菜单回调在消息线程同步等待记录线程，触发嵌套消息循环吃掉停止消息，外层记录超时截断子进程录像导致残留。",
@@ -1591,9 +1591,9 @@
       ],
       "title": "修复退出时阻塞消息循环导致进程残留"
     },
-    "stats": "3 文件 · +314 / -22",
+    "stats": "3 文件 · +315 / -23",
     "status": "ok",
-    "updated_at": "2026-12-17T21:33:24.122481+00:00"
+    "updated_at": "2026-12-17T22:10:48.589507+00:00"
   },
   "Evo-Apex/Evo#198": {
     "asset_path": "evo-apex/evo/pr_198.png",
