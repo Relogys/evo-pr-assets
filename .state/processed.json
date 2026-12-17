@@ -1361,7 +1361,7 @@
   "Evo-Apex/Evo#194": {
     "asset_path": "evo-apex/evo/pr_194.png",
     "branch": "fix/hud-handover-guard",
-    "head_sha": "be055b943fff9ec59a43d1e2c022bcdd119043a5",
+    "head_sha": "fd7afc9fbef24c835a1ba5df4fa0b90b9b0aa7f0",
     "input_hash": "spec:d81f1113b28e",
     "mode": "spec",
     "spec": {
@@ -1415,7 +1415,7 @@
     },
     "stats": "3 文件 · +338 / -5",
     "status": "ok",
-    "updated_at": "2026-12-17T17:47:19.747971+00:00"
+    "updated_at": "2026-12-17T18:07:50.105960+00:00"
   },
   "Evo-Apex/Evo#195": {
     "asset_path": "evo-apex/evo/pr_195.png",
