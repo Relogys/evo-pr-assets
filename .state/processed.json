@@ -1122,7 +1122,7 @@
   "Evo-Apex/Evo#190": {
     "asset_path": "evo-apex/evo/pr_190.png",
     "branch": "feat/log-export-optimization",
-    "head_sha": "94ca5e3809a53217a071fbcf9029608245b15faa",
+    "head_sha": "f3706fa8f12fc853669b1c3482beb97ea7e82726",
     "input_hash": "spec:d666adf7923a",
     "mode": "spec",
     "spec": {
@@ -1177,7 +1177,7 @@
     },
     "stats": "7 文件 · +230 / -24",
     "status": "ok",
-    "updated_at": "2026-12-17T17:11:16.885050+00:00"
+    "updated_at": "2026-12-17T17:24:45.723825+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
