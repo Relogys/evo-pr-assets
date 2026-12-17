@@ -939,6 +939,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T14:31:46.944554+00:00"
   },
+  "Evo-Apex/Evo#187": {
+    "asset_path": "evo-apex/evo/pr_187.png",
+    "branch": "feat/team-feedback-triage-batch",
+    "head_sha": "dd862c5eb8163d1e0d6c1255b2c5034b59329c97",
+    "input_hash": "spec:310ed4f706b1",
+    "mode": "spec",
+    "spec": {
+      "after": "反馈列表扩容至五百条并接入白名单排序与五十条原子批量接口，非日志权限统一掩码联系方式与作者，重复链上限三十二步防成环，日志读取收紧三十一字符集并主动校验三十天过期。",
+      "before": "原反馈接口单页上限两百条且缺批量处理与白名单排序，无日志权限成员仍可从反馈列表读到玩家联系方式，重复关联缺少环路校验，独立日志过期完全依赖存储桶生命周期。",
+      "changes": [
+        "server/team/feedback.js：新增批量原子更新与重复环路校验，扩容五百条并支持白名单排序，收紧三十一字符正则并主动校验三十天日志过期",
+        "server/team/hub_api.js：反馈列表按日志权限同步掩码联系方式与作者，新增五十条批量接口与排序校验，日志路由统一透传时钟",
+        "server/team/worker.js：传统反馈日志下载路由同步透传时钟参数，统一三十天日志过期判定口径",
+        "server/team/test_feedback.mjs 与 test_hub_api.mjs：补齐十五组红队安全与批量原子回归用例，全套八百八十七项测试通过"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "安全: 3项加固"
+      ],
+      "kicker": "TEAM HUB SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "反馈列表单页容量覆盖积压并支持白名单排序",
+          "value": "200 -> 500"
+        },
+        {
+          "accent": false,
+          "label": "db.batch 与 SQL CASE 保已有回复防并发覆盖",
+          "value": "50 条原子批"
+        },
+        {
+          "accent": false,
+          "label": "联系方式掩码 重复环路阻断 三十天过期自检",
+          "value": "3 项安全收口"
+        }
+      ],
+      "module": "协作后台反馈接口",
+      "note": "八百八十七项服务端测试全绿，干跑打包绑定一致，不改库结构不触及客户端",
+      "specs": [
+        {
+          "key": "权限隔离",
+          "value": "非日志隐藏QQ作者"
+        },
+        {
+          "key": "批量护栏",
+          "value": "50条去重不误清回复"
+        },
+        {
+          "key": "过期与环路",
+          "value": "30天自检32步断环"
+        }
+      ],
+      "title": "协作后台支持批量清扫与隐私环路过期加固"
+    },
+    "stats": "6 文件 · +549 / -32",
+    "status": "ok",
+    "updated_at": "2026-12-17T15:46:53.808227+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
