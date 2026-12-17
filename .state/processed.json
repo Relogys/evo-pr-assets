@@ -700,6 +700,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T10:47:43.095292+00:00"
   },
+  "Evo-Apex/Evo#183": {
+    "asset_path": "evo-apex/evo/pr_183.png",
+    "branch": "fix/hdr-sdr-white-level",
+    "head_sha": "2e885b63082e5f573543ed982c6093954ca5d3c0",
+    "input_hash": "spec:8730b5434e53",
+    "mode": "spec",
+    "spec": {
+      "after": "开录前用 Win32 DisplayConfig 精确区分真实 HDR 与 Win11 ACM，按目标屏 Windows SDR 内容亮度自动同步 80–480 nits 至 basic.ini，SDR 显示器零改动。",
+      "before": "内置 OBS 未写入 SdrWhiteLevel 时固定按 300 nits 做色调映射导致 HDR 录像发灰偏暗；若改用无条件 force_sdr 则绕过色调映射引发高光大面积过曝死白。",
+      "changes": [
+        "code/obs_engine.py：抽出 64 位 DisplayConfig 路径查询并新增 sdr_white_level()，优先 GET_ADVANCED_COLOR_INFO_2 排除 ACM 误触发后换算 80–480 nits",
+        "code/obs_engine.py：make_plan / write_config 保持纯函数，仅 HDR 时在 ColorRange=Partial 后写入 SdrWhiteLevel 且永不启用 force_sdr",
+        "code/obs_engine.py 与 docs/录像.md：开录日志仅在激活时附带 HDR 白点数值，补充内置 OBS HDR 同步说明",
+        "tests/test_obs_engine.py：补齐 HDR、ACM SDR、旧版回退、越界钳位、多屏与 SDR 逐字节不变 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "独立审计: 0 P0/P1",
+        "Red-on-base: 通过",
+        "本机 OBS 实录: 0% 过曝"
+      ],
+      "kicker": "HDR RECORDING FIX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "高光过曝死白裁切率对比 force_sdr",
+          "value": "62% -> 0%"
+        },
+        {
+          "accent": false,
+          "label": "本机 10-bit HDR 屏实测自动同步白点",
+          "value": "156 nits"
+        },
+        {
+          "accent": false,
+          "label": "非 HDR 与 Win11 ACM 屏逐字节保持原样",
+          "value": "SDR 零改动"
+        }
+      ],
+      "module": "录像引擎与色彩映射",
+      "note": "仅作用于内置 OBS 写入的 basic.ini，不改动外置 OBS 与非 HDR 显示器",
+      "specs": [
+        {
+          "key": "色调映射",
+          "value": "保留 OBS 原生高光滚降 禁 force_sdr"
+        },
+        {
+          "key": "系统兼容",
+          "value": "区分 Win11 24H2 ACM 与真实 HDR"
+        },
+        {
+          "key": "失败降级",
+          "value": "异常或非 HDR 返回 None 退回默认"
+        }
+      ],
+      "title": "内置 OBS 按目标屏 HDR 白电平自动同步 SdrWhiteLevel"
+    },
+    "stats": "3 文件 · +384 / -26",
+    "status": "ok",
+    "updated_at": "2026-12-17T11:40:59.172586+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
