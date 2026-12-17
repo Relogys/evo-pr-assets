@@ -1241,7 +1241,7 @@
   "Evo-Apex/Evo#192": {
     "asset_path": "evo-apex/evo/pr_192.png",
     "branch": "fix/calibration-fill-last-rank-ranked",
-    "head_sha": "3e2de44ba0b7fa0145a68edaedc09fbde5ec0efb",
+    "head_sha": "0e50e5a8ea4b09c2154626caaf550d92250b5356",
     "input_hash": "spec:916b3672a981",
     "mode": "spec",
     "spec": {
@@ -1296,7 +1296,7 @@
     },
     "stats": "4 文件 · +58 / -12",
     "status": "ok",
-    "updated_at": "2026-12-17T17:29:22.087658+00:00"
+    "updated_at": "2026-12-17T17:45:04.986820+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
