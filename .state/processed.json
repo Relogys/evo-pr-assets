@@ -404,29 +404,29 @@
   "Evo-Apex/Evo#178": {
     "asset_path": "evo-apex/evo/pr_178.png",
     "branch": "feat/global-hotkey",
-    "head_sha": "1aeb9f1bebc62ed42108ab99ee4ddd1d3609b202",
-    "input_hash": "spec:c534de96a15a",
+    "head_sha": "08f0f4da40de0a62c4991e98fba0fcc6e2d297d1",
+    "input_hash": "spec:77b2c77b1357",
     "mode": "spec",
     "spec": {
-      "after": "新增独立 hotkey 模块，基于原生 Win32 RegisterHotKey 与隐藏消息窗口监听组合键，零钩子不碰游戏进程；evo_app 接入配置读取、托盘提示与退出双保险注销，锁内零 IO。",
-      "before": "打开 Evo 窗口只能去系统托盘点图标或再次双击快捷方式，对局间隙切回面板不够顺手；旧分支落后 beta 且缺少启停锁与 64 位消息原型保护，快速退出时存在热键线程残留竞态。",
+      "after": "新增独立 hotkey 模块，默认关闭不建线程不占键；配置 open_hotkey 或 EVO_HOTKEY 后以原生 Win32 RegisterHotKey 异步唤起面板，零钩子不碰游戏进程，退出双保险注销。",
+      "before": "打开 Evo 窗口只能去系统托盘点图标或再次双击快捷方式；旧分支默认占键且落后 beta，缺少启停锁、空串关闭区分、异步回调与 64 位消息原型保护。",
       "changes": [
-        "code/hotkey.py：原生 RegisterHotKey 与 HWND_MESSAGE 线程，补齐 64 位 ctypes 原型与启停锁及退出资源回收",
-        "code/evo_app.py：读取 EVO_HOTKEY 或 open_hotkey 配置，托盘菜单展示当前组合键，占用时异步提醒并在退出时双保险注销",
-        "docs/底座.md：补充快捷键配置口径、原则 1 与原则 2 边界说明及测试覆盖范围",
-        "tests/test_hotkey.py：新增解析校验、真实 Win32 注册占用注销复注册、快速启停竞态及拉起 PanelServer 契约测试"
+        "code/hotkey.py：原生 RegisterHotKey 与 HWND_MESSAGE 线程，补齐 64 位 ctypes 原型、启停锁与退出资源回收",
+        "code/evo_app.py：hotkey_combo() 默认关闭并支持 EVO_HOTKEY 空串覆盖，异步守护线程派发 show_window 且超时仅记日志不误弹通知",
+        "docs/底座.md：明确默认关闭及 open_hotkey / EVO_HOTKEY 配置口径、原则 1 与原则 2 边界说明",
+        "tests/test_hotkey.py：覆盖默认关闭、空串覆盖、显式开启、真实 Win32 注册冲突、非阻塞连按合并与快速 stop 契约测试"
       ],
       "checks": [
-        "独立审计: 通过",
+        "独立审计: 0 P0/P1",
         "Red-on-base: 通过",
-        "功能: 全局呼出"
+        "功能: 按需全局呼出"
       ],
       "kicker": "GLOBAL HOTKEY",
       "metrics": [
         {
           "accent": true,
-          "label": "默认全局呼出快捷键 支持配置与关闭",
-          "value": "Ctrl+Alt+E"
+          "label": "零后台开销 按需配 Ctrl+Alt+E 等组合键",
+          "value": "默认关闭"
         },
         {
           "accent": false,
@@ -435,31 +435,31 @@
         },
         {
           "accent": false,
-          "label": "独立模块与托盘接线 零回退近期修复",
-          "value": "4 文件"
+          "label": "守护线程合并连按 不卡热键循环与退出",
+          "value": "异步防阻塞"
         }
       ],
       "module": "快捷键与托盘入口",
       "note": "本机 Ctrl+Alt+E 被占用时单测自动切 F24 验证，完整托盘 UI 循环待交互桌面手测",
       "specs": [
         {
+          "key": "默认策略",
+          "value": "默认关闭 不占键不建线程"
+        },
+        {
           "key": "系统接口",
-          "value": "原生 RegisterHotKey"
+          "value": "原生 RegisterHotKey 零钩子"
         },
         {
-          "key": "并发安全",
-          "value": "启停加锁 锁内零 IO"
-        },
-        {
-          "key": "配置开关",
-          "value": "支持自定义与置空关闭"
+          "key": "回调与退出",
+          "value": "异步合并连按 启停锁内零 IO"
         }
       ],
-      "title": "新增原生全局快捷键一键呼出面板窗口"
+      "title": "新增可选全局快捷键一键呼出面板窗口"
     },
-    "stats": "4 文件 · +665 / -1",
+    "stats": "4 文件 · +815 / -1",
     "status": "ok",
-    "updated_at": "2026-12-17T10:17:59.483236+00:00"
+    "updated_at": "2026-12-17T11:55:27.158537+00:00"
   },
   "Evo-Apex/Evo#179": {
     "asset_path": "evo-apex/evo/pr_179.png",
