@@ -1037,6 +1037,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
     args = parse_args()
     spec = json.loads(args.spec.read_text(encoding="utf-8"))
     try:

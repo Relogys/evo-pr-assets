@@ -51,6 +51,8 @@ jobs:
 
       - name: Scan PRs, render PNGs, push assets and patch PR bodies
         env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
           PR_EDIT_TOKEN: ${{ secrets.PR_EDIT_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
@@ -60,7 +62,7 @@ jobs:
           INPUT_FORCE: ${{ github.event.inputs.force || github.event.client_payload.force }}
         shell: pwsh
         run: |
-          $argsList = @("scripts/auto_pr_infographic.py", "--push")
+          $argsList = @("-X", "utf8", "scripts/auto_pr_infographic.py", "--push")
           if ($env:INPUT_REPO) { $argsList += @("--repo", $env:INPUT_REPO) }
           if ($env:INPUT_PR) { $argsList += @("--pr", $env:INPUT_PR) }
           if ($env:INPUT_FORCE -eq "true") { $argsList += "--force" }

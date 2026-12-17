@@ -1,5 +1,8 @@
+import io
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -219,6 +222,75 @@ class TestAutoPrInfographic(unittest.TestCase):
         pr_closed = dict(pr_new_commit, state="closed")
         a4, m4, _ = auto_mod.evaluate_pr_action(pr_closed, state_entry, repo_full_name="Evo-Apex/Evo", has_gemini_key=False)
         self.assertEqual((a4, m4), ("skip", "pr_not_open"))
+
+    def test_configure_utf8_stdio_allows_chinese_diff_print_from_cp1252(self) -> None:
+        buf = io.BytesIO()
+        cp1252_stream = io.TextIOWrapper(buf, encoding="cp1252", errors="strict")
+        old_stdout = sys.stdout
+        try:
+            sys.stdout = cp1252_stream
+            auto_mod.configure_utf8_stdio()
+            print("[DIFF-CHANGED] Evo-Apex/Evo#176: 10 文件 · +174 / -13 -> 10 文件 · +288 / -37 (0-Token 重绘)")
+            sys.stdout.flush()
+        finally:
+            sys.stdout = old_stdout
+        decoded = buf.getvalue().decode("utf-8")
+        self.assertIn("0-Token 重绘", decoded)
+        self.assertIn("+288 / -37", decoded)
+
+    def test_commit_and_push_assets_recovers_concurrent_state_json_conflict(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="evo_assets_conflict_") as td:
+            root = Path(td)
+            bare = root / "remote.git"
+            w1 = root / "w1"
+            w2 = root / "w2"
+            subprocess.run(["git", "init", "--bare", "-b", "main", str(bare)], check=True, capture_output=True)
+            subprocess.run(["git", "clone", str(bare), str(w1)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(w1), "checkout", "-b", "main"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(w1), "config", "user.name", "t"], check=True)
+            subprocess.run(["git", "-C", str(w1), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(w1), "config", "commit.gpgsign", "false"], check=True)
+
+            st1 = w1 / ".state" / "processed.json"
+            auto_mod.save_state({"Evo-Apex/Evo#176": {"status": "ok", "stats": "10 文件 · +174 / -13"}}, st1)
+            subprocess.run(["git", "-C", str(w1), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(w1), "commit", "-m", "init"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(w1), "push", "-u", "origin", "main"], check=True, capture_output=True)
+
+            # Clone w2 at same base commit before w1 advances
+            subprocess.run(["git", "clone", str(bare), str(w2)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(w2), "config", "commit.gpgsign", "false"], check=True)
+
+            # w1 pushes concurrent update for PR #178 touching .state/processed.json
+            p178 = w1 / "evo-apex" / "evo" / "pr_178.png"
+            p178.parent.mkdir(parents=True, exist_ok=True)
+            p178.write_bytes(b"PNG178")
+            auto_mod.commit_and_push_assets(
+                [p178],
+                ["Evo-Apex/Evo#178"],
+                state_updates={"Evo-Apex/Evo#178": {"status": "ok", "stats": "2 文件 · +10 / -2"}},
+                repo_root=w1,
+                state_path=st1,
+            )
+
+            # Stale w2 now pushes PR #180 -> must recover without JSON merge conflict and preserve BOTH keys
+            p180 = w2 / "evo-apex" / "evo" / "pr_180.png"
+            p180.parent.mkdir(parents=True, exist_ok=True)
+            p180.write_bytes(b"PNG180")
+            sha = auto_mod.commit_and_push_assets(
+                [p180],
+                ["Evo-Apex/Evo#180"],
+                state_updates={"Evo-Apex/Evo#180": {"status": "ok", "stats": "3 文件 · +20 / -5"}},
+                repo_root=w2,
+                state_path=w2 / ".state" / "processed.json",
+            )
+            self.assertEqual(len(sha), 40)
+            merged = auto_mod.load_state(w2 / ".state" / "processed.json")
+            self.assertIn("Evo-Apex/Evo#176", merged)
+            self.assertIn("Evo-Apex/Evo#178", merged)
+            self.assertIn("Evo-Apex/Evo#180", merged)
+            self.assertEqual((w2 / "evo-apex" / "evo" / "pr_178.png").read_bytes(), b"PNG178")
+            self.assertEqual((w2 / "evo-apex" / "evo" / "pr_180.png").read_bytes(), b"PNG180")
 
     def test_leak_guard_blocks_internal_id(self) -> None:
         with self.assertRaises(render_mod.InfographicError):

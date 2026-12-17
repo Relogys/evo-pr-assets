@@ -498,59 +498,115 @@ def finalize_spec_from_pr(spec: dict[str, Any], pr: dict[str, Any]) -> dict[str,
     return out
 
 
-def load_state() -> dict[str, Any]:
-    if not STATE_PATH.is_file():
+def configure_utf8_stdio() -> None:
+    """强制标准输出与错误流使用 UTF-8 避开 Windows Runner cp1252 打印中文崩溃"""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+
+
+def load_state(state_path: Path = STATE_PATH) -> dict[str, Any]:
+    if not state_path.is_file():
         return {}
     try:
-        data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        data = json.loads(state_path.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
 
-def save_state(state: dict[str, Any]) -> None:
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+def save_state(state: dict[str, Any], state_path: Path = STATE_PATH) -> None:
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def run_git(args: list[str]) -> subprocess.CompletedProcess:
+def run_git(args: list[str], *, cwd: Path = REPO_ROOT) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["git", *args],
-        cwd=REPO_ROOT,
+        cwd=cwd,
         capture_output=True,
         text=True,
         encoding="utf-8",
+        errors="replace",
         timeout=60,
     )
 
 
-def commit_and_push_assets(changed_paths: list[Path], summary_tags: list[str]) -> str:
-    run_git(["config", "user.name", "evo-pr-assets[bot]"])
-    run_git(["config", "user.email", "155633226+Relogys@users.noreply.github.com"])
-    rel_args = [str(p.relative_to(REPO_ROOT)).replace("\\", "/") for p in changed_paths]
-    add_res = run_git(["add", "--", *rel_args])
-    if add_res.returncode != 0:
-        raise RuntimeError(f"git add failed: {add_res.stderr}")
-    diff_res = run_git(["diff", "--cached", "--quiet"])
-    if diff_res.returncode == 0:
-        head_res = run_git(["rev-parse", "HEAD"])
-        return head_res.stdout.strip()
+def commit_and_push_assets(
+    png_paths: list[Path],
+    summary_tags: list[str],
+    *,
+    state_updates: dict[str, Any] | None = None,
+    repo_root: Path = REPO_ROOT,
+    state_path: Path | None = None,
+    max_attempts: int = 3,
+) -> str:
+    """并发安全的资产推仓 推失败时基于最新 origin/main 按 key 合并状态账本彻底避免 JSON 冲突"""
+    eff_state_path = state_path or (repo_root / ".state" / "processed.json")
+    updates = dict(state_updates or {})
+    # 此处有意为之 先在内存快照本轮 PNG 字节 避免 reset 到最新远端时丢失未提交产物
+    png_snapshots: list[tuple[Path, bytes]] = []
+    seen_png: set[Path] = set()
+    for p in png_paths:
+        rp = p.resolve()
+        if rp in seen_png or not p.is_file():
+            continue
+        seen_png.add(rp)
+        png_snapshots.append((p, p.read_bytes()))
+
+    run_git(["config", "user.name", "evo-pr-assets[bot]"], cwd=repo_root)
+    run_git(["config", "user.email", "155633226+Relogys@users.noreply.github.com"], cwd=repo_root)
     msg = "assets: update PR infographics " + " ".join(summary_tags[:6])
-    cm = run_git(["commit", "-m", msg])
-    if cm.returncode != 0:
-        raise RuntimeError(f"git commit failed: {cm.stderr}")
-    for attempt in range(2):
-        ps = run_git(["push", "origin", "HEAD:main"])
+
+    last_err = ""
+    for attempt in range(max_attempts):
+        if attempt > 0:
+            ft = run_git(["fetch", "origin", "main"], cwd=repo_root)
+            if ft.returncode != 0:
+                raise RuntimeError(f"git fetch origin main failed: {ft.stderr}")
+            rs = run_git(["reset", "--hard", "origin/main"], cwd=repo_root)
+            if rs.returncode != 0:
+                raise RuntimeError(f"git reset --hard origin/main failed: {rs.stderr}")
+
+        to_stage: list[Path] = []
+        for p, raw_bytes in png_snapshots:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(raw_bytes)
+            to_stage.append(p)
+
+        if updates:
+            merged_state = load_state(eff_state_path)
+            merged_state.update(updates)
+            save_state(merged_state, eff_state_path)
+            to_stage.append(eff_state_path)
+
+        if not to_stage:
+            head_res = run_git(["rev-parse", "HEAD"], cwd=repo_root)
+            return head_res.stdout.strip()
+
+        rel_args = [str(p.relative_to(repo_root)).replace("\\", "/") for p in to_stage]
+        add_res = run_git(["add", "--", *rel_args], cwd=repo_root)
+        if add_res.returncode != 0:
+            raise RuntimeError(f"git add failed: {add_res.stderr}")
+        diff_res = run_git(["diff", "--cached", "--quiet"], cwd=repo_root)
+        if diff_res.returncode == 0:
+            head_res = run_git(["rev-parse", "HEAD"], cwd=repo_root)
+            return head_res.stdout.strip()
+
+        cm = run_git(["commit", "-m", msg], cwd=repo_root)
+        if cm.returncode != 0:
+            raise RuntimeError(f"git commit failed: {cm.stderr}")
+
+        ps = run_git(["push", "origin", "HEAD:main"], cwd=repo_root)
         if ps.returncode == 0:
-            break
-        if attempt == 0:
-            rb = run_git(["pull", "--rebase", "origin", "main"])
-            if rb.returncode != 0:
-                raise RuntimeError(f"git pull --rebase failed: {rb.stderr}")
-        else:
-            raise RuntimeError(f"git push failed: {ps.stderr}")
-    head_res = run_git(["rev-parse", "HEAD"])
-    return head_res.stdout.strip()
+            head_res = run_git(["rev-parse", "HEAD"], cwd=repo_root)
+            return head_res.stdout.strip()
+        last_err = ps.stderr or ps.stdout
+
+    raise RuntimeError(f"git push failed after {max_attempts} attempts: {last_err}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -564,6 +620,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    configure_utf8_stdio()
     args = parse_args()
     token = os.environ.get("PR_EDIT_TOKEN", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -576,10 +633,10 @@ def main() -> None:
         sys.exit(1)
 
     state = load_state()
-    state_dirty = False
+    state_updates: dict[str, Any] = {}
     rendered_jobs: list[dict[str, Any]] = []
     footer_cleanup_jobs: list[dict[str, Any]] = []
-    changed_files: list[Path] = []
+    png_files: list[Path] = []
     summary_tags: list[str] = []
 
     for repo_name in repos:
@@ -621,31 +678,36 @@ def main() -> None:
             if args.dry_run:
                 continue
 
-            if action == "check_stats":
-                pr_detail = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{pr_num}", token)
-                files, commit_titles = [], []
-                live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
-                live_stats = format_pr_stats(pr_detail)
-                now_iso = datetime.now(timezone.utc).isoformat()
-                prev_stats = str(info.get("prev_stats") or "").strip()
-                # 兼容旧账本或纯 rebase 场景 仅补记 head_sha 与 stats 不做无谓重绘
-                if not prev_stats or live_stats == prev_stats:
-                    entry = dict(state.get(key) or {})
-                    entry["head_sha"] = live_head_sha
-                    if live_stats:
-                        entry["stats"] = live_stats
-                    entry["updated_at"] = now_iso
-                    state[key] = entry
-                    state_dirty = True
-                    reason_tag = "backfill_stats" if not prev_stats else "stats_unchanged"
-                    print(f"[SKIP] {key}: {reason_tag} ({live_stats})")
-                    continue
-                print(f"[DIFF-CHANGED] {key}: {prev_stats} -> {live_stats} (0-Token 重绘)")
-            else:
-                pr_detail, files, commit_titles = fetch_pr_context(repo_name, pr_num, token)
-                live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
-                live_stats = format_pr_stats(pr_detail)
-                now_iso = datetime.now(timezone.utc).isoformat()
+            try:
+                if action == "check_stats":
+                    pr_detail = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{pr_num}", token)
+                    files, commit_titles = [], []
+                    live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
+                    live_stats = format_pr_stats(pr_detail)
+                    now_iso = datetime.now(timezone.utc).isoformat()
+                    prev_stats = str(info.get("prev_stats") or "").strip()
+                    # 兼容旧账本或纯 rebase 场景 仅补记 head_sha 与 stats 不做无谓重绘
+                    if not prev_stats or live_stats == prev_stats:
+                        entry = dict(state.get(key) or {})
+                        entry["head_sha"] = live_head_sha
+                        if live_stats:
+                            entry["stats"] = live_stats
+                        entry["updated_at"] = now_iso
+                        state[key] = entry
+                        state_updates[key] = entry
+                        reason_tag = "backfill_stats" if not prev_stats else "stats_unchanged"
+                        print(f"[SKIP] {key}: {reason_tag} ({live_stats})")
+                        continue
+                    print(f"[DIFF-CHANGED] {key}: {prev_stats} -> {live_stats} (0-Token 重绘)")
+                else:
+                    pr_detail, files, commit_titles = fetch_pr_context(repo_name, pr_num, token)
+                    live_head_sha = str((pr_detail.get("head") or {}).get("sha") or "").strip()
+                    live_stats = format_pr_stats(pr_detail)
+                    now_iso = datetime.now(timezone.utc).isoformat()
+            except Exception as exc:
+                # 此处有意为之 单 PR 抓取异常仅记录跳过 绝不拖死后续其他开放 PR 巡检
+                print(f"[ERROR] 读取 {key} 详情失败: {exc}", file=sys.stderr)
+                continue
 
             rel_png = asset_rel_path(repo_name, pr_num)
             out_png = REPO_ROOT / rel_png
@@ -680,25 +742,27 @@ def main() -> None:
             except OverflowInfographicError as exc:
                 print(f"[OVERFLOW] {key}: {exc}", file=sys.stderr)
                 out_png.unlink(missing_ok=True)
-                state[key] = {
+                err_entry = {
                     "mode": mode,
                     "input_hash": info["input_hash"],
                     "status": "skipped_overflow",
                     "updated_at": now_iso,
                 }
-                state_dirty = True
+                state[key] = err_entry
+                state_updates[key] = err_entry
                 continue
             except Exception as exc:
                 print(f"[ERROR] {key}: {exc}", file=sys.stderr)
                 out_png.unlink(missing_ok=True)
-                state[key] = {
+                err_entry = {
                     "mode": mode,
                     "input_hash": info["input_hash"],
                     "status": "error",
                     "error": str(exc)[:240],
                     "updated_at": now_iso,
                 }
-                state_dirty = True
+                state[key] = err_entry
+                state_updates[key] = err_entry
                 continue
 
             print(f"[RENDERED] {key} -> {rel_png} ({fit_val})")
@@ -708,7 +772,7 @@ def main() -> None:
                 for k in ("kicker", "title", "module", "before", "after", "changes", "metrics", "specs", "checks", "note")
                 if k in raw_spec_to_save
             }
-            state[key] = {
+            ok_entry = {
                 "mode": mode,
                 "input_hash": info["input_hash"],
                 "status": "ok",
@@ -719,8 +783,9 @@ def main() -> None:
                 "spec": reusable_fields,
                 "updated_at": now_iso,
             }
-            state_dirty = True
-            changed_files.append(out_png)
+            state[key] = ok_entry
+            state_updates[key] = ok_entry
+            png_files.append(out_png)
             summary_tags.append(f"{repo_name}#{pr_num}")
             rendered_jobs.append({
                 "repo": repo_name,
@@ -733,16 +798,18 @@ def main() -> None:
     if args.dry_run:
         return
 
-    if state_dirty:
-        save_state(state)
-        changed_files.append(STATE_PATH)
-
     if not args.push:
+        if state_updates:
+            save_state(state)
         return
 
     commit_sha = ""
-    if changed_files:
-        commit_sha = commit_and_push_assets(changed_files, summary_tags or ["state"])
+    if png_files or state_updates:
+        commit_sha = commit_and_push_assets(
+            png_files,
+            summary_tags or ["state"],
+            state_updates=state_updates,
+        )
         print(f"[PUSHED] {assets_repo}@{commit_sha}")
 
     if not rendered_jobs and not footer_cleanup_jobs:
