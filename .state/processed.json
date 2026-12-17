@@ -760,6 +760,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T11:40:59.172586+00:00"
   },
+  "Evo-Apex/Evo#184": {
+    "asset_path": "evo-apex/evo/pr_184.png",
+    "branch": "feat/team-feedback-log-code",
+    "head_sha": "5d175740b718bc638566f7aed9dff2dcef9a032d",
+    "input_hash": "spec:a4da7dabee1e",
+    "mode": "spec",
+    "spec": {
+      "after": "短码归一化与校验单点收口至反馈数据模块，检索按日志权限严格隔离阻断只读侧信道枚举，签名网关新增短码元数据探测与流式压缩包下载接口一步打通独立日志排查。",
+      "before": "反馈总数超过两百条转走服务端检索时只查标题正文与编号不查日志短码，且玩家发到群里的独立六位日志短码仅存对象存储没有后台查询下载接口只能本机命令行拉取。",
+      "changes": [
+        "server/team/feedback.js：新增短码归一化与权限受控检索，补齐独立日志元数据、文件读取与关联反馈脱敏摘要",
+        "server/team/hub_api.js：透传日志权限至反馈查询，新增签名路由按白名单短码返回元数据或流式 ZIP",
+        "server/team/worker.js：同步网页后台反馈搜索仅对编辑及以上开放短码匹配，保持只读隔离边界",
+        "server/team/test_hub_api.mjs：补齐权限隔离、非法路径拦截、独立日志元数据与流式下载契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "安全: 权限隔离"
+      ],
+      "kicker": "TEAM HUB FEEDBACK",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "服务端契约与回归全量通过 Red-on-base 7项必红",
+          "value": "864/864"
+        },
+        {
+          "accent": false,
+          "label": "严格权限隔离 阻断只读账号侧信道枚举短码",
+          "value": "feedback:log"
+        },
+        {
+          "accent": false,
+          "label": "新增签名短码元数据探测与流式 ZIP 下载接口",
+          "value": "R2 直取"
+        }
+      ],
+      "module": "协作后台日志",
+      "note": "本机经模拟 D1 与 R2 全量验证 合并后部署团队 Worker 生效",
+      "specs": [
+        {
+          "key": "权限门禁",
+          "value": "默认关闭按 scope 放行"
+        },
+        {
+          "key": "短码校验",
+          "value": "六位白名单防路径穿越"
+        },
+        {
+          "key": "隐私脱敏",
+          "value": "关联摘要不含联系方式"
+        }
+      ],
+      "title": "反馈服务端支持日志短码搜索与独立日志下载"
+    },
+    "stats": "6 文件 · +128 / -10",
+    "status": "ok",
+    "updated_at": "2026-12-17T12:20:59.722381+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
