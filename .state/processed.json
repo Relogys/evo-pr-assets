@@ -2544,7 +2544,7 @@
   "Relogys/Evo#25": {
     "asset_path": "relogys/evo/pr_25.png",
     "branch": "stitch/win11-24h2-default-wgc-capture-jm0-6f64ba4d-2107-4ec0-bea5-8155c2c406d1",
-    "head_sha": "de43ec06822b2138770848085ec8cbca1c595104",
+    "head_sha": "7a6db38b28898d7b15373283f1333d1e2e9a15d3",
     "input_hash": "spec:16c5dbf32201",
     "mode": "spec",
     "spec": {
@@ -2597,8 +2597,8 @@
       ],
       "title": "Win11 24H2 默认启用 WGC 并优化限频与快速回退"
     },
-    "stats": "5 文件 · +128 / -34",
+    "stats": "3 文件 · +36 / -3",
     "status": "ok",
-    "updated_at": "2026-12-17T18:30:52.154562+00:00"
+    "updated_at": "2026-12-17T19:11:54.356690+00:00"
   }
 }
