@@ -1900,9 +1900,9 @@
   "Evo-Apex/Evo#204": {
     "asset_path": "evo-apex/evo/pr_204.png",
     "branch": "fix/single-flight-shared",
-    "head_sha": "907698c6acdbea913e00eb774caed3f93dcdf74d",
+    "head_sha": "f5bc3af5b6b86ff505ed600de90d990ced05fd77",
     "input_hash": "gemini:8d1281293f10e58e",
-    "mode": "gemini",
+    "mode": "refresh_stats",
     "spec": {
       "after": "引入SingleFlight公共组件统一管理在途槽位与异常转译，写盘内置重试机制结合安全临时文件替换，确保并发调用方获取完全一致的结果副本且超时机制完备。",
       "before": "五个数据拉取模块重复实现单飞逻辑且异常行为不一致，写盘遇缓存文件被占用抛出PermissionError时发请求线程崩溃而等待线程拿到失败字典且等待无上限边界。",
@@ -1952,9 +1952,9 @@
       ],
       "title": "数据拉取单飞机制抽成与写盘重试容错机制"
     },
-    "stats": "8 文件 · +437 / -341",
+    "stats": "13 文件 · +449 / -352",
     "status": "ok",
-    "updated_at": "2026-12-17T20:48:06.700406+00:00"
+    "updated_at": "2026-12-17T21:39:30.746010+00:00"
   },
   "Evo-Apex/Evo#205": {
     "asset_path": "evo-apex/evo/pr_205.png",
