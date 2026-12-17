@@ -1539,61 +1539,61 @@
   "Evo-Apex/Evo#197": {
     "asset_path": "evo-apex/evo/pr_197.png",
     "branch": "Relogys/fix-tray-exit",
-    "head_sha": "095375c0dcb0edde57d04bafd15c46e659a9e806",
-    "input_hash": "gemini:c63b592e72764bb2",
+    "head_sha": "3b6c431a5284d94a4c4c77cf28d12abcb023c77a",
+    "input_hash": "gemini:0fdb5993d3772d76",
     "mode": "gemini",
     "spec": {
-      "after": "引入统一退出入口实现异步回调并开后台线程处理收尾，严格对齐退出等待常量并增加 WM_QUIT 强杀与 os._exit 兜底，同时在收尾首步安全注销全局快捷键以彻底解决冲突。",
-      "before": "对局收尾点击退出时菜单回调在消息线程同步等待记录线程和面板，期间开启菜单会进入嵌套消息循环吃掉停止消息导致进程残留，且外层等待时间过短容易提前杀掉合成录像子进程。",
+      "after": "引入统一退出入口实现异步返回与后台收尾，对齐等待时间上限，并通过消息队列兜底与强制退出机制保障进程确定性退出。",
+      "before": "对局收尾点退出时菜单回调在消息线程同步等待记录线程，触发嵌套消息循环吃掉停止消息，外层记录超时截断子进程录像导致残留。",
       "changes": [
-        "code/evo_app.py：引入 TrayShutdown 统一退出入口，实现异步回调并隔离多线程收尾逻辑",
-        "code/evo_app.py：对齐采集与录像退出等待常量至 105 秒，防止子进程合成录像被外层截断",
-        "tests/test_tray_exit.py：新增 9 项 Win32 嵌套循环与快捷键用例，全面覆盖防重入与兜底逻辑"
+        "code/evo_app.py：引入 TrayShutdown 统一收尾入口并支持后台异步线程执行与异常捕获",
+        "code/evo_app.py：对齐采集与记录等待时间上限避免过早截断子进程录像合成",
+        "tests/test_tray_exit.py：新增 9 项契约测试覆盖嵌套循环、防重入与强制退出兜底"
       ],
       "checks": [
         "独立审计: 通过",
         "Red-on-base: 通过",
-        "修复: 托盘残留"
+        "容错: 锁超时中止"
       ],
-      "kicker": "TRAY SHUTDOWN RESILIENCE",
+      "kicker": "TRAY EXIT REFACTOR",
       "metrics": [
         {
           "accent": true,
-          "label": "托盘退出回调立即返回不再卡住消息循环",
-          "value": "6190ms → 0.82ms"
+          "label": "菜单回调耗时从同步阻塞降至立即返回",
+          "value": "0.82ms"
         },
         {
           "accent": false,
-          "label": "录像收尾外层等待上限对齐防止被提前杀掉",
-          "value": "105秒"
+          "label": "外层记录等待时间对齐子进程合成上限",
+          "value": "105s"
         },
         {
           "accent": false,
-          "label": "收尾无响应时强制发送消息并最终安全退出",
-          "value": "WM_QUIT 兜底"
+          "label": "托盘线程超时未返回时发送系统退出消息",
+          "value": "WM_QUIT"
         }
       ],
       "module": "托盘与生命周期",
-      "note": "CI 全绿 · 1 轮审计通过 · 建议合并后实机验证带录像对局退出播放",
+      "note": "CI 全绿 · 1 轮独立审计通过 · 建议实机核验带录像对局退出",
       "specs": [
         {
           "key": "退出入口",
-          "value": "TrayShutdown 异步线程"
+          "value": "TrayShutdown 异步执行"
         },
         {
           "key": "超时兜底",
-          "value": "两次重试失败后触发 os._exit"
+          "value": "WM_QUIT 两次无效强关"
         },
         {
-          "key": "改动边界",
-          "value": "零新增依赖仅修改生命周期"
+          "key": "兼容边界",
+          "value": "全局快捷键与面板状态同收尾"
         }
       ],
-      "title": "修复托盘退出阻塞消息循环导致进程残留以及快捷键冲突"
+      "title": "修复退出时阻塞消息循环导致进程残留"
     },
-    "stats": "3 文件 · +312 / -22",
+    "stats": "3 文件 · +314 / -22",
     "status": "ok",
-    "updated_at": "2026-12-17T18:52:43.780543+00:00"
+    "updated_at": "2026-12-17T19:06:17.911057+00:00"
   },
   "Evo-Apex/Evo#198": {
     "asset_path": "evo-apex/evo/pr_198.png",
