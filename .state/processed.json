@@ -1471,5 +1471,65 @@
     "stats": "4 文件 · +228 / -7",
     "status": "ok",
     "updated_at": "2026-12-17T16:41:08.004060+00:00"
+  },
+  "Relogys/Evo#20": {
+    "asset_path": "relogys/evo/pr_20.png",
+    "branch": "stitch/finance-scrims-singleflight-io-lock-jm0-a2a0ccd5-58cd-4e42-8a90-43c0c6e4bda7",
+    "head_sha": "ebc58cc4adcb9cad54d5a9645f204ef2daae44bd",
+    "input_hash": "spec:59b7ef2a5046",
+    "mode": "spec",
+    "spec": {
+      "after": "将缓存检查、开关判断、网络下载与唯一临时文件 UTF-8 原子替换全部移出锁外，锁内仅维护纯内存单飞槽位并立即释放；并发请求等待同一事件共享独立结果副本，异常时兜底唤醒不死锁。",
+      "before": "finance_data 与 scrims_data 在读取缓存、执行最长 20 秒网络下载和写盘期间持续持有模块锁，慢网络下会直接阻塞设置页和电竞子页的同步渲染与离线新鲜缓存读取，并导致并发刷新重复请求。",
+      "changes": [
+        "code/finance_data.py：缓存与离线判断移至锁前，引入 _inflight 单飞与唯一临时文件 UTF-8 原子替换",
+        "code/scrims_data.py：按 kind 隔离 _inflight 单飞，cached 与 forget 仅读写内存缓存时短暂加锁",
+        "tests/test_finance.py：新增阻塞下载不持锁、离线缓存立返、并发合并与 500 恢复契约测试",
+        "tests/test_scrims.py：新增 scrims 与 weekly 并发单飞、新鲜缓存不阻塞与 500 不死锁契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 7/7 复现",
+        "单测回归: 76/76 通过",
+        "静态检查: Ruff 全通过"
+      ],
+      "kicker": "CONCURRENCY HARDENING",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "并发刷新合并为单次上游 HTTP 请求",
+          "value": "4 → 1 次"
+        },
+        {
+          "accent": false,
+          "label": "下载与文件读写期间锁可非阻塞获取",
+          "value": "0 持锁 IO"
+        },
+        {
+          "accent": false,
+          "label": "finance 与 scrims 全量及并发契约测试",
+          "value": "76/76 通过"
+        }
+      ],
+      "module": "数据拉取与缓存锁",
+      "note": "Linux 沙箱经临时垫片跑通全量单测，Windows 原生环境由 CI 复核",
+      "specs": [
+        {
+          "key": "并发策略",
+          "value": "锁内纯内存单飞槽位"
+        },
+        {
+          "key": "写盘安全",
+          "value": "唯一 tmp 加 UTF-8 原子替换"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 文件零新增依赖"
+        }
+      ],
+      "title": "收支公示与训练赛复用纯内存单飞并释放IO锁"
+    },
+    "stats": "4 文件 · +298 / -26",
+    "status": "ok",
+    "updated_at": "2026-12-17T16:41:50.802690+00:00"
   }
 }
