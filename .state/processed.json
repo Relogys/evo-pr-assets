@@ -461,6 +461,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T10:17:59.483236+00:00"
   },
+  "Evo-Apex/Evo#181": {
+    "asset_path": "evo-apex/evo/pr_181.png",
+    "branch": "fix/settings-recording-test-and-mic-meter",
+    "head_sha": "cf9d01e2edfe9219c463dc41463ec098d6918af1",
+    "input_hash": "spec:9c01aa69016d",
+    "mode": "spec",
+    "spec": {
+      "after": "试录改为按状态单行动态切按钮，准备中可立即取消，录完提供重新试录、打开所在目录与删除试录；删除前先卸载视频句柄并锁外清理临时目录，麦克风电平条仅在测试与回放期间按需显示。",
+      "before": "试录区常驻三个按钮易换行且停止并存语义与临时预览不符，录完无法删除或打开目录、准备中无法取消；麦克风音量左侧电平条平时常驻空槽，与右侧蓝条滑块并列形成双条干扰。",
+      "changes": [
+        "code/panel_recordings.py：抽离 _open_file_location 复用定位逻辑，新增试录删除与打开目录 POST 接口，锁内仅 CAS 置空、锁外重试删目录",
+        "panel/templates/_settings_recording.html：试录重构为 7 态单行按钮并打通准备期取消与重录刷新，麦克风电平条默认 hidden 按需切换",
+        "panel/static/style_recordings.css 与 docs/面板.md：补齐隐藏态 display 规则并同步更新试录临时预览与麦克风电平条说明",
+        "tests/test_recordings_page.py：新增 5 条 Red-on-base 契约测试，覆盖试录全状态、准备期取消、删前释放、打开目录及电平条默认隐藏"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "界面: 交互重构"
+      ],
+      "kicker": "RECORDING SETTINGS UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "按试录阶段动态切换按钮 告别折行与误导",
+          "value": "7 态单行"
+        },
+        {
+          "accent": false,
+          "label": "补齐删除试录与安全打开目录 CSRF 全覆盖",
+          "value": "+2 路由"
+        },
+        {
+          "accent": false,
+          "label": "麦克风电平条平时隐藏 仅测试与回放展开",
+          "value": "按需浮现"
+        }
+      ],
+      "module": "设置页试录与麦克风",
+      "note": "前端状态机经模板契约断言与 node 语法校验，真实 WebView2 点击观感与实机 OBS 试录待手测",
+      "specs": [
+        {
+          "key": "试录定位",
+          "value": "临时预览 不入正式录像库"
+        },
+        {
+          "key": "并发安全",
+          "value": "锁内 CAS 置空 锁外删目录"
+        },
+        {
+          "key": "权限防线",
+          "value": "新路由全局 CSRF 无 shell"
+        }
+      ],
+      "title": "重构试录按态按钮并改为麦克风电平条按需浮现"
+    },
+    "stats": "5 文件 · +279 / -49",
+    "status": "ok",
+    "updated_at": "2026-12-17T10:29:09.397542+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
