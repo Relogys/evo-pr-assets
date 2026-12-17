@@ -1417,6 +1417,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T17:47:19.747971+00:00"
   },
+  "Evo-Apex/Evo#195": {
+    "asset_path": "evo-apex/evo/pr_195.png",
+    "branch": "feat/log-foundation",
+    "head_sha": "1dc34c9c6651447d3ccd546ee4bab1bccb3f0183",
+    "input_hash": "spec:8805458aa439",
+    "mode": "spec",
+    "spec": {
+      "after": "单点落地 [INFO]/[WARN]/[ERROR] 三档输出并去重行首警告符，打通子进程与面板日志转发，补齐启动环境指纹、写盘按错误类别限频与新旧解析双兼容。",
+      "before": "evo.log 与 packs.log 缺少级别区分，记录与窗口子进程及部分面板告警在打包版静默丢失，system_load 出错无痕停用，截图写盘失败无 60s 限频易冲穿轮转。",
+      "changes": [
+        "code/evo_app.py 与 webview2.py/app_window.py：新增 _EvoFormatter 三档落盘、启动环境指纹及采集/窗口子进程队列转发。",
+        "code/panel_packs.py、panel_data.py 与 system_load.py：切到 evo 日志器避免无终端丢日志，负载采样首错记 WARN 后熔断。",
+        "code/live_collect.py 与 pack_watcher.py：新增按错误码归类的 60s 写盘限频 ShotErrors，开箱日志同步三档级别。",
+        "code/log_export.py、tester_answers.py 与 tests/test_log_foundation.py：单点兼容新旧日志解析并补齐 Red-on-base 契约测试。"
+      ],
+      "checks": [
+        "NEON 审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 防丢防刷屏"
+      ],
+      "kicker": "LOG FOUNDATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "evo.log 与 packs.log 统一 INFO/WARN/ERROR",
+          "value": "3 档级别"
+        },
+        {
+          "accent": false,
+          "label": "采集/窗口子进程、双面板与负载监控不再静默丢日志",
+          "value": "5 处黑洞修补"
+        },
+        {
+          "accent": false,
+          "label": "逐帧不同文件名写盘失败仍聚合并防轮转冲穿",
+          "value": "60s 类别限频"
+        }
+      ],
+      "module": "日志底座与排障",
+      "note": "旧版已发测试工具直读新版日志需随发版重编，本仓工具均已新旧双兼容",
+      "specs": [
+        {
+          "key": "级别映射",
+          "value": "不改全局 WARNING 名称"
+        },
+        {
+          "key": "限频策略",
+          "value": "按错误码排除动态文件名"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新依赖零改库零联网"
+        }
+      ],
+      "title": "统一三档日志级别并修复子进程与写盘隐患"
+    },
+    "stats": "14 文件 · +490 / -67",
+    "status": "ok",
+    "updated_at": "2026-12-17T18:05:50.757787+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
