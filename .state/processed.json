@@ -1956,6 +1956,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T20:48:06.700406+00:00"
   },
+  "Evo-Apex/Evo#205": {
+    "asset_path": "evo-apex/evo/pr_205.png",
+    "branch": "fix/knocked-debounce",
+    "head_sha": "2806c6cad6e3c3240524a2f149024dce2f631e63",
+    "input_hash": "spec:d0e1d01b0ab6",
+    "mode": "spec",
+    "spec": {
+      "after": "对局状态机对存活与倒地互切要求连续两帧确认，录像层在锁内原子绑定待核实倒地事件，不足四秒物理扶起下限即回存活则按对象身份撤回，真扶起与秒补成盒全保留。",
+      "before": "单帧破甲红闪与红墙毒圈透红直接触发倒地状态，不仅频繁误停武器计时，还在一局十一分钟排位录像里写入三十四个不足四秒的假倒地与假扶起时间轴标记。",
+      "changes": [
+        "code/in_match.py：新增KNOCK_CONFIRM_FRAMES两帧确认与切屏无HUD清零，过滤单帧受击红闪且成盒复活零延迟。",
+        "code/match_recording.py：新增MIN_REVIVE_SECONDS四秒下限与同锁原子绑定撤回，闭合后台开录回填竞态与排序读锁。",
+        "tests/test_knocked_debounce.py：补齐四组Red-on-base契约测试，覆盖两帧防抖、双路径异步回填竞态与实录17组区间重放。",
+        "docs/对局全流程图.md 与 docs/录像.md：同步记录倒地防抖与录像短时误判撤回规则，同步既有模拟测试真实扶起步长。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 零假标记"
+      ],
+      "kicker": "KNOCKED DEBOUNCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "实录17组存活态假倒地扶起时间轴标记",
+          "value": "34 → 0"
+        },
+        {
+          "accent": false,
+          "label": "存活倒地互切防抖且单帧红闪不停武器",
+          "value": "连续2帧"
+        },
+        {
+          "accent": false,
+          "label": "低于最快扶起下限原子撤回秒补全保留",
+          "value": "<4.0s撤回"
+        }
+      ],
+      "module": "对局状态与录像事件",
+      "note": "两轮独立只读审计零阻断，4组Red-on-base与19组快速回归全绿，不动视觉阈值。",
+      "specs": [
+        {
+          "key": "状态机防抖",
+          "value": "连续两帧确认互切"
+        },
+        {
+          "key": "录像撤回",
+          "value": "四秒下限按对象撤回"
+        },
+        {
+          "key": "改动边界",
+          "value": "不动阈值零新依赖"
+        }
+      ],
+      "title": "对局倒地两帧防抖与录像短时误判原子撤回"
+    },
+    "stats": "9 文件 · +469 / -16",
+    "status": "ok",
+    "updated_at": "2026-12-17T21:18:42.870173+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
