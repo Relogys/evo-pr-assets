@@ -1113,5 +1113,64 @@
     },
     "status": "ok",
     "updated_at": "2026-12-16T11:20:39.439509+00:00"
+  },
+  "Relogys/Evo#17": {
+    "asset_path": "relogys/evo/pr_17.png",
+    "branch": "stitch/fix-dxcam-processor-backend-jm1-2a075443-3a44-421e-b13f-f75433545123",
+    "head_sha": "4687d5413db05b338d6aa60d199e4809c5c17956",
+    "input_hash": "spec:d2c992409f92",
+    "mode": "spec",
+    "spec": {
+      "after": "在 capture.py 收敛无状态函数 dxcam_processor_backend，可导入 cv2 时直接传 cv2 后端，无 cv2 的独立测试工具捕获 ImportError 自动回退 numpy，主程序零告警且包体不变。",
+      "before": "主程序打包保留 cv2 但未打包 dxcam 动态加载的 numpy 扩展，capture.open_camera 仍硬编码 processor_backend 为 numpy，每次启动记录或重建截屏均触发降级告警并污染 dx_warnings 计数。",
+      "changes": [
+        "code/capture.py：新增无状态函数 dxcam_processor_backend，在 open_camera 单点收敛主程序与测试工具的后端选择",
+        "tests/test_capture.py：新增 backend_checks，覆盖 cv2 直连 Red-on-base 契约测试、无 cv2 回退及 spec 打包一致性校验",
+        "docs/底座.md：同步更新 dxcam 处理器后端参数说明，明确主程序优先 cv2 与测试工具自动回退 numpy 的策略"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 22/22 通过",
+        "静态与隔离检查: 通过"
+      ],
+      "kicker": "CAPTURE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "主程序启动与重建消除 numpy 降级告警",
+          "value": "cv2 直连"
+        },
+        {
+          "accent": false,
+          "label": "独立测试工具无 cv2 环境自动兼容",
+          "value": "numpy 回退"
+        },
+        {
+          "accent": false,
+          "label": "保持 evo.spec 与 tester.spec 打包边界",
+          "value": "0 新增包体"
+        }
+      ],
+      "module": "截屏与打包底座",
+      "note": "Linux 沙盒已完成静态与契约验证 Windows 真机 dxcam 组由 CI 执行",
+      "specs": [
+        {
+          "key": "收敛入口",
+          "value": "capture.open_camera 单点"
+        },
+        {
+          "key": "回退边界",
+          "value": "ImportError 回退 numpy"
+        },
+        {
+          "key": "改动范围",
+          "value": "3 文件零新增依赖"
+        }
+      ],
+      "title": "按 cv2 可用性动态选择 dxcam 处理器后端"
+    },
+    "stats": "3 文件 · +54 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-17T13:56:24.696954+00:00"
   }
 }
