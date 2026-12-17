@@ -2068,5 +2068,64 @@
     "stats": "2 文件 · +57 / -3",
     "status": "ok",
     "updated_at": "2026-12-17T18:20:50.232385+00:00"
+  },
+  "Relogys/Evo#22": {
+    "asset_path": "relogys/evo/pr_22.png",
+    "branch": "stitch/perf-precompute-hud-template-outlines-jm1-73ada477-178f-41f4-847d-823f42c1472f",
+    "head_sha": "b77b03446576fbe2e3b478462d45ae0e2d037ac0",
+    "input_hash": "spec:88357a6fdf2d",
+    "mode": "spec",
+    "spec": {
+      "after": "在语言加载阶段旁路预计算七张静态模板轮廓并随语言切换同步刷新，热路径直接复用预计算轮廓，击杀行单次仅计算一次区域轮廓且完整保留原有灰度模板与公开接口。",
+      "before": "对局中每零点三秒轮询观战与击倒并在右上角变化时扫描击杀行，但七张静态模板仅缓存灰度图，每次匹配都重复执行高斯模糊轮廓计算且击杀行同块区域被算三次。",
+      "changes": [
+        "code/hud.py：抽离 _best_match_outline 与 _best_match_region，前置尺寸与空值守卫并保持 best_match 公开签名不变",
+        "code/hud.py：在 Hud.use_language 旁路缓存 7 张静态模板轮廓，热路径与 _kp_icons 复用预计算轮廓和单次区域轮廓",
+        "tests/test_in_match.py：新增 2 组 Red-on-base 契约测试，覆盖调用次数、零宽切片守卫、语言切换与灰度属性兼容"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "CI 静态门禁: 4/4 通过",
+        "回归兼容: 外部接口不变"
+      ],
+      "kicker": "HUD HOT-PATH PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "500帧击杀行 outline 调用降 83.3%",
+          "value": "3000 → 500"
+        },
+        {
+          "accent": false,
+          "label": "500帧热路径总调用降 70.0%",
+          "value": "5000 → 1500"
+        },
+        {
+          "accent": false,
+          "label": "500帧热路径耗时降 19.1%",
+          "value": "2455ms → 1985ms"
+        }
+      ],
+      "module": "对局中 HUD 识别",
+      "note": "非截图单测与录像兼容校验全过，私有截图组因无本地素材跳过",
+      "specs": [
+        {
+          "key": "缓存策略",
+          "value": "旁路预计算随语言刷新"
+        },
+        {
+          "key": "边界守卫",
+          "value": "零宽与缺失模板零模糊"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅 2 文件零新增依赖"
+        }
+      ],
+      "title": "预计算七张静态模板轮廓并复用击杀行区域轮廓"
+    },
+    "stats": "2 文件 · +175 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-17T18:22:19.305911+00:00"
   }
 }
