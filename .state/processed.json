@@ -2191,7 +2191,7 @@
   "Relogys/Evo#22": {
     "asset_path": "relogys/evo/pr_22.png",
     "branch": "stitch/perf-precompute-hud-template-outlines-jm1-73ada477-178f-41f4-847d-823f42c1472f",
-    "head_sha": "b77b03446576fbe2e3b478462d45ae0e2d037ac0",
+    "head_sha": "fb0b5f88ef87f8ca2433916eeca1c51ba1280da5",
     "input_hash": "spec:88357a6fdf2d",
     "mode": "spec",
     "spec": {
@@ -2245,7 +2245,7 @@
     },
     "stats": "2 文件 · +175 / -13",
     "status": "ok",
-    "updated_at": "2026-12-17T18:22:19.305911+00:00"
+    "updated_at": "2026-12-17T18:49:52.140400+00:00"
   },
   "Relogys/Evo#23": {
     "asset_path": "relogys/evo/pr_23.png",
