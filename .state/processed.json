@@ -1777,6 +1777,66 @@
     "stats": "3 文件 · +36 / -3",
     "updated_at": "2026-12-17T19:33:35.534896+00:00"
   },
+  "Evo-Apex/Evo#202": {
+    "asset_path": "evo-apex/evo/pr_202.png",
+    "branch": "feat/log-density",
+    "head_sha": "0a23dc193cc085bc21eee690373d855c84ec7f67",
+    "input_hash": "spec:c5b65b6139d5",
+    "mode": "spec",
+    "spec": {
+      "after": "父子明细并入单条多行块并在子行告警时整块升档WARN，MatchMeter落库即提交并带局号，倒地保留时间轴对3分钟3次短抖动告警折叠，大厅连读改极简回执，OCR异常强告警并随5分钟占用带出增量。",
+      "before": "倒序导出将11空格子行翻到父行上方，对局占用常错贴到下一局且无局号，高频启动与占用日志冗长低密，倒地误判抖动刷屏难定位，模型重载拉锯和开箱漏读缺少排障线索。",
+      "changes": [
+        "code/in_match.py：合并同秒复活双打，保留倒地持续秒数时间轴，3分钟内3次不足3秒抖动触发WARN并折叠后续刷屏。",
+        "code/ocr.py 与 live_collect.py：保留首载首释，强化慢载退化与对局中误载告警，5分钟占用带出OCR增量并收敛启动。",
+        "code/evo_usage.py 与 evo_app.py：落库回调先提交本局占用并延迟查局号，多行块子行带告警标记自动整块升档WARN。",
+        "code/lobby.py、pack_watcher.py 与 log_export.py：大厅同环境连空改极简回执，开箱补齐线索，工具兼容多行续行。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "日志: 高密保诊"
+      ],
+      "kicker": "LOGGING DENSITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "总结页与占用与对局明细倒序不反转",
+          "value": "3类多行块"
+        },
+        {
+          "accent": false,
+          "label": "短时倒地抖动打WARN后自动折叠",
+          "value": "3分钟3次"
+        },
+        {
+          "accent": false,
+          "label": "OCR载释调增量与驻留态实时可见",
+          "value": "5分钟随车"
+        }
+      ],
+      "module": "日志降噪与可观测性",
+      "note": "两轮独立审计零阻断，8项Red-on-base与静态检查全绿，兼容旧日志解析工具。",
+      "specs": [
+        {
+          "key": "倒序保序",
+          "value": "多行父子块整块翻排"
+        },
+        {
+          "key": "异常可观测",
+          "value": "抖动与误载实时告警"
+        },
+        {
+          "key": "兼容边界",
+          "value": "零新增依赖兼容旧工具"
+        }
+      ],
+      "title": "多行父子块保序异常高亮与高密度日志排版"
+    },
+    "stats": "15 文件 · +673 / -96",
+    "status": "ok",
+    "updated_at": "2026-12-17T20:16:43.740189+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
