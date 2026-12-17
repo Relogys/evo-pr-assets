@@ -1298,6 +1298,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T17:45:04.986820+00:00"
   },
+  "Evo-Apex/Evo#193": {
+    "asset_path": "evo-apex/evo/pr_193.png",
+    "branch": "fix/ipv4-fallback",
+    "head_sha": "2e11d06d2fa33c621eba73ded3fe8ab2227568dd",
+    "input_hash": "spec:36756340e369",
+    "mode": "spec",
+    "spec": {
+      "after": "在 net_route 连接层单点实现 IPv6 建连后非证书异常自动回退 IPv4，并按主机缓存 30 分钟纯内存偏好；同步收敛更新下载入口，严格保持原域名 SNI、证书校验、动态代理与大文件不走香港约束。",
+      "before": "所有直连请求与 update_download.pull 均依赖标准库默认建连，当双栈网络放行 IPv6 TCP 却在 TLS ClientHello 处发 RST 时不会重试 IPv4，无香港兜底的补丁下载连续撞同一地址必败。",
+      "changes": [
+        "code/net_route.py：新增 _connect_with_fallback、_connect_pair 与动态代理 _build_opener，按主机纯内存缓存 IPv4 偏好",
+        "code/update_download.py：pull() 改走 net_route.urlopen，保持补丁安装包不走香港同时获得 IPv4 兜底",
+        "tests/test_hk_route.py：补全双栈 RST 回退、偏好清除、证书不降级、代理隧道与动态代理 6 项契约验证",
+        "tests/test_updater.py：新增单线路双栈更新包下载在 IPv6 握手重置后回退 IPv4 并过 SHA-256 的回归用例"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: IPv4回退"
+      ],
+      "kicker": "NETWORK RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "IPv6 握手被重置自动切换 IPv4",
+          "value": "RST -> IPv4"
+        },
+        {
+          "accent": false,
+          "label": "同主机免反复撞坏 IPv6 不落盘",
+          "value": "30min 内存缓存"
+        },
+        {
+          "accent": false,
+          "label": "校验异常直抛 代理与 TLS 分离",
+          "value": "证书零降级"
+        }
+      ],
+      "module": "联网与更新下载",
+      "note": "本机 Python 3.14 三组网络与更新回归全绿，已过独立只读审计两轮复核。",
+      "specs": [
+        {
+          "key": "代理与证书",
+          "value": "动态读代理 证书错直抛"
+        },
+        {
+          "key": "并发锁边界",
+          "value": "锁内纯内存读写 零 IO"
+        },
+        {
+          "key": "线路约束",
+          "value": "大文件仍不走香港线路"
+        }
+      ],
+      "title": "网络层与更新下载支持IPv6握手失败回退IPv4"
+    },
+    "stats": "4 文件 · +734 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-17T17:46:36.351003+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
