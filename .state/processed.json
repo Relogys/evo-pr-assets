@@ -1536,6 +1536,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T18:31:55.490561+00:00"
   },
+  "Evo-Apex/Evo#197": {
+    "asset_path": "evo-apex/evo/pr_197.png",
+    "branch": "Relogys/fix-tray-exit",
+    "head_sha": "c884859202612132199ebe537eccd72b1958364f",
+    "input_hash": "gemini:403cdc1d4a28f7db",
+    "mode": "gemini",
+    "spec": {
+      "after": "引入统一退出入口并使回调立即返回，将等待时间对齐至105秒且支持两次超时兜底。第一步注销全局快捷键，多线程收尾共享状态并对异常隔离，确保进程确定性安全退出。",
+      "before": "对局收尾点退出时菜单回调在Win32消息线程里同步等待，嵌套消息循环吃掉停止消息导致反复调用iconstop无效并出现进程残留。外层60秒超时过短可能提前杀掉正在合成录像的子进程。",
+      "changes": [
+        "code/evo_app.py：引入 TrayShutdown 统一退出入口，回调立即返回并开后台线程异步收尾",
+        "code/evo_app.py：对齐采集退出等待时间至 105 秒，增加 WM_QUIT 兜底与 os._exit 强制退出",
+        "code/evo_app.py：收尾流程首步注销全局快捷键，解决退出时与快捷键冲突并防止弹窗残留",
+        "tests/test_tray_exit.py：新增 9 项托盘退出与快捷键测试用例，全面覆盖嵌套循环与超时场景"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 两次兜底"
+      ],
+      "kicker": "TRAY SHUTDOWN RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "退出回调立即返回无阻塞耗时由6秒降至亚毫秒",
+          "value": "0.82ms"
+        },
+        {
+          "accent": false,
+          "label": "外层记录等待时间对齐防止子进程录像被截断",
+          "value": "105s"
+        },
+        {
+          "accent": false,
+          "label": "托盘未正常返回时主动触发消息循环兜底强退",
+          "value": "WM_QUIT"
+        }
+      ],
+      "module": "托盘与退出收尾",
+      "note": "CI 全绿 · 1轮审计通过 · 建议合并后实机打一局带录像的对局验证",
+      "specs": [
+        {
+          "key": "退出策略",
+          "value": "立即返回并发后台异步收尾"
+        },
+        {
+          "key": "超时兜底",
+          "value": "105秒等待与两次强制退出"
+        },
+        {
+          "key": "快捷键",
+          "value": "收尾首步注销解决冲突"
+        }
+      ],
+      "title": "修复托盘退出阻塞消息循环导致进程残留以及快捷键冲突"
+    },
+    "stats": "3 文件 · +312 / -22",
+    "status": "ok",
+    "updated_at": "2026-12-17T18:45:45.654788+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
