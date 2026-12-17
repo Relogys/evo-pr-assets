@@ -401,6 +401,66 @@
     "status": "ok",
     "updated_at": "2026-12-16T16:24:54.706423+00:00"
   },
+  "Evo-Apex/Evo#178": {
+    "asset_path": "evo-apex/evo/pr_178.png",
+    "branch": "feat/global-hotkey",
+    "head_sha": "1aeb9f1bebc62ed42108ab99ee4ddd1d3609b202",
+    "input_hash": "spec:c534de96a15a",
+    "mode": "spec",
+    "spec": {
+      "after": "新增独立 hotkey 模块，基于原生 Win32 RegisterHotKey 与隐藏消息窗口监听组合键，零钩子不碰游戏进程；evo_app 接入配置读取、托盘提示与退出双保险注销，锁内零 IO。",
+      "before": "打开 Evo 窗口只能去系统托盘点图标或再次双击快捷方式，对局间隙切回面板不够顺手；旧分支落后 beta 且缺少启停锁与 64 位消息原型保护，快速退出时存在热键线程残留竞态。",
+      "changes": [
+        "code/hotkey.py：原生 RegisterHotKey 与 HWND_MESSAGE 线程，补齐 64 位 ctypes 原型与启停锁及退出资源回收",
+        "code/evo_app.py：读取 EVO_HOTKEY 或 open_hotkey 配置，托盘菜单展示当前组合键，占用时异步提醒并在退出时双保险注销",
+        "docs/底座.md：补充快捷键配置口径、原则 1 与原则 2 边界说明及测试覆盖范围",
+        "tests/test_hotkey.py：新增解析校验、真实 Win32 注册占用注销复注册、快速启停竞态及拉起 PanelServer 契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 全局呼出"
+      ],
+      "kicker": "GLOBAL HOTKEY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "默认全局呼出快捷键 支持配置与关闭",
+          "value": "Ctrl+Alt+E"
+        },
+        {
+          "accent": false,
+          "label": "仅原生 RegisterHotKey 严守只看不动",
+          "value": "0 钩子"
+        },
+        {
+          "accent": false,
+          "label": "独立模块与托盘接线 零回退近期修复",
+          "value": "4 文件"
+        }
+      ],
+      "module": "快捷键与托盘入口",
+      "note": "本机 Ctrl+Alt+E 被占用时单测自动切 F24 验证，完整托盘 UI 循环待交互桌面手测",
+      "specs": [
+        {
+          "key": "系统接口",
+          "value": "原生 RegisterHotKey"
+        },
+        {
+          "key": "并发安全",
+          "value": "启停加锁 锁内零 IO"
+        },
+        {
+          "key": "配置开关",
+          "value": "支持自定义与置空关闭"
+        }
+      ],
+      "title": "新增原生全局快捷键一键呼出面板窗口"
+    },
+    "stats": "4 文件 · +665 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-17T10:17:59.483236+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
