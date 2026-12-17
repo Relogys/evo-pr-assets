@@ -1172,5 +1172,65 @@
     "stats": "3 文件 · +54 / -3",
     "status": "ok",
     "updated_at": "2026-12-17T13:56:24.696954+00:00"
+  },
+  "Relogys/Evo#18": {
+    "asset_path": "relogys/evo/pr_18.png",
+    "branch": "stitch/perf/eliminate-n-plus-1-queries-jm0-6c0ae8fe-e163-40e3-b3fb-b52439b5717c",
+    "head_sha": "151ae1835c999bbf4982f554169395b7ba6e4e61",
+    "input_hash": "spec:d567865fbbaa",
+    "mode": "spec",
+    "spec": {
+      "after": "存储层新增联合主键范围批量分组查询接口 pending 阶段先过滤有效对局再一次预加载队友与武器并复用局号集合 稳态查询降至恒定 6 次与 3 次且摘要与武器三态语义完全一致",
+      "before": "云同步与匿名统计后台扫描遍历全部历史对局时逐局调用 teammates_of 与 weapon_holds_of 并二次全表扫描 matches 导致 2000 局稳态下分别触发 4005 次与 4001 次 SQLite 查询",
+      "changes": [
+        "code/storage.py：新增 teammates_by_match 与 weapon_holds_by_match 范围分组接口 复用联合主键排序",
+        "code/telemetry.py：weapon_payload 与 match_payload 支持可选预加载参数 pending 改为 O(1) 范围预加载",
+        "code/cloud_sync.py：match_payload 透传预加载数据 pending 复用已拉取局号集合省去二次全表扫描",
+        "tests/test_cloud_sync.py 与 tests/test_telemetry.py：补充 Red-on-base 契约测试校验 O(1) 查询与三态语义"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 全部通过",
+        "Ruff 与规范: 通过"
+      ],
+      "kicker": "STORAGE PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "云同步 2000 局稳态 SQL 次数降 99.85%",
+          "value": "4005 → 6 次"
+        },
+        {
+          "accent": false,
+          "label": "匿名统计 2000 局稳态 SQL 次数降 99.93%",
+          "value": "4001 → 3 次"
+        },
+        {
+          "accent": false,
+          "label": "保留单局接口兼容历史摘要零重传",
+          "value": "零表结构变更"
+        }
+      ],
+      "module": "存储与云同步",
+      "note": "Linux 沙箱验证核心单测与静态检查 Windows 完整单测交由 CI 执行",
+      "specs": [
+        {
+          "key": "查询复杂度",
+          "value": "2N+5 与 2N+1 降至 O(1)"
+        },
+        {
+          "key": "武器三态",
+          "value": "空序列返回 None 区分空字典"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改表结构"
+        }
+      ],
+      "title": "批量范围预加载消除云同步与匿名统计线性查库"
+    },
+    "stats": "5 文件 · +243 / -22",
+    "status": "ok",
+    "updated_at": "2026-12-17T14:08:47.747027+00:00"
   }
 }
