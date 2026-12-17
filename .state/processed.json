@@ -640,6 +640,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T10:29:09.397542+00:00"
   },
+  "Evo-Apex/Evo#182": {
+    "asset_path": "evo-apex/evo/pr_182.png",
+    "branch": "fix/screen-resolution-detect-and-setting",
+    "head_sha": "c69ec0baf0d008129d63d01508c3f5a0387ff5b4",
+    "input_hash": "spec:ce5f0ce4c39d",
+    "mode": "spec",
+    "spec": {
+      "after": "在 game_window 单点改用 Per-Monitor V2 配合 EnumDisplaySettingsW 实时读取物理像素并同步加固 pc_info，设置页改为右对齐下拉框支持自动检测、预设与自定义，识别仍以真实帧尺寸为准。",
+      "before": "panel_common 与 telemetry 沿用 SetProcessDPIAware 和 GetSystemMetrics，进程启动后锁死旧缩放比例，切换虚拟屏或 DPI 时 2K 屏错报 3200×1800 并虚高录像码率估算，设置页分辨率框左对齐且不可调。",
+      "changes": [
+        "code/game_window.py：单点新增 detected_screen_size、parse_resolution、resolution_choice 与 effective_screen_size，彻底移除老式进程 DPI 锁死路径",
+        "code/panel_common.py、telemetry.py 与 pc_info.py：面板走有效分辨率联动录像估算，统计固定报实测物理分辨率，多屏诊断切 Per-Monitor V2 读物理尺寸",
+        "code/panel_settings.py 与 panel/templates/settings.html：新增受 CSRF 保护的 /settings/resolution 路由与右对齐下拉框，支持自定义 640 至 15360 校验与偏差提示",
+        "tests/test_game_window.py 等 4 组测试：补齐 DPI 伪造隔离、多屏物理坐标、表单校验及录像原画面估算联动 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: DPI 实时读取"
+      ],
+      "kicker": "RESOLUTION & DPI FIX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "消除 DPI 锁死 实时返回驱动物理像素",
+          "value": "3200 -> 2560"
+        },
+        {
+          "accent": false,
+          "label": "设置页 录像估算 匿名统计与日志全修正",
+          "value": "4 处收口"
+        },
+        {
+          "accent": false,
+          "label": "支持自动 预设与自定义 不破坏实时识别",
+          "value": "右对齐兜底"
+        }
+      ],
+      "module": "显示检测与设置页",
+      "note": "含截图依赖的测试组因无 captures 跳过，桌面 WebView2 视觉对齐与焦点流转待真机确认",
+      "specs": [
+        {
+          "key": "驱动真值",
+          "value": "Per-Monitor V2 加显示驱动读取"
+        },
+        {
+          "key": "识别红线",
+          "value": "对局裁剪仍以真实帧尺寸为准"
+        },
+        {
+          "key": "参数校验",
+          "value": "范围 640-15360 异常回退自动"
+        }
+      ],
+      "title": "修复屏幕分辨率锁死错报并升级右侧下拉配置"
+    },
+    "stats": "12 文件 · +511 / -29",
+    "status": "ok",
+    "updated_at": "2026-12-17T10:47:43.095292+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
