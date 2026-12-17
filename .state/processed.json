@@ -2009,5 +2009,64 @@
     "stats": "4 文件 · +298 / -26",
     "status": "ok",
     "updated_at": "2026-12-17T16:41:50.802690+00:00"
+  },
+  "Relogys/Evo#21": {
+    "asset_path": "relogys/evo/pr_21.png",
+    "branch": "stitch/fix-bounded-gzip-in-read-push-jm1-d347e614-0661-428f-9df1-825b2dd34028",
+    "head_sha": "96aea1c6b2cbc9721b4ac14b0105eaac575cd4ef",
+    "input_hash": "spec:8a84962ed491",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 4 MiB 解压上限与无状态流式解压函数 _gunzip_capped 按剩余预算分段解压并校验 unconsumed_tail 与 eof 超限或截断流直接拒绝返回空批次",
+      "before": "read_push 在检测到 gzip 魔数后直接调用无上限 gzip.decompress 绕过单帧 4 MiB 体积限制 20 KB 压缩帧可膨胀至 20 MiB 并触发 51.8 MB 峰值分配",
+      "changes": [
+        "code/douyin_chat.py：新增 MAX_DECOMPRESSED 与 _gunzip_capped 有界流式解压，兼容多段 gzip 并在超限或未到 eof 时抛 ValueError",
+        "code/douyin_chat.py：read_push 替换无上限 gzip.decompress 并统一捕获 zlib.error 与 ValueError 返回空结果不回发 ack",
+        "tests/test_douyin_chat.py：新增 Feed 真实入口压缩炸弹契约测试与拼接多段、截断 gzip 流边界测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态门禁与 Ruff: 通过",
+        "弹幕回归测试: 33/33 通过"
+      ],
+      "kicker": "DANMAKU SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "20 MiB 压缩炸弹峰值内存分配受控",
+          "value": "51.8MB → 8.5MB"
+        },
+        {
+          "accent": false,
+          "label": "单帧与多段拼接共享 MAX_DECOMPRESSED",
+          "value": "4 MiB 上限"
+        },
+        {
+          "accent": false,
+          "label": "test_douyin_chat 含真实入口契约测试",
+          "value": "16/16 通过"
+        }
+      ],
+      "module": "抖音弹幕解析",
+      "note": "改动限于弹幕单帧解压边界，上游 SSE 接口与正常弹幕行为不变",
+      "specs": [
+        {
+          "key": "解压上限",
+          "value": "MAX_DECOMPRESSED = 4 MiB"
+        },
+        {
+          "key": "流完整性",
+          "value": "校验 unconsumed_tail 与 eof"
+        },
+        {
+          "key": "依赖影响",
+          "value": "零新增依赖仅用标准库 zlib"
+        }
+      ],
+      "title": "抖音弹幕帧实施有界流式解压防止内存耗尽"
+    },
+    "stats": "2 文件 · +57 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-17T18:20:50.232385+00:00"
   }
 }
