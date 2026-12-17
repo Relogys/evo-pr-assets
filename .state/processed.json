@@ -1179,6 +1179,65 @@
     "status": "ok",
     "updated_at": "2026-12-17T17:24:45.723825+00:00"
   },
+  "Evo-Apex/Evo#191": {
+    "asset_path": "evo-apex/evo/pr_191.png",
+    "branch": "fix/aspect-candidates-current",
+    "head_sha": "b27a4f2870be562e64abf467768f62ffbeb0203c",
+    "input_hash": "spec:006b60196c87",
+    "mode": "spec",
+    "spec": {
+      "after": "将当前生效比例与视频设置文件比例一并纳入候选评分，真为非标比例时稳定保持不误切，命中旧缓存后画面恢复也可三票自愈并删缓存，同时过滤非有限与非法比例值防止异常崩溃。",
+      "before": "全屏拉伸使用 16:11 等非标比例时，AspectGuess.candidates 仅比对截图比例与四种标准比例，核对漏算真实比例导致 16:10 误胜三票并锁死缓存，后续对局队友与伤害识别整体偏移。",
+      "changes": [
+        "code/game_aspect.py：新增合法比例校验与安全展开，candidates 与 vote 纳入当前和文件比例参与评分",
+        "code/game_aspect.py：AspectWatcher.verify 透传 file_aspect 支持旧缓存自愈，load_memory 拦截坏结构防启动异常",
+        "tests/test_aspect.py：新增四组无截图契约测试，覆盖 16:11 保稳、16:9 纠偏、旧缓存自愈与非法缓存过滤"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 缓存自愈"
+      ],
+      "kicker": "ASPECT VERIFICATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "非标拉伸核对保持真实比例 消除缓存锁死",
+          "value": "16:10 -> 16:11"
+        },
+        {
+          "accent": false,
+          "label": "命中旧缓存后恢复文件比例 自动删旧条目",
+          "value": "3票自愈"
+        },
+        {
+          "accent": false,
+          "label": "过滤 inf nan bool 超大整数与损坏缓存 JSON",
+          "value": "零崩溃"
+        }
+      ],
+      "module": "画面比例核对",
+      "note": "缺本地截图集跳过整局重放，四组无截图契约与核心回归全绿通过",
+      "specs": [
+        {
+          "key": "候选策略",
+          "value": "当前与文件比例同评"
+        },
+        {
+          "key": "兼容边界",
+          "value": "单参 vote 与桩函数不变"
+        },
+        {
+          "key": "改动范围",
+          "value": "纯标准库零新依赖"
+        }
+      ],
+      "title": "非标全屏比例纳入核对候选并支持旧缓存自愈"
+    },
+    "stats": "2 文件 · +181 / -11",
+    "status": "ok",
+    "updated_at": "2026-12-17T17:28:29.651198+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
