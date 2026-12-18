@@ -2016,6 +2016,66 @@
     "status": "ok",
     "updated_at": "2026-12-17T21:35:18.742797+00:00"
   },
+  "Evo-Apex/Evo#206": {
+    "asset_path": "evo-apex/evo/pr_206.png",
+    "branch": "fix/webview2-verify-and-app-shell",
+    "head_sha": "5e796a488d3f92db96ba6216f0774dd0591443f1",
+    "input_hash": "spec:48ea88909ecf",
+    "mode": "spec",
+    "spec": {
+      "after": "打开前核验真实可执行文件并优先探测绿色运行时，残留注册表跳过必败安装直切兜底；运行期接入日志与看门狗主动关黑屏窗并隔离缓存重试，兜底优先拉起独立应用窗并单实例唤回，口令保护原生选目录。",
+      "before": "仅查注册表版本号放行磁盘缺文件的假阳性环境，窗口内核初始化失败或卡死时静默返回不关窗，启动画面结束后常驻黑屏且缺失组件时反复拉起浏览器新标签页，非内置窗设置页也无法点选目录。",
+      "changes": [
+        "code/webview2.py：核验真实运行文件并支持绿色目录，残留注册表跳过安装直切兜底并转接窗口日志",
+        "code/app_window.py：初始化前注入绿色运行时路径，补齐失败回调与12秒看门狗主动关闭黑屏窗体",
+        "code/app_shell.py与evo_app.py：新增纯接口独立应用窗单实例唤回，首次崩溃隔离缓存重试后自动兜底",
+        "code/panel_data.py与模板测试：新增口令保护选目录接口，补齐47项WebView2与兜底契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 4层兜底"
+      ],
+      "kicker": "WINDOW SHELL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "内核失败即时关窗并自动隔离缓存重试",
+          "value": "常驻黑屏 -> 12秒自愈"
+        },
+        {
+          "accent": false,
+          "label": "文件核验绿色运行时自愈重试独立应用窗",
+          "value": "4层防黑屏"
+        },
+        {
+          "accent": false,
+          "label": "纯标准库与系统接口实现应用窗及选目录",
+          "value": "零新增依赖"
+        }
+      ],
+      "module": "窗口与托盘底座",
+      "note": "仅在异常或缺失路径生效，正常WebView2窗口路径与数据搬家契约保持不变",
+      "specs": [
+        {
+          "key": "文件核验",
+          "value": "真文件加绿色运行时"
+        },
+        {
+          "key": "兜底形态",
+          "value": "独立应用窗单实例唤回"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新依赖兼容搬家卸载"
+        }
+      ],
+      "title": "核验内核文件补齐黑屏逃生与独立应用窗口"
+    },
+    "stats": "11 文件 · +1220 / -115",
+    "status": "ok",
+    "updated_at": "2026-12-18T10:01:38.557702+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
