@@ -3205,7 +3205,7 @@
   "Relogys/Evo#29": {
     "asset_path": "relogys/evo/pr_29.png",
     "branch": "stitch/feat-settings-global-hotkey-jm0-faa8f584-8a0d-4a27-af30-0e5e712a48fe",
-    "head_sha": "ab26d370261447238af4fc198601222f83d1f519",
+    "head_sha": "81091ce768930a87e377fde2f4e7b41478ac7b7d",
     "input_hash": "spec:7ed41e86f291",
     "mode": "spec",
     "spec": {
@@ -3257,8 +3257,8 @@
       ],
       "title": "设置页新增全局快捷键配置与重启提示"
     },
-    "stats": "3 文件 · +232 / -0",
+    "stats": "5 文件 · +238 / -5",
     "status": "ok",
-    "updated_at": "2026-12-18T15:03:45.391474+00:00"
+    "updated_at": "2026-12-18T16:24:46.037652+00:00"
   }
 }
