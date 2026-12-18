@@ -2076,6 +2076,66 @@
     "status": "ok",
     "updated_at": "2026-12-18T10:26:23.072415+00:00"
   },
+  "Evo-Apex/Evo#207": {
+    "asset_path": "evo-apex/evo/pr_207.png",
+    "branch": "feat/webview2-portable-download",
+    "head_sha": "3dfd8933f7aecb1f7400dbc07a7f16995421e9c2",
+    "input_hash": "spec:cdb7ca7bb07c",
+    "mode": "spec",
+    "spec": {
+      "after": "用户确认后经白名单双源 12 路 Range 并发下载官方固定版，主源 R2 的 LZMA 包失败或过慢自动切微软 CDN，强制 SHA-256 校验并原子落盘程序目录，解压即开原生窗口且升级不丢卸载清空。",
+      "before": "精简版系统或卸载脚本留下注册表残留时，微软常青版引导程序误判已安装直接报错退出，无组件用户只能回退独立应用窗口或手动清理注册表，且旧弹窗文案偏长带括号，无法自动补齐本地运行时。",
+      "changes": [
+        "code/webview2_dl.py：新增免安装双源 12 路并发下载器、重定向白名单、SHA-256 校验、防路径穿越与纯 Win32 原生进度窗。",
+        "code/webview2.py 与 code/evo_app.py：缺失与注册表残留均触发下载安装，优化弹窗直白文案，坏缓存隔离保留 runtime 目录。",
+        "code/net_route.py 与 relay/evo.iss：新增 RedirectBlocked 重定向校验、清单接香港备用线路、卸载同步清运行时。",
+        "tests/test_webview2.py：补齐 12 路 Range、ZIP_LZMA、260 文件 CAB 防死锁、篡改与越界拦截等契约测试。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 双源容灾"
+      ],
+      "kicker": "WEBVIEW2 PORTABLE RUNTIME",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "ZIP_LZMA 压缩瘦身 114 MB，12 路实测 35.3s 下完",
+          "value": "433MB -> 319MB"
+        },
+        {
+          "accent": false,
+          "label": "R2 实测 9.05 MB/s，校园网断连自动切微软 CDN 14.8 MB/s",
+          "value": "12路 Range"
+        },
+        {
+          "accent": false,
+          "label": "SHA-256 + 路径防穿越 + 原子切换，卸载同步清理",
+          "value": "0 残留"
+        }
+      ],
+      "module": "窗口与网络底座",
+      "note": "全链路实测解压 258 文件（938.9 MB）签名有效；不改系统注册表，零新增三方依赖。",
+      "specs": [
+        {
+          "key": "双源容灾",
+          "value": "R2 LZMA + 微软 CDN"
+        },
+        {
+          "key": "落盘策略",
+          "value": "程序目录优先不占C盘"
+        },
+        {
+          "key": "安全边界",
+          "value": "白名单+SHA256+零依赖"
+        }
+      ],
+      "title": "缺组件与注册表残留支持免安装双源下载"
+    },
+    "stats": "8 文件 · +1135 / -70",
+    "status": "ok",
+    "updated_at": "2026-12-18T11:28:11.286806+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
