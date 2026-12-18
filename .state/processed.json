@@ -2198,7 +2198,7 @@
   "Evo-Apex/Evo#210": {
     "asset_path": "evo-apex/evo/pr_210.png",
     "branch": "stitch/add-pre-commit-dev-deps-and-ci-timeouts-jm0-a7b7cff4-004f-4c49-906f-570f927ba0d9",
-    "head_sha": "2d06cd5643964f22fc114c3a729bd76a06072c8f",
+    "head_sha": "dfb2157b8eaf0eb693e7ac1b009bbbf19b8a5ce0",
     "input_hash": "spec:dd645b15f20a",
     "mode": "spec",
     "spec": {
@@ -2251,9 +2251,9 @@
       ],
       "title": "对齐开发依赖引入提交前门禁与作业超时全量汇总"
     },
-    "stats": "5 文件 · +186 / -12",
+    "stats": "5 文件 · +191 / -12",
     "status": "ok",
-    "updated_at": "2026-12-18T16:27:01.927879+00:00"
+    "updated_at": "2026-12-18T18:20:11.778393+00:00"
   },
   "Evo-Apex/Evo#211": {
     "asset_path": "evo-apex/evo/pr_211.png",
