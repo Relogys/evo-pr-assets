@@ -3023,5 +3023,64 @@
     "stats": "5 文件 · +186 / -12",
     "status": "ok",
     "updated_at": "2026-12-18T14:58:27.689775+00:00"
+  },
+  "Relogys/Evo#27": {
+    "asset_path": "relogys/evo/pr_27.png",
+    "branch": "stitch/fix-season-page-min-score-filter-jm1-2eaf687b-e59a-4721-8285-9ee921979507",
+    "head_sha": "11cda5508ec293ab457e75e7ddbcfd20cb7f9508",
+    "input_hash": "spec:1ba261647798",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 _min_score 单点读取门槛并在 label、_by_line 与 read 顶部三列过滤低置信度条目，同时保留原始文本供 obscured 遮挡判定，零额外 OCR 且不阻塞主循环。",
+      "before": "config/season_stats.json 已声明 min_score 为 0.8，但 SeasonPage 的 label、_by_line 与 read 顶部三列均丢弃 OCR 置信度，切页残影中 0.11 至 0.15 低置信度噪声会被直接解析并写入赛季与生涯统计。",
+      "changes": [
+        "code/season_stats.py：新增 _min_score 单点读取门槛，在 label() 与 read() 顶部三列过滤低置信度文本，缺键安全回退 0.0",
+        "code/season_stats.py：在 _by_line() 跳过 score 低于门槛的条目，统一覆盖 circles 与 rows，且不改动 obscured 原始扫描",
+        "tests/test_season_stats.py：补充 2 项 Red-on-base 契约测试，覆盖混合噪声过滤、低置信度遮挡保留与 0.8 边界回退"
+      ],
+      "checks": [
+        "静态检查: 4 项通过",
+        "Red-on-base: 2 项通过",
+        "规则测试: 14 / 14 通过"
+      ],
+      "kicker": "SEASON STATS OCR",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "跳过 <0.8 残影 放行 ==0.8 边界",
+          "value": "0.8 门槛生效"
+        },
+        {
+          "accent": false,
+          "label": "test_season_stats 规则与契约检查全过",
+          "value": "14 / 14 通过"
+        },
+        {
+          "accent": false,
+          "label": "仅改 season_stats 与对应契约测试",
+          "value": "2 个文件"
+        }
+      ],
+      "module": "赛季数据页解析",
+      "note": "Linux 沙盒已完成规则与静态检查，截图集与 Windows 硬件环境待 CI 与本机复核",
+      "specs": [
+        {
+          "key": "阈值读取",
+          "value": "cfg.get(\"min_score\", 0.0)"
+        },
+        {
+          "key": "遮挡判定",
+          "value": "保留原始未过滤文本扫描"
+        },
+        {
+          "key": "性能影响",
+          "value": "纯内存浮点比较零阻塞"
+        }
+      ],
+      "title": "赛季数据页解析按配置门槛过滤低置信度残影"
+    },
+    "stats": "2 文件 · +67 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-18T15:00:26.390275+00:00"
   }
 }
