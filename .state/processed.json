@@ -2195,6 +2195,66 @@
     "status": "ok",
     "updated_at": "2026-12-18T16:23:31.422792+00:00"
   },
+  "Evo-Apex/Evo#211": {
+    "asset_path": "evo-apex/evo/pr_211.png",
+    "branch": "stitch/fix/post-match-ranked-reconnect-boundary-jm0-887a372f-4b6e-45f0-8c43-a3e53a6b5d6d",
+    "head_sha": "c2a99e261f3cea3e28bf0a2d13b6afd9b3ac0ee1",
+    "input_hash": "spec:224d87a99e69",
+    "mode": "spec",
+    "spec": {
+      "after": "settle 统一识别三类 HUD 排位点数证据补全 ranked 且不污染 rp_delta 重连合并单次写回缺失的 legend mode map 后再删旧半局 淘汰与冠军入口优先按 _late 切分新局并保留同局去重与总结页标题保护",
+      "before": "提前成盒或吃鸡跳过经验页时 settle 未将 rp_at_death 与 rp_before_win 视为排位证据导致 mode 为空 重连合并删前半局前未回填 mode 与 map 超窗同排名淘汰与连冠被去重和门控阻断未先 finish 导致新局被吞并",
+      "changes": [
+        "code/post_match.py：settle 纳入 rp_at_death 与 rp_before_win 仅补 mode=ranked 不写最终 rp_delta",
+        "code/post_match.py：_merge_reconnect 删前半局前单次 update_match 回填缺失的 legend mode map 字段",
+        "code/post_match.py：on_eliminated 与 on_champion 优先执行 _late 切分并保留同局去重与总结页防误切",
+        "tests/test_post_match.py：新增两条直连真实入口与内存 SQLite 的 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "纯 Python 回归: 69/69 通过",
+        "Ruff 与规范检查: 通过"
+      ],
+      "kicker": "POST MATCH STATE MACHINE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "排位推断补齐 rp_at_death 与 rp_before_win",
+          "value": "3 → 3 类证据"
+        },
+        {
+          "accent": false,
+          "label": "重连合并单次回填 legend mode map 不覆盖",
+          "value": "1 → 3 字段"
+        },
+        {
+          "accent": false,
+          "label": "Red-on-base 契约与纯 Python 回归全通过",
+          "value": "2/2 + 69/69"
+        }
+      ],
+      "module": "对局结算状态机",
+      "note": "仅改动 2 个文件无 schema 与依赖变更 图像与 Windows 套件交由 CI 复核",
+      "specs": [
+        {
+          "key": "数据信任边界",
+          "value": "中间 RP 绝不写 rp_delta"
+        },
+        {
+          "key": "重连回填策略",
+          "value": "仅补 None 单次写回"
+        },
+        {
+          "key": "跨局保护门控",
+          "value": "保留总结页标题防误切"
+        }
+      ],
+      "title": "修复排位推断重连回填与跨局边界判定"
+    },
+    "stats": "2 文件 · +243 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-18T16:26:16.426993+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
