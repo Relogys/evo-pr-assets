@@ -2019,7 +2019,7 @@
   "Evo-Apex/Evo#206": {
     "asset_path": "evo-apex/evo/pr_206.png",
     "branch": "fix/webview2-verify-and-app-shell",
-    "head_sha": "5e796a488d3f92db96ba6216f0774dd0591443f1",
+    "head_sha": "1b868f30b256d6980d2402b618a82ff943bc0f7d",
     "input_hash": "spec:48ea88909ecf",
     "mode": "spec",
     "spec": {
@@ -2072,9 +2072,9 @@
       ],
       "title": "核验内核文件补齐黑屏逃生与独立应用窗口"
     },
-    "stats": "11 文件 · +1220 / -115",
+    "stats": "11 文件 · +1307 / -115",
     "status": "ok",
-    "updated_at": "2026-12-18T10:01:38.557702+00:00"
+    "updated_at": "2026-12-18T10:26:23.072415+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
