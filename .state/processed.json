@@ -3142,5 +3142,64 @@
     "stats": "2 文件 · +243 / -6",
     "status": "ok",
     "updated_at": "2026-12-18T15:01:06.067928+00:00"
+  },
+  "Relogys/Evo#29": {
+    "asset_path": "relogys/evo/pr_29.png",
+    "branch": "stitch/feat-settings-global-hotkey-jm0-faa8f584-8a0d-4a27-af30-0e5e712a48fe",
+    "head_sha": "ab26d370261447238af4fc198601222f83d1f519",
+    "input_hash": "spec:7ed41e86f291",
+    "mode": "spec",
+    "spec": {
+      "after": "在设置页常规栏提供打开面板快捷键自动保存表单，后端复用 hotkey.parse 与 label 校验规整并写入 open_hotkey，支持一键关闭、非法拦截 400 提示及 EVO_HOTKEY 环境变量覆盖说明。",
+      "before": "全局快捷键默认关闭且设置页常规栏缺少入口，玩家只能手动编辑 settings.json 的 open_hotkey 或配置环境变量 EVO_HOTKEY，发现与开启门槛高且缺乏即时语法校验反馈。",
+      "changes": [
+        "code/panel_settings.py：新增 hotkey_view 注入持久化与 EVO_HOTKEY 覆盖状态，新增 /settings/hotkey 复用 hotkey 校验规整并走 setting_saved 响应",
+        "panel/templates/settings.html：在常规卡片新增 data-autosave 快捷键表单、关闭按钮、重启生效说明与环境变量覆盖提示，监听 evo-autosaved 同步规范化值",
+        "tests/test_hotkey_setting.py：新增 2 条 Red-on-base 契约测试，覆盖常规栏渲染、覆盖提示、CSRF 拦截、规整落盘、非法 400 拦截与无脚本降级"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "静态检查: ruff 全过",
+        "浏览器实测: 深浅主题无溢出"
+      ],
+      "kicker": "PANEL SETTINGS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "仅改设置路由模板与契约测试 零文件冲突",
+          "value": "3 文件收敛"
+        },
+        {
+          "accent": false,
+          "label": "直接复用 hotkey.parse 与 label 无重复规则",
+          "value": "单点校验"
+        },
+        {
+          "accent": false,
+          "label": "Red-on-base 契约测试全覆盖渲染与保存链路",
+          "value": "2/2 通过"
+        }
+      ],
+      "module": "设置页常规栏",
+      "note": "不涉及托盘热重载，已明确提示重启生效；Win32 真机注册由 Windows CI 回归。",
+      "specs": [
+        {
+          "key": "校验复用",
+          "value": "hotkey.parse + label"
+        },
+        {
+          "key": "生效提示",
+          "value": "保存后重启 Evo 生效"
+        },
+        {
+          "key": "改动边界",
+          "value": "不动 evo_app 零依赖"
+        }
+      ],
+      "title": "设置页新增全局快捷键配置与重启提示"
+    },
+    "stats": "3 文件 · +232 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-18T15:03:45.391474+00:00"
   }
 }
