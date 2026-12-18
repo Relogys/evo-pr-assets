@@ -2079,7 +2079,7 @@
   "Evo-Apex/Evo#207": {
     "asset_path": "evo-apex/evo/pr_207.png",
     "branch": "feat/webview2-portable-download",
-    "head_sha": "3dfd8933f7aecb1f7400dbc07a7f16995421e9c2",
+    "head_sha": "2ea917fa2376d47367ddde7eaed9e28c7f2918d5",
     "input_hash": "spec:cdb7ca7bb07c",
     "mode": "spec",
     "spec": {
@@ -2132,9 +2132,9 @@
       ],
       "title": "缺组件与注册表残留支持免安装双源下载"
     },
-    "stats": "8 文件 · +1135 / -70",
+    "stats": "8 文件 · +1371 / -70",
     "status": "ok",
-    "updated_at": "2026-12-18T11:28:11.286806+00:00"
+    "updated_at": "2026-12-18T11:39:09.802010+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
