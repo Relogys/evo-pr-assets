@@ -2963,5 +2963,65 @@
     "stats": "3 文件 · +36 / -3",
     "status": "ok",
     "updated_at": "2026-12-17T20:31:58.398635+00:00"
+  },
+  "Relogys/Evo#26": {
+    "asset_path": "relogys/evo/pr_26.png",
+    "branch": "stitch/add-pre-commit-dev-deps-and-ci-timeouts-jm0-a7b7cff4-004f-4c49-906f-570f927ba0d9",
+    "head_sha": "2d06cd5643964f22fc114c3a729bd76a06072c8f",
+    "input_hash": "spec:dd645b15f20a",
+    "mode": "spec",
+    "spec": {
+      "after": "补齐 pyyaml 与 pre-commit 依赖并新增本地增量门禁复用 ci_checks 脚本，为全部 CI 作业补齐超时上限，并将服务端测试改造为跑完全部入口后统一汇总失败明细再返回非零退出码",
+      "before": "开发依赖清单缺少 pyyaml 导致本地跑 CI 契约测试直接报错，仓库无 pre-commit 钩子使 Lint 与隔离问题延后至远端暴露，CI 两个作业缺少超时保护且服务端测试首错即退掩盖其余回归",
+      "changes": [
+        "requirements-dev.txt：补齐 pyyaml>=6,<7 与 pre-commit>=4,<5，与 ci.yml 内联安装版本约束保持一致",
+        ".pre-commit-config.yaml：新增针对暂存 Python 改动的只读 ruff 钩子及复用 ci_checks.py 的 3 项本地架构与供应链门禁",
+        ".github/workflows/ci.yml：为 server-tests 与 repo-hygiene 补齐 10 分钟超时，改造服务端测试循环全量收集失败明细写入报告",
+        "tests/test_ci_checks.py 与 CONTRIBUTING.md：补充 pre-commit 启用说明与 4 项 Red-on-base 契约测试含双失败仿真"
+      ],
+      "checks": [
+        "Red-on-base: 4/4 通过",
+        "pre-commit: 4 项钩子实测",
+        "YAML 与静态门禁: 通过"
+      ],
+      "kicker": "CI & DEV TOOLING",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "CI 作业超时保护全覆盖 10m 与 15m",
+          "value": "1/3 → 3/3"
+        },
+        {
+          "accent": false,
+          "label": "server-tests 单次报告全部失败入口",
+          "value": "首错即退 → 全量汇总"
+        },
+        {
+          "accent": false,
+          "label": "暂存增量 ruff 与架构供应链零漏网",
+          "value": "4 项本地钩子"
+        }
+      ],
+      "module": "CI 与开发工具链",
+      "note": "仅增开发依赖不进安装包，修改 ci.yml 需由 OWNER 审阅合入 beta",
+      "specs": [
+        {
+          "key": "基线兼容",
+          "value": "仅查暂存文件不误伤存量"
+        },
+        {
+          "key": "逻辑复用",
+          "value": "本地直调 ci_checks.py"
+        },
+        {
+          "key": "权限边界",
+          "value": "触及工作流需 OWNER 审批"
+        }
+      ],
+      "title": "对齐开发依赖引入提交前门禁与作业超时全量汇总"
+    },
+    "stats": "5 文件 · +186 / -12",
+    "status": "ok",
+    "updated_at": "2026-12-18T14:58:27.689775+00:00"
   }
 }
