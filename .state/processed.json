@@ -2258,7 +2258,7 @@
   "Evo-Apex/Evo#211": {
     "asset_path": "evo-apex/evo/pr_211.png",
     "branch": "stitch/fix/post-match-ranked-reconnect-boundary-jm0-887a372f-4b6e-45f0-8c43-a3e53a6b5d6d",
-    "head_sha": "c2a99e261f3cea3e28bf0a2d13b6afd9b3ac0ee1",
+    "head_sha": "3a894e1c691f195d8aa871aaf84dd7a5b4765d77",
     "input_hash": "spec:224d87a99e69",
     "mode": "spec",
     "spec": {
@@ -2311,9 +2311,9 @@
       ],
       "title": "修复排位推断重连回填与跨局边界判定"
     },
-    "stats": "2 文件 · +243 / -6",
+    "stats": "3 文件 · +247 / -9",
     "status": "ok",
-    "updated_at": "2026-12-18T16:26:16.426993+00:00"
+    "updated_at": "2026-12-18T19:27:41.380543+00:00"
   },
   "Evo-Apex/Evo#212": {
     "asset_path": "evo-apex/evo/pr_212.png",
@@ -3205,7 +3205,7 @@
   "Relogys/Evo#26": {
     "asset_path": "relogys/evo/pr_26.png",
     "branch": "stitch/add-pre-commit-dev-deps-and-ci-timeouts-jm0-a7b7cff4-004f-4c49-906f-570f927ba0d9",
-    "head_sha": "2d06cd5643964f22fc114c3a729bd76a06072c8f",
+    "head_sha": "dfb2157b8eaf0eb693e7ac1b009bbbf19b8a5ce0",
     "input_hash": "spec:dd645b15f20a",
     "mode": "spec",
     "spec": {
@@ -3258,14 +3258,14 @@
       ],
       "title": "对齐开发依赖引入提交前门禁与作业超时全量汇总"
     },
-    "stats": "5 文件 · +186 / -12",
+    "stats": "5 文件 · +191 / -12",
     "status": "ok",
-    "updated_at": "2026-12-18T14:58:27.689775+00:00"
+    "updated_at": "2026-12-18T19:27:26.809572+00:00"
   },
   "Relogys/Evo#27": {
     "asset_path": "relogys/evo/pr_27.png",
     "branch": "stitch/fix-season-page-min-score-filter-jm1-2eaf687b-e59a-4721-8285-9ee921979507",
-    "head_sha": "11cda5508ec293ab457e75e7ddbcfd20cb7f9508",
+    "head_sha": "bf54163ef7b22c6b9fe7823f8973e47aede15f0d",
     "input_hash": "spec:1ba261647798",
     "mode": "spec",
     "spec": {
@@ -3317,14 +3317,14 @@
       ],
       "title": "赛季数据页解析按配置门槛过滤低置信度残影"
     },
-    "stats": "2 文件 · +67 / -3",
+    "stats": "4 文件 · +69 / -3",
     "status": "ok",
-    "updated_at": "2026-12-18T15:00:26.390275+00:00"
+    "updated_at": "2026-12-18T19:27:36.460806+00:00"
   },
   "Relogys/Evo#28": {
     "asset_path": "relogys/evo/pr_28.png",
     "branch": "stitch/fix/post-match-ranked-reconnect-boundary-jm0-887a372f-4b6e-45f0-8c43-a3e53a6b5d6d",
-    "head_sha": "c2a99e261f3cea3e28bf0a2d13b6afd9b3ac0ee1",
+    "head_sha": "3a894e1c691f195d8aa871aaf84dd7a5b4765d77",
     "input_hash": "spec:224d87a99e69",
     "mode": "spec",
     "spec": {
@@ -3377,9 +3377,9 @@
       ],
       "title": "修复排位推断重连回填与跨局边界判定"
     },
-    "stats": "2 文件 · +243 / -6",
+    "stats": "3 文件 · +247 / -9",
     "status": "ok",
-    "updated_at": "2026-12-18T15:01:06.067928+00:00"
+    "updated_at": "2026-12-18T19:27:32.274959+00:00"
   },
   "Relogys/Evo#29": {
     "asset_path": "relogys/evo/pr_29.png",
