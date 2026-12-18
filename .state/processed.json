@@ -2139,7 +2139,7 @@
   "Evo-Apex/Evo#208": {
     "asset_path": "evo-apex/evo/pr_208.png",
     "branch": "stitch/feat-settings-global-hotkey-jm0-faa8f584-8a0d-4a27-af30-0e5e712a48fe",
-    "head_sha": "81091ce768930a87e377fde2f4e7b41478ac7b7d",
+    "head_sha": "199a245e822585d3db2680a7c90b30cf84e858c5",
     "input_hash": "spec:7ed41e86f291",
     "mode": "spec",
     "spec": {
@@ -2191,9 +2191,9 @@
       ],
       "title": "设置页新增全局快捷键配置与重启提示"
     },
-    "stats": "5 文件 · +238 / -5",
+    "stats": "6 文件 · +240 / -7",
     "status": "ok",
-    "updated_at": "2026-12-18T16:23:31.422792+00:00"
+    "updated_at": "2026-12-18T18:22:36.337290+00:00"
   },
   "Evo-Apex/Evo#210": {
     "asset_path": "evo-apex/evo/pr_210.png",
