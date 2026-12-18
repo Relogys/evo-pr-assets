@@ -2318,7 +2318,7 @@
   "Evo-Apex/Evo#212": {
     "asset_path": "evo-apex/evo/pr_212.png",
     "branch": "stitch/fix-season-page-min-score-filter-jm1-2eaf687b-e59a-4721-8285-9ee921979507",
-    "head_sha": "11cda5508ec293ab457e75e7ddbcfd20cb7f9508",
+    "head_sha": "bf54163ef7b22c6b9fe7823f8973e47aede15f0d",
     "input_hash": "spec:1ba261647798",
     "mode": "spec",
     "spec": {
@@ -2370,9 +2370,9 @@
       ],
       "title": "赛季数据页解析按配置门槛过滤低置信度残影"
     },
-    "stats": "2 文件 · +67 / -3",
+    "stats": "4 文件 · +69 / -3",
     "status": "ok",
-    "updated_at": "2026-12-18T16:28:30.793307+00:00"
+    "updated_at": "2026-12-18T18:19:34.107662+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
