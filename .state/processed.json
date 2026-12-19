@@ -5705,7 +5705,7 @@
   "Relogys/Evo#50": {
     "asset_path": "relogys/evo/pr_50.png",
     "branch": "stitch/publish-github-checksum-assets-jm0-62711ae7-0267-402e-803a-46afff668bbc",
-    "head_sha": "45be40eb9b80cb0446cc0fef2155aa24e9955b91",
+    "head_sha": "5d1ae4cee2cd8998d59058e6437db8946b11ebb7",
     "input_hash": "spec:81cc17075631",
     "mode": "spec",
     "spec": {
@@ -5757,9 +5757,9 @@
       ],
       "title": "发版脚本同步上传并回验标准校验资产"
     },
-    "stats": "2 文件 · +257 / -6",
+    "stats": "2 文件 · +273 / -6",
     "status": "ok",
-    "updated_at": "2026-12-19T13:30:21.403095+00:00"
+    "updated_at": "2026-12-19T18:43:08.000108+00:00"
   },
   "Relogys/Evo#51": {
     "asset_path": "relogys/evo/pr_51.png",
