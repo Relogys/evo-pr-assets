@@ -4329,5 +4329,64 @@
     "stats": "3 文件 · +87 / -4",
     "status": "ok",
     "updated_at": "2026-12-19T11:29:27.742578+00:00"
+  },
+  "Relogys/Evo#46": {
+    "asset_path": "relogys/evo/pr_46.png",
+    "branch": "stitch/fix-summary-damage-thousands-dot-jm0-54e45b88-9535-4b99-aaee-efe020bf7f3f",
+    "head_sha": "8c5cfac6241972308db272ca163ee5fe641d045d",
+    "input_hash": "spec:0eb36d0b620f",
+    "mode": "spec",
+    "spec": {
+      "after": "在 field_value 单一业务边界移除千位点号清洗的 strict 门控，默认与校准路径统一先经 clean 再按千位分组正则归一化为整数，非千位小数与非伤害字段保持原有解析边界。",
+      "before": "默认结算入口 read_summary 与未启用校准框时的队友读取 read_teammates 均以 strict=False 调用 field_value，OCR 将千位逗号误读为点号时跳过清洗并被静默截断为个位或两位数且标为正常。",
+      "changes": [
+        "code/summary_page.py：移除 field_value 第 67 行伤害字段千位点号归一化的 strict 门控，保留 strict 整行校验与非千位小数保护",
+        "code/teammates.py：核查经由 read_field 到 field_value 的调用链，确认玩家与队友结算单点收敛且零冗余改动",
+        "tests/test_summary_damage_parsing.py：新增不依赖本地截图的离线契约测试，覆盖默认路径千位点号归一化与非千位小数边界"
+      ],
+      "checks": [
+        "Red-on-base: 16 项复现",
+        "离线契约测试: 2/2 通过",
+        "CI 静态与 Ruff: 通过"
+      ],
+      "kicker": "OCR ACCURACY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "默认路径千位点号伤害不再静默截断",
+          "value": "1 → 1452"
+        },
+        {
+          "accent": false,
+          "label": "队友与玩家结算入口单点收敛一致",
+          "value": "2 → 2064"
+        },
+        {
+          "accent": false,
+          "label": "纯内存正则替换不影响 0.3s 采集主循环",
+          "value": "0 额外 IO"
+        }
+      ],
+      "module": "总结页与队友伤害解析",
+      "note": "仅影响 damage 千位点号归一化，截图重放与 Windows 端全量单测由 CI 复核",
+      "specs": [
+        {
+          "key": "收敛入口",
+          "value": "summary_page.field_value"
+        },
+        {
+          "key": "匹配边界",
+          "value": "仅 damage 匹配千位分组"
+        },
+        {
+          "key": "改动范围",
+          "value": "2 个文件零新增依赖"
+        }
+      ],
+      "title": "移除总结页伤害千位点号清洗的严格门控"
+    },
+    "stats": "2 文件 · +160 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:35:27.063604+00:00"
   }
 }
