@@ -2735,6 +2735,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T14:20:32.971888+00:00"
   },
+  "Evo-Apex/Evo#223": {
+    "asset_path": "evo-apex/evo/pr_223.png",
+    "branch": "stitch/join-mirror-only-on-primary-failure-jm0-05288cc6-ae17-43a1-9126-1feb5c917d64",
+    "head_sha": "0bd45de20ae8c0c17dc1f46bdb0979332947301a",
+    "input_hash": "reuse:Relogys/Evo#54:41541950042b",
+    "mode": "reuse",
+    "spec": {
+      "after": "将 asking.join(timeout + 5) 收敛到 latest is None 回退分支内执行，主源成功时立即返回并由 daemon 守护线程按原有超时自然收尾，主源失败时仍完整等待并回退到 Mirror酱 版本信息",
+      "before": "update_check.check() 并发启动 Mirror酱 探测线程后无条件执行 asking.join(timeout + 5)，即使主源 latest.json 已毫秒级返回，设置页手动检查与一键更新前复核仍会被慢速 Mirror酱 请求阻塞最长 20 秒，且最终丢弃镜像结果",
+      "changes": [
+        "code/update_check.py：将 check() 内的 asking.join(timeout + 5) 移入 latest is None 分支，主源成功立即返回且保留后台探测与失败回退语义",
+        "tests/test_mirrorchyan.py：为假服务器增加 api_gate 与 api_delay 控制，补充主源成功非阻塞 Red-on-base 契约测试及主源失败慢镜像回退测试",
+        "tests/test_mirrorchyan.py：在 check_checks() 中引入 wait_asked 短时轮询辅助逻辑，消除主源成功跳过 join 后既有 Mirror.asked 断言的时序竞态"
+      ],
+      "checks": [
+        "Red-on-base: 失败转通过",
+        "Ruff 与静态规范: 通过",
+        "并发稳定性: 5 轮 30/30 通过"
+      ],
+      "kicker": "UPDATE CHECK LATENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "主源 50ms 成功叠加 1.5s 慢镜像实测耗时",
+          "value": "1550.7ms → 96.6ms"
+        },
+        {
+          "accent": false,
+          "label": "主源成功路径因镜像线程带来的额外等待上限",
+          "value": "20s → 0s"
+        },
+        {
+          "accent": false,
+          "label": "check_checks 含 Red-on-base 契约测试与回退验证",
+          "value": "6/6 通过"
+        }
+      ],
+      "module": "更新检查",
+      "note": "不改动返回值与设置键，完整 Windows 单测交由 PR CI 在 windows-latest 运行",
+      "specs": [
+        {
+          "key": "等待策略",
+          "value": "仅主源失败时 join"
+        },
+        {
+          "key": "并发探测",
+          "value": "daemon 线程照常发起"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅 2 文件零新增依赖"
+        }
+      ],
+      "title": "仅在主源失败时等待 Mirror酱 检查线程"
+    },
+    "stats": "2 文件 · +48 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-19T14:21:53.504071+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
