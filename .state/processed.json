@@ -2912,6 +2912,66 @@
     "status": "ok",
     "updated_at": "2026-12-19T15:12:24.489571+00:00"
   },
+  "Evo-Apex/Evo#227": {
+    "asset_path": "evo-apex/evo/pr_227.png",
+    "branch": "stitch/extract-watch-proxy-recent-cache-jm0-873a48f2-b24d-4c06-961a-1cbf893da7fc",
+    "head_sha": "64815f15cd54405700f87cd7853b3060dc4a14db",
+    "input_hash": "spec:599098b8f134",
+    "mode": "spec",
+    "spec": {
+      "after": "在watch_proxy抽取线程安全的RecentCache统一三平台短期缓存：写入时清理过期与时钟回拨条目并按最旧时间戳淘汰超限项，读取严格一次性弹出，多屏同看各房间缓存互不干扰。",
+      "before": "B站、斗鱼与Twitch各自维护20秒一次性取流缓存，仅B站支持8条有界多房间保留与最旧淘汰；斗鱼与Twitch写入时执行clear清空全部条目，多屏并发开播互相驱逐并触发重复取流。",
+      "changes": [
+        "code/watch_proxy.py：新增线程安全有界一次性缓存 RecentCache(ttl=20.0, limit=8)，提供 remember/pop/clear，锁内纯内存操作无 IO",
+        "code/watch_bilibili.py：保留 REUSE_SECONDS 与 RECENT_LIMIT 常量，迁移至 RecentCache 并移除重复锁与淘汰逻辑",
+        "code/watch_douyu.py 与 code/watch_twitch.py：迁移至 RecentCache 并消除写入 clear，保留斗鱼 _encryption 专用锁与测试钩子兼容",
+        "tests/test_watch_play.py：新增斗鱼与 Twitch 多屏缓存契约测试，覆盖多房间并存、超 8 条淘汰最旧与 20 秒/回拨失效"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "看直播单测: 4 套件通过",
+        "CI 静态检查: Ruff 与规范通过"
+      ],
+      "kicker": "WATCH STREAM CACHE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "三平台统一收敛至 watch_proxy.RecentCache",
+          "value": "3套 → 1套"
+        },
+        {
+          "accent": false,
+          "label": "斗鱼与 Twitch 多屏有界缓存容量上限",
+          "value": "1条 → 8条"
+        },
+        {
+          "accent": false,
+          "label": "过期与时钟回拨自动失效并严格单次消费",
+          "value": "20s TTL"
+        }
+      ],
+      "module": "看直播取流缓存",
+      "note": "Linux 沙箱经临时垫片通过 4 个看直播测试套件与 CI 静态检查，Windows 全量单测由 CI 执行",
+      "specs": [
+        {
+          "key": "缓存容量与 TTL",
+          "value": "最多 8 条 · 20 秒有效"
+        },
+        {
+          "key": "并发安全策略",
+          "value": "独立锁内纯内存字典操作"
+        },
+        {
+          "key": "接口兼容边界",
+          "value": "保留常量签名与 _recent.clear"
+        }
+      ],
+      "title": "抽取共享有界一次性缓存统一三平台多屏取流复用"
+    },
+    "stats": "5 文件 · +118 / -42",
+    "status": "ok",
+    "updated_at": "2026-12-19T16:25:34.875669+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
