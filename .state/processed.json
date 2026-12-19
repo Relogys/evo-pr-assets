@@ -3213,7 +3213,7 @@
   "Evo-Apex/Evo#231": {
     "asset_path": "evo-apex/evo/pr_231.png",
     "branch": "stitch/fix-obs-unlink-retry-tombstone-jm0-5cd4dd8d-dabb-43b0-98c4-76b4f607029c",
-    "head_sha": "03ccdeb1cd93b8c21d5a2d1497c94425b24e5a42",
+    "head_sha": "74ffd34d188323c787a180328d67e2c01689f82d",
     "input_hash": "spec:4ebf242414d1",
     "mode": "spec",
     "spec": {
@@ -3265,9 +3265,9 @@
       ],
       "title": "OBS 原文件有界重试删除与墓碑防复活"
     },
-    "stats": "3 文件 · +302 / -15",
+    "stats": "4 文件 · +304 / -17",
     "status": "ok",
-    "updated_at": "2026-12-19T18:31:26.753175+00:00"
+    "updated_at": "2026-12-19T18:54:18.081200+00:00"
   },
   "Evo-Apex/Evo#232": {
     "asset_path": "evo-apex/evo/pr_232.png",
