@@ -4508,5 +4508,64 @@
     "stats": "8 文件 · +152 / -32",
     "status": "ok",
     "updated_at": "2026-12-19T11:36:51.182710+00:00"
+  },
+  "Relogys/Evo#51": {
+    "asset_path": "relogys/evo/pr_51.png",
+    "branch": "stitch/fix-douyin-live-bounded-gzip-jm1-0e48869f-bc84-4205-b5e0-86ea0726f7ab",
+    "head_sha": "8e88bc703b36e54b38577740b7daa42e5d12fbe2",
+    "input_hash": "spec:af9a32deaddc",
+    "mode": "spec",
+    "spec": {
+      "after": "在 live_status 新增基于 zlib.decompressobj 的 _gunzip_capped 有界流式解压，严格封顶 1 MB 并校验多成员拼接与流完整，超限立即抛 StatusError 自动触发冷却并回退网页路径。",
+      "before": "fetch 仅限制压缩响应体不超过 1 MB，而 douyin_enter 直接调用无界 gzip.decompress，20 KB 高压缩比零字节回包即可膨胀至 20 MiB 并拉高 49.4 MiB 峰值内存，存在放大耗尽风险。",
+      "changes": [
+        "code/live_status.py：新增 _gunzip_capped 有界流式解压，逐段校验剩余额度与 eof 并兼容多成员拼接流",
+        "code/live_status.py：douyin_enter 替换无界 gzip.decompress，统一收口异常为 StatusError 并移除冗余 import gzip",
+        "tests/test_esports.py：补充 2 条 Red-on-base 契约测试，覆盖压缩炸弹拒收、截断流、多段合法流与冷却回退"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "test_esports: 全绿",
+        "静态门禁: 通过"
+      ],
+      "kicker": "SECURITY HARDENING",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "20 MiB 压缩炸弹峰值内存降幅 96%",
+          "value": "49.40 → 1.97 MiB"
+        },
+        {
+          "accent": false,
+          "label": "超限回包快速中止响应耗时",
+          "value": "182.1 → 4.7 ms"
+        },
+        {
+          "accent": false,
+          "label": "严格对齐 MAX_BYTES 并兼容多段流",
+          "value": "≤ 1 MB 硬上限"
+        }
+      ],
+      "module": "直播状态检测",
+      "note": "Linux Python 3.12 沙盒完成单测与静态门禁，Windows 实机待 CI 复核",
+      "specs": [
+        {
+          "key": "解压上限",
+          "value": "严格封顶 MAX_BYTES"
+        },
+        {
+          "key": "兜底策略",
+          "value": "抛 StatusError 回退网页"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖仅 2 文件"
+        }
+      ],
+      "title": "抖音开播检测改用有界流式解压防内存膨胀"
+    },
+    "stats": "2 文件 · +78 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:37:38.203962+00:00"
   }
 }
