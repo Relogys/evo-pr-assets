@@ -3269,6 +3269,66 @@
     "status": "ok",
     "updated_at": "2026-12-19T18:31:26.753175+00:00"
   },
+  "Evo-Apex/Evo#232": {
+    "asset_path": "evo-apex/evo/pr_232.png",
+    "branch": "stitch/extract-ws-client-jm0-f890f14a-893f-4d76-bf1a-ad2071da17db",
+    "head_sha": "22cb3e0cdefa5722f7adbcac676997e426717506",
+    "input_hash": "spec:9c0bf567535d",
+    "mode": "spec",
+    "spec": {
+      "after": "新增纯标准库模块 code/ws_client.py 统一握手、TLS 异常释放、握手超时与按配置限流收帧，抖音与 Twitch 精简为薄适配并解除依赖，同时完整保留各自文案与 Host 头契约",
+      "before": "douyin_chat 与 twitch_chat 分别维护 75 行与 96 行 WebSocket 握手与帧循环且存在横向耦合，抖音缺少 TLS 失败句柄释放与握手超时，Twitch 单帧解码未按 1 MiB 限流",
+      "changes": [
+        "code/ws_client.py：新增纯标准库模块统一 wss 握手、TLS 失败释放句柄、握手超时与分片收帧",
+        "code/douyin_chat.py：精简 Socket 为薄封装并保留 encode_frame、take_frame、socket 导入与无端口 Host 契约",
+        "code/twitch_chat.py：移除 douyin_chat 反向依赖，改为薄封装接入代理隧道并执行 1 MiB 单帧上限",
+        "tests/test_douyin_chat.py：新增 2 项 Red-on-base 契约测试覆盖 TLS 释放、握手超时与 1 MiB 限流"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "弹幕与代理单测: 30/30 通过",
+        "Ruff 与规范检查: 通过"
+      ],
+      "kicker": "WEBSOCKET TRANSPORT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "弹幕 WebSocket 实现收敛为单点共享模块",
+          "value": "2 → 1"
+        },
+        {
+          "accent": false,
+          "label": "抖音与 Twitch 单帧解码按各自上限严格限流",
+          "value": "4 MiB / 1 MiB"
+        },
+        {
+          "accent": false,
+          "label": "仅用 Python 标准库且无需改动 PyInstaller spec",
+          "value": "0 新增依赖"
+        }
+      ],
+      "module": "弹幕传输层",
+      "note": "Linux 沙箱完成逻辑与静态检查，Windows 原生回归由 CI 执行",
+      "specs": [
+        {
+          "key": "依赖约束",
+          "value": "零第三方依赖纯标准库"
+        },
+        {
+          "key": "模块解耦",
+          "value": "twitch_chat 不再导入 douyin_chat"
+        },
+        {
+          "key": "打包兼容",
+          "value": "静态导入自动打包不改 spec"
+        }
+      ],
+      "title": "抽取独立无依赖 WebSocket 客户端模块"
+    },
+    "stats": "4 文件 · +267 / -179",
+    "status": "ok",
+    "updated_at": "2026-12-19T18:33:25.020868+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
