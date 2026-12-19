@@ -3507,6 +3507,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T18:40:41.344475+00:00"
   },
+  "Evo-Apex/Evo#237": {
+    "asset_path": "evo-apex/evo/pr_237.png",
+    "branch": "stitch/cloud-sync-fingerprint-guard-jm1-c2110a45-b2ad-4b92-9703-8cbb60980a38",
+    "head_sha": "ea7c86cd64acc44826007d0502643f365b8a801a",
+    "input_hash": "spec:00e29cfd702f",
+    "mode": "spec",
+    "spec": {
+      "after": "在 sync 入口组合数据库头变更计数、已传文件元数据与同步配置构建零连接指纹守卫，命中即 O(1) 返回并保留 30 分钟解绑心跳，遇到 WAL 或并发写库自动 fail-closed 回退全量扫描。",
+      "before": "后台守护线程每 120 秒调用 sync 时缺少变更守卫，即使本地零变更仍无条件解析 cloud_sent.json、打开 SQLite 连接并在 pending 中全量扫描历史对局逐条算 SHA-256，5000 局空闲耗时达 442ms。",
+      "changes": [
+        "code/cloud_sync.py：新增零连接指纹构造与按库隔离内存缓存，sync 入口命中快路径跳过建连并保留 30 分钟解绑心跳",
+        "code/cloud_sync.py：上传后核对库指纹一致再写缓存，异常失败与解绑重绑切历史开关入口统一主动失效缓存",
+        "tests/test_cloud_sync.py：新增 2 项 Red-on-base 契约测试覆盖零建连跳过、写库配置失效、解绑心跳与 WAL 回退"
+      ],
+      "checks": [
+        "Red-on-base: 2 项契约测试通过",
+        "单测回归: cloud_sync 57/57 通过",
+        "静态检查: ci_checks 与 ruff 全过"
+      ],
+      "kicker": "CLOUD SYNC PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "5000 局零变更空闲轮询中位耗时 373.9x 提速",
+          "value": "442ms → 1.18ms"
+        },
+        {
+          "accent": false,
+          "label": "无变更轮询跳过 SQLite 打开与 pending 全量扫描",
+          "value": "0 次建连"
+        },
+        {
+          "accent": false,
+          "label": "WAL 存在或删记录与并发写库自动回退扫描不漏传",
+          "value": "fail-closed"
+        }
+      ],
+      "module": "云同步",
+      "note": "Linux 沙盒完成单测与基准实测，Windows 平台由 CI 自动验证",
+      "specs": [
+        {
+          "key": "守卫复杂度",
+          "value": "零连接 O(1) 指纹校验"
+        },
+        {
+          "key": "并发与锁边界",
+          "value": "锁内纯内存读写无 IO"
+        },
+        {
+          "key": "改动范围",
+          "value": "2 文件零依赖不改库"
+        }
+      ],
+      "title": "云同步轮询增加文件指纹守卫跳过无变更扫描"
+    },
+    "stats": "2 文件 · +285 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-19T18:50:59.093766+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
