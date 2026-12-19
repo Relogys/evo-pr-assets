@@ -5289,7 +5289,7 @@
   "Relogys/Evo#42": {
     "asset_path": "relogys/evo/pr_42.png",
     "branch": "stitch/fix-season-pending-quality-guard-jm1-e809f375-5800-4bd8-8636-9bea2bcf0a4f",
-    "head_sha": "51fb2967927e4d8f93647f38dcd903cc79ad93cc",
+    "head_sha": "96cc8bdc1dacefa7acc03983e01df24a20d5ce93",
     "input_hash": "spec:c47fdc19514e",
     "mode": "spec",
     "spec": {
@@ -5341,9 +5341,9 @@
       ],
       "title": "待核对赛季录入收敛完整度守卫防残缺覆盖"
     },
-    "stats": "3 文件 · +67 / -5",
+    "stats": "3 文件 · +71 / -6",
     "status": "ok",
-    "updated_at": "2026-12-19T11:26:46.847464+00:00"
+    "updated_at": "2026-12-19T19:01:56.257630+00:00"
   },
   "Relogys/Evo#43": {
     "asset_path": "relogys/evo/pr_43.png",
