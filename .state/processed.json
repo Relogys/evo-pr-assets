@@ -4152,5 +4152,64 @@
     "stats": "3 文件 · +67 / -5",
     "status": "ok",
     "updated_at": "2026-12-19T11:26:46.847464+00:00"
+  },
+  "Relogys/Evo#43": {
+    "asset_path": "relogys/evo/pr_43.png",
+    "branch": "stitch/data-move-atomic-writes-rollback-jm0-a42df6f4-6960-412c-8b95-9136d6c83fb4",
+    "head_sha": "dcfd7f2a01ed4facde0c6021509200656616c22c",
+    "input_hash": "spec:4c18758ba233",
+    "mode": "spec",
+    "spec": {
+      "after": "指路与标记统一走同目录临时文件 UTF-8 写入加 Path.replace 原子替换；改前快照两份指路，任一步失败即复原指路、删标记并清半成品副本及伴生文件，use_existing 保留目标已有数据",
+      "before": "数据搬迁在写标记、改指路或重启失败时缺少回滚，残留 _moved_from.json 与已改指路文件会导致下次启动误删原目录新对局；已有空目录中 backup_db 中途失败还会留下半成品 evo.db 阻塞重试",
+      "changes": [
+        "code/data_move_fs.py：新增 write_text_atomic、指路快照恢复与复制前登记清理，写标记和改指路均走原子替换并清 SQLite 伴生文件与新建空目录",
+        "code/data_move.py：_run 接入写标记/改指路/relaunch 失败事务回滚，按 use_existing 区分清理策略，remember_location 同步切原子写入",
+        "tests/test_data_move.py：新增 rollback_and_atomic_checks 7 项 Red-on-base 契约测试，覆盖重启失败、二号指路失败、热备中断与原子替换"
+      ],
+      "checks": [
+        "Red-on-base: 0/7 → 7/7",
+        "Ruff 与静态检查: 通过",
+        "Windows 全量单测: 待 CI"
+      ],
+      "kicker": "DATA SAFETY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "新增原子写与失败回滚契约测试在基线全红改后全绿",
+          "value": "0/7 → 7/7"
+        },
+        {
+          "accent": false,
+          "label": "失败后无残留标记、半成品 evo.db 与 .tmp 临时文件",
+          "value": "0 残留"
+        },
+        {
+          "accent": false,
+          "label": "_lock 仅保护内存任务状态 回滚与文件 IO 全在锁外",
+          "value": "锁外 IO"
+        }
+      ],
+      "module": "数据文件夹搬迁",
+      "note": "Linux 沙盒已跑完非 Windows 依赖契约与静态检查，Windows 专属单测由 GitHub Actions 自动验证",
+      "specs": [
+        {
+          "key": "写入策略",
+          "value": "同目录临时文件+replace"
+        },
+        {
+          "key": "回滚边界",
+          "value": "use_existing 不删目标数据"
+        },
+        {
+          "key": "模块隔离",
+          "value": "data_move_fs 不回导"
+        }
+      ],
+      "title": "数据迁移指路标记原子写入与失败事务回滚"
+    },
+    "stats": "3 文件 · +340 / -23",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:27:28.440373+00:00"
   }
 }
