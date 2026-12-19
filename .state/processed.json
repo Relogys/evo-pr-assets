@@ -2794,6 +2794,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T14:21:53.504071+00:00"
   },
+  "Evo-Apex/Evo#224": {
+    "asset_path": "evo-apex/evo/pr_224.png",
+    "branch": "stitch/fix-wgc-duplicate-find-and-windowgone-log-jm0-bde9a13d-599d-461d-aaa4-614ae71d368f",
+    "head_sha": "c114ec55dd037244ef6ff238997da7e4242bef4e",
+    "input_hash": "spec:83a2822f30c7",
+    "mode": "spec",
+    "spec": {
+      "after": "切换分支返回模式变更标记使同轮仅查窗建连一次，恢复完整三次间隔十秒容错窗口，异常退回前比对失败计数使重连失败仅保留精确原因，窗口真消失才输出过几秒再找",
+      "before": "从全屏切换为只抓窗口时同轮连续两次调用查窗与建连，瞬时失败瞬间消耗两次重试额度仅五秒便永久停用，窗口重建失败后仍继续输出窗口没了与过几秒再找矛盾日志",
+      "changes": [
+        "code/wgc_capture.py：_apply_choice 返回模式是否切换，grab 同轮跳过重复 _find 避免双重枚举与双倍计错",
+        "code/wgc_capture.py：WindowGone 分支比对 failures_before，仅未找到窗口或找窗异常时输出窗口没了日志",
+        "tests/test_wgc_capture.py：新增两组 Red-on-base 契约测试覆盖切窗建连次数与 WindowGone 退回日志收口"
+      ],
+      "checks": [
+        "Red-on-base: 4/4 失败转通过",
+        "单测回归: 71/71 项通过",
+        "静态检查: Ruff 与规范通过"
+      ],
+      "kicker": "CAPTURE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "切窗当轮查窗与建连调用次数",
+          "value": "2次 → 1次"
+        },
+        {
+          "accent": false,
+          "label": "WGC 瞬时失败容错重试窗口",
+          "value": "5秒 → 10秒"
+        },
+        {
+          "accent": false,
+          "label": "WindowGone 重连失败退回输出",
+          "value": "零矛盾日志"
+        }
+      ],
+      "module": "截屏状态机",
+      "note": "仅改动两文件，不增加 0.3 秒主采集循环开销，Windows 真窗测试交由 CI 验证",
+      "specs": [
+        {
+          "key": "切窗查窗策略",
+          "value": "同轮单次执行不重复"
+        },
+        {
+          "key": "退回日志判定",
+          "value": "按失败计数区分原因"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改两文件零阻塞开销"
+        }
+      ],
+      "title": "修复只抓窗口切换重复建连与退回日志矛盾"
+    },
+    "stats": "2 文件 · +197 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-19T14:22:44.481392+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
