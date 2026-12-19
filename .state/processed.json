@@ -2377,7 +2377,7 @@
   "Evo-Apex/Evo#216": {
     "asset_path": "evo-apex/evo/pr_216.png",
     "branch": "stitch/perf-screens-region-cache-gray-resize-jm1-d0b90652-a0f0-4dbf-9ef1-1b0e143c29fe",
-    "head_sha": "85ee1b56a3fc11c875c321bed5bf0ca6a8ca1e3e",
+    "head_sha": "adae6e2e046ef6387c2ad6b5454a92825c887d76",
     "input_hash": "spec:8cb39fc47e65",
     "mode": "spec",
     "spec": {
@@ -2429,9 +2429,9 @@
       ],
       "title": "画面检测引入同帧区域缓存并合并灰度单次缩放"
     },
-    "stats": "3 文件 · +173 / -16",
+    "stats": "3 文件 · +165 / -13",
     "status": "ok",
-    "updated_at": "2026-12-19T10:21:32.465256+00:00"
+    "updated_at": "2026-12-19T17:50:11.059396+00:00"
   },
   "Evo-Apex/Evo#217": {
     "asset_path": "evo-apex/evo/pr_217.png",
@@ -2739,8 +2739,8 @@
     "asset_path": "evo-apex/evo/pr_223.png",
     "branch": "stitch/join-mirror-only-on-primary-failure-jm0-05288cc6-ae17-43a1-9126-1feb5c917d64",
     "head_sha": "0bd45de20ae8c0c17dc1f46bdb0979332947301a",
-    "input_hash": "reuse:Relogys/Evo#54:41541950042b",
-    "mode": "reuse",
+    "input_hash": "spec:41541950042b",
+    "mode": "spec",
     "spec": {
       "after": "将 asking.join(timeout + 5) 收敛到 latest is None 回退分支内执行，主源成功时立即返回并由 daemon 守护线程按原有超时自然收尾，主源失败时仍完整等待并回退到 Mirror酱 版本信息",
       "before": "update_check.check() 并发启动 Mirror酱 探测线程后无条件执行 asking.join(timeout + 5)，即使主源 latest.json 已毫秒级返回，设置页手动检查与一键更新前复核仍会被慢速 Mirror酱 请求阻塞最长 20 秒，且最终丢弃镜像结果",
@@ -2792,7 +2792,7 @@
     },
     "stats": "2 文件 · +48 / -6",
     "status": "ok",
-    "updated_at": "2026-12-19T14:21:53.504071+00:00"
+    "updated_at": "2026-12-19T17:50:15.666152+00:00"
   },
   "Evo-Apex/Evo#224": {
     "asset_path": "evo-apex/evo/pr_224.png",
@@ -4279,20 +4279,20 @@
   "Relogys/Evo#31": {
     "asset_path": "relogys/evo/pr_31.png",
     "branch": "stitch/perf-screens-region-cache-gray-resize-jm1-d0b90652-a0f0-4dbf-9ef1-1b0e143c29fe",
-    "head_sha": "85ee1b56a3fc11c875c321bed5bf0ca6a8ca1e3e",
-    "input_hash": "spec:8cb39fc47e65",
+    "head_sha": "adae6e2e046ef6387c2ad6b5454a92825c887d76",
+    "input_hash": "spec:312da65980b1",
     "mode": "spec",
     "spec": {
-      "after": "在 ScreenDetector 与 GameScreens 单帧检测内按五元组键共享只读轮廓缓存，gray_crop 无校准覆盖时先转单通道灰度再单次缩放到最终尺寸，ocr.crop 在原生尺寸匹配时直接跳过缩放",
-      "before": "语言未锁定时 GameScreens.detect 跨语言重复计算相同 ROI 轮廓，共享区域单帧算 9 次，且 gray_crop 经 ocr.crop 先对三通道 BGR 无条件双三次缩放后再对 shrink 小于 1 区域二次降采样",
+      "after": "在 ScreenDetector 与 GameScreens 单帧检测内按五元组键共享只读轮廓缓存，ocr.crop 在原生尺寸匹配时直接跳过缩放，同时保持 gray_crop 原缩放顺序与全分辨率逐像素一致",
+      "before": "语言未锁定时 GameScreens.detect 跨语言重复计算相同 ROI 轮廓，共享区域单帧算 9 次，且 ocr.crop 在 1080p 原生尺寸匹配时仍无条件执行 cv2.resize",
       "changes": [
-        "code/screens.py：为 _region、_check 与 check 透传单帧局部缓存，跨语言复用只读轮廓并将 gray_crop 改为先转灰度再单次缩放",
+        "code/screens.py：为 _region、_check 与 check 透传单帧局部缓存跨语言复用只读轮廓，保持 gray_crop 原缩放顺序不变",
         "code/ocr.py：crop 在裁剪块尺寸已匹配基准乘 upscale 时跳过无效 cv2.resize，保持灰度转换顺序与校准逐像素一致",
-        "tests/test_screens.py：新增同帧缓存去重与原生尺寸跳过缩放和单通道单次缩放 2 项 Red-on-base 契约测试"
+        "tests/test_screens.py：新增同帧缓存去重、原生尺寸跳过缩放及多分辨率与 shrink<1 逐像素等价 2 项契约测试"
       ],
       "checks": [
-        "Red-on-base: 2 项均复现失败后转绿",
-        "回归测试: screens 与校准套件全通过",
+        "契约回归: test_screens 7/7 通过",
+        "等价校验: 1080p/1440p/16:10 零差值",
         "静态门禁: ci_checks 与 ruff 全通过"
       ],
       "kicker": "SCREEN DETECTION PERF",
@@ -4309,31 +4309,31 @@
         },
         {
           "accent": false,
-          "label": "1080p 未锁定 3 语单帧检测均值耗时降低",
-          "value": "58.8 → 52.2ms"
+          "label": "1080p/1440p/16:10 及 shrink<1 输出逐像素等价",
+          "value": "0 偏移"
         }
       ],
       "module": "画面检测与 OCR 裁剪",
-      "note": "Linux 沙箱完成合成帧与校准回归，Windows 实机与私有 captures 截图待 CI 与实机复核",
+      "note": "Linux 沙箱完成等价与缓存回归，Windows 实机与私有 captures 回放待 CI 及本机复核",
       "specs": [
         {
           "key": "缓存生命周期",
           "value": "单帧局部字典不跨帧驻留"
         },
         {
-          "key": "灰度缩放路径",
-          "value": "先转单通道再单次插值"
+          "key": "识别兼容性",
+          "value": "保留原缩放算法逐像素一致"
         },
         {
           "key": "改动边界",
           "value": "零新增依赖不改配置结构"
         }
       ],
-      "title": "画面检测引入同帧区域缓存并合并灰度单次缩放"
+      "title": "画面检测引入同帧区域缓存并跳过原生无效缩放"
     },
-    "stats": "3 文件 · +173 / -16",
+    "stats": "3 文件 · +165 / -13",
     "status": "ok",
-    "updated_at": "2026-12-19T10:10:36.812830+00:00"
+    "updated_at": "2026-12-19T17:50:05.515381+00:00"
   },
   "Relogys/Evo#32": {
     "asset_path": "relogys/evo/pr_32.png",
