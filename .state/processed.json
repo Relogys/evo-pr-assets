@@ -4992,7 +4992,7 @@
   "Relogys/Evo#43": {
     "asset_path": "relogys/evo/pr_43.png",
     "branch": "stitch/data-move-atomic-writes-rollback-jm0-a42df6f4-6960-412c-8b95-9136d6c83fb4",
-    "head_sha": "42826201a1f0b48b71ac27050d2b1c1d0bd33e1c",
+    "head_sha": "3af81bd5b8e9e765414d854e7f6c570392e1905c",
     "input_hash": "spec:4c18758ba233",
     "mode": "spec",
     "spec": {
@@ -5044,9 +5044,9 @@
       ],
       "title": "数据迁移指路标记原子写入与失败事务回滚"
     },
-    "stats": "3 文件 · +650 / -44",
+    "stats": "3 文件 · +702 / -46",
     "status": "ok",
-    "updated_at": "2026-12-19T17:34:16.290666+00:00"
+    "updated_at": "2026-12-19T17:45:48.833727+00:00"
   },
   "Relogys/Evo#44": {
     "asset_path": "relogys/evo/pr_44.png",
