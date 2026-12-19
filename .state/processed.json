@@ -2853,6 +2853,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T14:23:28.192677+00:00"
   },
+  "Evo-Apex/Evo#225": {
+    "asset_path": "evo-apex/evo/pr_225.png",
+    "branch": "stitch/fix-truncated-name-display-width-jm0-fbc68f47-c91e-402d-9deb-5aa287ffb4df",
+    "head_sha": "26870d1bdc10ce92b465f4f5a064e13503c56f2c",
+    "input_hash": "spec:2a7d26d6cdf8",
+    "mode": "spec",
+    "spec": {
+      "after": "新增纯内存辅助函数 _name_display_width 按东亚半角视觉列宽计长，全角计 2 列、组合附加符计 0 列、其余计 1 列并保持 8 列门槛，单点收口全部玩家名入口且保留短名防误判保护。",
+      "before": "PostMatch.on_player_name 按原始字符数 8 拦截截短升级，导致 5 至 7 字中文及中英混合截短名落入误差忽略永久锁死，或低相似度穿透换号造成账号分裂与已锁平台账号完整名倒退覆写。",
+      "changes": [
+        "code/post_match.py：新增无状态 _name_display_width 并切换 PostMatch.on_player_name 截短门槛为东亚视觉列宽，零依赖不改库。",
+        "tests/test_testers_1104.py：新增 Red-on-base 契约测试 own_name_cjk_checks，覆盖升级回改、防分裂、防倒退覆写与短名边界。",
+        "docs/面板.md：同步更新多账号章节中 post_match.on_player_name 截短门槛为半角视觉宽度 8 列规则说明。"
+      ],
+      "checks": [
+        "Red-on-base: 3项失败转通过",
+        "回归单测: 73项通过",
+        "静态与Ruff检查: 全部通过"
+      ],
+      "kicker": "PLAYER NAME MATCHING",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "5至7字中文与中英混合截短名升级回改",
+          "value": "0/4 → 4/4"
+        },
+        {
+          "accent": false,
+          "label": "6字对10字低相似度未锁账号不再分裂",
+          "value": "2账号 → 1账号"
+        },
+        {
+          "accent": false,
+          "label": "全角2列半角1列 兼容ASCII与短名保护",
+          "value": "8列视觉门槛"
+        }
+      ],
+      "module": "玩家名识别与结算",
+      "note": "本地为Linux环境且无captures截图，纯逻辑与SQLite契约已通过，Windows完整CI待跑。",
+      "specs": [
+        {
+          "key": "列宽口径",
+          "value": "全角2 组合符0 其余1"
+        },
+        {
+          "key": "收口入口",
+          "value": "PostMatch.on_player_name"
+        },
+        {
+          "key": "改动边界",
+          "value": "3文件 零依赖 不改库"
+        }
+      ],
+      "title": "按东亚视觉列宽判定玩家名截短门槛"
+    },
+    "stats": "3 文件 · +87 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-19T15:12:24.489571+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
