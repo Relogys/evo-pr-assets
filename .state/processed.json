@@ -4388,5 +4388,65 @@
     "stats": "2 文件 · +160 / -1",
     "status": "ok",
     "updated_at": "2026-12-19T11:35:27.063604+00:00"
+  },
+  "Relogys/Evo#47": {
+    "asset_path": "relogys/evo/pr_47.png",
+    "branch": "stitch/cleanup-server-team-dead-code-jm0-1b5dc0e5-9999-4cb3-a4f0-182ba84ab5a1",
+    "head_sha": "b70c47cf72106621d9542bca91d68956d3d18378",
+    "input_hash": "spec:d22d9118b803",
+    "mode": "spec",
+    "spec": {
+      "after": "一次性删除零调用导出与三处未使用导入，checkPlayers 精简为 Set 去重并保留首次出现顺序，新增 Red-on-base 契约测试与等价校验锁定行为",
+      "before": "在役目录 server/team 残留零调用导出 streamerEntries 与 checkPlayers 空循环及无用 Map 数组分配，且三个文件存在未使用命名导入，影响维护清晰度",
+      "changes": [
+        "server/team/streamers.js：移除全仓零调用的导出函数 streamerEntries 及其注释，保留其余主播管理在役导出",
+        "server/team/esports.js：删除 checkPlayers 残留空循环并将 teams 从 Map 精简为 Set，消除无用成员数组分配",
+        "server/team/data.js、worker.js、test_pros.mjs：分别移除未使用的命名导入 PLATFORMS、MAX_NOTICES 与 PLAYERS",
+        "server/team/test_streamers.mjs、test_esports.mjs：新增 Red-on-base 导出契约测试与 checkPlayers 行为等价校验"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "服务端测试: 14/14 通过",
+        "引用排查: 零业务残留"
+      ],
+      "kicker": "SERVER CODE HEALTH",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "server/team 目标死代码与无用导入清零",
+          "value": "5 → 0 处"
+        },
+        {
+          "accent": false,
+          "label": "server/team 全量测试通过（含 3 项新增断言）",
+          "value": "896 / 896"
+        },
+        {
+          "accent": false,
+          "label": "全部服务端 test*.mjs 测试入口通过",
+          "value": "14 / 14"
+        }
+      ],
+      "module": "协作后台服务端",
+      "note": "仅清理在役 server/team 死代码；Python 联动测试待 CI 覆盖",
+      "specs": [
+        {
+          "key": "行为等价",
+          "value": "接口校验与输出不变"
+        },
+        {
+          "key": "去重容器",
+          "value": "Map 精简为 Set 保持顺序"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅限 server/team 7 文件"
+        }
+      ],
+      "title": "清理协作后台五处死代码并锁定契约测试"
+    },
+    "stats": "7 文件 · +35 / -17",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:36:07.792230+00:00"
   }
 }
