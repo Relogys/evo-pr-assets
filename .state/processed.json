@@ -4567,5 +4567,65 @@
     "stats": "2 文件 · +78 / -3",
     "status": "ok",
     "updated_at": "2026-12-19T11:37:38.203962+00:00"
+  },
+  "Relogys/Evo#52": {
+    "asset_path": "relogys/evo/pr_52.png",
+    "branch": "stitch/async-card-inline-retry-jm1-fd35adb4-0c6a-40ed-a5b2-8a9a764b71fc",
+    "head_sha": "cb05f7ef22a81efb9c51e7d8e68f5ed68a9d0c15",
+    "input_hash": "spec:edf9d0652258",
+    "mode": "spec",
+    "spec": {
+      "after": "统一复用 aria-busy 切换与内联 .btn 重试交互，收支公示保留原有卡片与触发结构，六维图先校验 HTTP 与 JSON 格式再渲染错误，四处卡片均支持单次点击防重入原位重试并恢复完整状态。",
+      "before": "设置页截图统计与收支公示、六维图及公告中心更新日志在请求失败时缺少原位重试入口，收支公示直接覆写卡片销毁触发按钮，六维图未检响应状态即解析 JSON 误报面板无回应，用户只能刷新整页。",
+      "changes": [
+        "panel/static/settings.js：抽取防重入 loadShotsUsage 并提供内联重试按钮，修复收支公示失败覆写 DOM 销毁触发按钮的问题",
+        "panel/templates/_radar.html：封装防重入 loadRadar 先校验 reply.ok 与片段状态，区分 HTTP 与非 JSON 错误并附带原位重试",
+        "panel/templates/_notice_center.html：为更新日志标签页补齐 aria-busy 切换、无障碍状态区与重试按钮，失败保留 dataset.src",
+        "tests/test_async_card_retry.py：新增覆盖真实模板渲染与脚本失败恢复契约的 Red-on-base 测试套件"
+      ],
+      "checks": [
+        "Red-on-base: origin/beta 复现失败 改动后通过",
+        "回归测试: 财务 29 + 六维图 22 + 公告 61 通过",
+        "静态门禁: ci_checks 与 ruff 全部通过"
+      ],
+      "kicker": "PANEL RESILIENCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "截图统计 收支公示 六维图 更新日志统一原位重试",
+          "value": "4 处卡片"
+        },
+        {
+          "accent": false,
+          "label": "收支公示失败保留触发按钮与已有卡片结构",
+          "value": "非破坏性"
+        },
+        {
+          "accent": false,
+          "label": "新增契约测试与财务 六维图 公告回归全绿",
+          "value": "114/114 通过"
+        }
+      ],
+      "module": "面板异步交互",
+      "note": "Linux 沙盒完成契约、Node 运行时与 Headless Chrome 验证，Windows WebView2 实机待后续验证",
+      "specs": [
+        {
+          "key": "交互模式",
+          "value": "aria-busy 与 .btn 内联重试"
+        },
+        {
+          "key": "防重入锁",
+          "value": "并发点击不重复发请求"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 文件零冲突无新依赖"
+        }
+      ],
+      "title": "异步卡片原位重试与非破坏性错误渲染"
+    },
+    "stats": "4 文件 · +805 / -37",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:38:52.038723+00:00"
   }
 }
