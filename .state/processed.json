@@ -2552,63 +2552,9 @@
     "updated_at": "2026-12-19T12:24:03.475643+00:00"
   },
   "Evo-Apex/Evo#220": {
-    "asset_path": "evo-apex/evo/pr_220.png",
-    "branch": "stitch/fix-pack-watcher-receipt-info-jm1-fefc6117-1b33-47b5-9e66-55b5ed6ab002",
     "head_sha": "745962a5b861bd4ac277107f2b52a66620e81c0d",
-    "input_hash": "spec:c61e6c28317d",
-    "mode": "spec",
-    "spec": {
-      "after": "resolve_account 局部捕获并记录 WARN 告警、account_id 留空，receipt_info 照常写入；_save 补空值兜底并在事务提交后清空，重试仍保留原批次信息",
-      "before": "PackWatcher.update 在挂起批次后调用 resolve_account，异常跳过 receipt_info 赋值；_save 直接解包且不清空，首批抛 TypeError 断主循环，次批沿用旧账号串号",
-      "changes": [
-        "code/pack_watcher.py（update）：局部捕获 resolve_account 异常并写 WARN 日志，留空 account_id 且照常写入 receipt_info 与 _trace",
-        "code/pack_watcher.py（_save）：为 receipt_info 补充非单调时钟空值兜底，并在 pack_transaction 提交后重置为 None",
-        "tests/test_pack_counter.py：新增首批解析失败不崩与次批解析失败不串号 2 条 Red-on-base 契约测试"
-      ],
-      "checks": [
-        "Red-on-base: 2/2 复现并转绿",
-        "单测: pack_counter 66/66",
-        "CI 静态: Ruff 与四项检查通过"
-      ],
-      "kicker": "PACK TRACKING RELIABILITY",
-      "metrics": [
-        {
-          "accent": true,
-          "label": "首批解析失败安全降级不崩主循环",
-          "value": "0 次 TypeError"
-        },
-        {
-          "accent": false,
-          "label": "次批解析失败绝不复用旧账号",
-          "value": "0 跨号串号"
-        },
-        {
-          "accent": false,
-          "label": "test_pack_counter 含两条契约测试",
-          "value": "66/66 通过"
-        }
-      ],
-      "module": "开箱统计",
-      "note": "Linux 沙盒完成契约测试与静态检查，Windows 实机与截图套件待 CI 验证",
-      "specs": [
-        {
-          "key": "降级策略",
-          "value": "未知留空写 WARN"
-        },
-        {
-          "key": "清空时机",
-          "value": "事务提交后重置"
-        },
-        {
-          "key": "改动边界",
-          "value": "仅改 2 文件不改库"
-        }
-      ],
-      "title": "隔离账号解析异常并在落盘后清空开箱元数据"
-    },
     "stats": "2 文件 · +82 / -2",
-    "status": "ok",
-    "updated_at": "2026-12-19T12:25:57.268180+00:00"
+    "updated_at": "2026-12-19T12:26:38.488428+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
