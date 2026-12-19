@@ -3389,6 +3389,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T18:35:55.690536+00:00"
   },
+  "Evo-Apex/Evo#234": {
+    "asset_path": "evo-apex/evo/pr_234.png",
+    "branch": "stitch/publish-github-checksum-assets-jm0-62711ae7-0267-402e-803a-46afff668bbc",
+    "head_sha": "45be40eb9b80cb0446cc0fef2155aa24e9955b91",
+    "input_hash": "spec:81cc17075631",
+    "mode": "spec",
+    "spec": {
+      "after": "新增无状态辅助函数 github_release_assets 统一收口预检与清单生成，校验本地 .sha256 一致后以 LF 换行写出 SHA256SUMS.txt，新建上传、差量补传与下载回验统一覆盖全部 5 个资产。",
+      "before": "本地打包虽已生成两个同名 .sha256 文件，但 publish_github 硬编码只上传并回验 zip 与 setup.exe，Release Notes 仅用自然语言写哈希，缺少标准可机读校验资产且未核对本地 .sha256 与二进制一致性。",
+      "changes": [
+        "tools/publish.py：新增 CHECKSUMS_NAME 与 github_release_assets，预检本地 .sha256 与实际哈希一致并写出 LF 换行 SHA256SUMS.txt",
+        "tools/publish.py：收敛 publish_github 新建上传、差量补传与下载回验统一复用 5 项资产清单，保持 Release Notes 格式不变",
+        "tests/test_publish_github.py：新增 7 项 Red-on-base 契约测试，覆盖全量上传、差量补传、远端失配与本地 .sha256 预检阻断"
+      ],
+      "checks": [
+        "Red-on-base: 7/7 通过",
+        "CI 静态与 Ruff: 通过",
+        "sha256sum -c: 通过"
+      ],
+      "kicker": "RELEASE INTEGRITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "上传并回验二进制与三份标准校验文件",
+          "value": "2 → 5 个资产"
+        },
+        {
+          "accent": false,
+          "label": "本地 .sha256 缺失或失配即阻断 gh 调用",
+          "value": "上传前 fail-closed"
+        },
+        {
+          "accent": false,
+          "label": "SHA256SUMS.txt 兼容跨平台 sha256sum -c",
+          "value": "UTF-8 + LF"
+        }
+      ],
+      "module": "发版与校验闭环",
+      "note": "Linux 沙箱经 ctypes 垫片跑通全部 6 组关联单测；真实 Windows 单测由 CI 接力复核",
+      "specs": [
+        {
+          "key": "资产清单",
+          "value": "zip/exe/双.sha256/SHA256SUMS.txt"
+        },
+        {
+          "key": "差量补传",
+          "value": "已有 Release 仅补传缺失校验文件"
+        },
+        {
+          "key": "兼容边界",
+          "value": "不改正文格式不干扰 Mirror酱 同步"
+        }
+      ],
+      "title": "发版脚本同步上传并回验标准校验资产"
+    },
+    "stats": "2 文件 · +257 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-19T18:37:34.391375+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
