@@ -3332,7 +3332,7 @@
   "Evo-Apex/Evo#233": {
     "asset_path": "evo-apex/evo/pr_233.png",
     "branch": "stitch/unify-single-flight-save-bytes-jm0-e3f6a99f-6509-4443-9a58-caf660da047a",
-    "head_sha": "f438be86e39935525851c10911f95095c966498e",
+    "head_sha": "cba2302e661b8218d44e3e11d31c84aed22e5a0e",
     "input_hash": "spec:3ca319d7b9a9",
     "mode": "spec",
     "spec": {
@@ -3385,9 +3385,9 @@
       ],
       "title": "抽离单飞字节原子落盘并统一迁移三处固定临时写盘"
     },
-    "stats": "8 文件 · +152 / -32",
+    "stats": "8 文件 · +159 / -32",
     "status": "ok",
-    "updated_at": "2026-12-19T18:35:55.690536+00:00"
+    "updated_at": "2026-12-19T18:45:15.818033+00:00"
   },
   "Evo-Apex/Evo#234": {
     "asset_path": "evo-apex/evo/pr_234.png",
