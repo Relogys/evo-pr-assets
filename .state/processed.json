@@ -5052,7 +5052,7 @@
   "Relogys/Evo#38": {
     "asset_path": "relogys/evo/pr_38.png",
     "branch": "stitch/highlight-clip-edit-and-merge-jm1-a0e6d971-03c4-4909-a1cc-4f8486764d8a",
-    "head_sha": "b940b23b13b0c02fc107a56b67f3098fb26f46a1",
+    "head_sha": "89cd917ef44d063b4f2c57c63235ecc3f1753a56",
     "input_hash": "spec:8d24de184981",
     "mode": "spec",
     "spec": {
@@ -5105,9 +5105,9 @@
       ],
       "title": "解锁高光片段快速剪辑并支持同局无损合并"
     },
-    "stats": "12 文件 · +761 / -38",
+    "stats": "12 文件 · +787 / -38",
     "status": "ok",
-    "updated_at": "2026-12-19T10:45:26.948829+00:00"
+    "updated_at": "2026-12-19T19:40:12.043587+00:00"
   },
   "Relogys/Evo#39": {
     "asset_path": "relogys/evo/pr_39.png",
