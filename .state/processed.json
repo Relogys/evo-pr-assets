@@ -3210,6 +3210,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T17:32:03.035492+00:00"
   },
+  "Evo-Apex/Evo#231": {
+    "asset_path": "evo-apex/evo/pr_231.png",
+    "branch": "stitch/fix-obs-unlink-retry-tombstone-jm0-5cd4dd8d-dabb-43b0-98c4-76b4f607029c",
+    "head_sha": "03ccdeb1cd93b8c21d5a2d1497c94425b24e5a42",
+    "input_hash": "spec:4ebf242414d1",
+    "mode": "spec",
+    "spec": {
+      "after": "在 obs_control 收敛有界退避重试 unlink 消除瞬态句柄占用，重试耗尽仅对内置 OBS 临时目录写入 .done 墓碑，recover_leftovers 跳过转封装并在解锁后自动回收原文件与孤立墓碑。",
+      "before": "内置 OBS 停录 30 秒超时强杀后可能短暂占用原视频句柄，finish 与 abort 仅单次 unlink 并吞掉 OSError，下次首次开录时 recover_leftovers 会无条件将其重封装为未完成 MP4 导致已删录像复活。",
+      "changes": [
+        "code/obs_control.py：新增锁外有界重试 unlink_with_retry 与失败钩子，收敛 finish/abort 删除并防护空文件 OSError",
+        "code/obs_engine.py：新增 .done 墓碑读写与 _newest_file 过滤，recover_leftovers 跳过带墓碑文件并在解锁后回收",
+        "tests/test_obs_engine.py：补充瞬态占用重试删除与持久墓碑防复活两组 Red-on-base 契约测试并覆盖孤立标记清理"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态与 Ruff: 通过",
+        "边界测试: 全覆盖"
+      ],
+      "kicker": "RECORDING RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "0.2s 至 1.0s 退避消除停录强杀后瞬态占用",
+          "value": "5 次有界重试"
+        },
+        {
+          "accent": false,
+          "label": "仅限 _recording_obs 永不复活已删录像",
+          "value": ".done 墓碑"
+        },
+        {
+          "accent": false,
+          "label": "基类空钩子不向外置 OBS 目录写额外文件",
+          "value": "0 污染外置"
+        }
+      ],
+      "module": "录像与残留恢复",
+      "note": "Linux 沙盒验证契约测试与规范检查，全量 Windows 单测由 CI 补齐",
+      "specs": [
+        {
+          "key": "重试策略",
+          "value": "5 次有界退避锁外执行"
+        },
+        {
+          "key": "墓碑边界",
+          "value": "UTF-8 落盘失败仅记日志"
+        },
+        {
+          "key": "改动范围",
+          "value": "3 个文件不改上层签名"
+        }
+      ],
+      "title": "OBS 原文件有界重试删除与墓碑防复活"
+    },
+    "stats": "3 文件 · +302 / -15",
+    "status": "ok",
+    "updated_at": "2026-12-19T18:31:26.753175+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
