@@ -2433,6 +2433,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T10:21:32.465256+00:00"
   },
+  "Evo-Apex/Evo#217": {
+    "asset_path": "evo-apex/evo/pr_217.png",
+    "branch": "stitch/fix-closest-map-mode-suffix-jm1-598d1ec8-4caf-4ce1-a4ae-45e1133be827",
+    "head_sha": "27d722bcaf2f57fb39863e78c5effc14056eb4f8",
+    "input_hash": "spec:ead97e4c3aad",
+    "mode": "spec",
+    "spec": {
+      "after": "closest_map 复用配置中的 modes 键按长度降序剥离尾部模式名与残留分隔符，在原串与非空剥离候选串中取最高相似度匹配已知地图，保持 read_match_start 签名、raw_map 原文与未知地图留空边界不变。",
+      "before": "closest_map 仅去空格转小写后将整串 OCR 文本直接与纯地图名比对，外卡对局读到残月外卡或英文 WILDCARD 后缀时相似度跌破 0.75 返回 None，且外卡不参与轮换补图导致战绩地图永久留空。",
+      "changes": [
+        "code/match_start.py：closest_map 复用 cfg modes 剥离尾部模式后缀与分隔符，丢弃空串后取最高相似度匹配规范简体地图名",
+        "tests/test_wildcard.py：新增 wildcard_map_suffix_checks 契约测试，覆盖三语外卡后缀、分隔符变体、负例与 read_match_start 入口",
+        "配置与上游调用零侵入：不改 config/match_start.json 与多语言配置结构，live_collect 与 evo_app 保持原调用方式"
+      ],
+      "checks": [
+        "Red-on-base: 3项失败转通过",
+        "定向回归: 41项非截图通过",
+        "静态门禁: ci_checks与ruff通过"
+      ],
+      "kicker": "MATCH START OCR",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "三语基准外卡后缀地图匹配命中数",
+          "value": "10/18 → 18/18"
+        },
+        {
+          "accent": false,
+          "label": "纯模式名与未知地图后缀均稳定返回 None",
+          "value": "0 误匹配"
+        },
+        {
+          "accent": false,
+          "label": "纯内存短串比对不改动配置文件结构",
+          "value": "0 阻塞 I/O"
+        }
+      ],
+      "module": "开局画面地图识别",
+      "note": "Linux 沙箱完成非截图与静态门禁验证 Windows 真机与截图回放待 CI 及本机补测",
+      "specs": [
+        {
+          "key": "后缀来源",
+          "value": "复用配置 modes 键"
+        },
+        {
+          "key": "空串与负例",
+          "value": "丢弃空候选返回 None"
+        },
+        {
+          "key": "改动边界",
+          "value": "纯内存不改配置与库"
+        }
+      ],
+      "title": "开局地图匹配剥离模式后缀修复外卡漏图"
+    },
+    "stats": "2 文件 · +84 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-19T12:23:14.380934+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
