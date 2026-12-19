@@ -3092,6 +3092,65 @@
     "status": "ok",
     "updated_at": "2026-12-19T16:26:21.389368+00:00"
   },
+  "Evo-Apex/Evo#229": {
+    "asset_path": "evo-apex/evo/pr_229.png",
+    "branch": "stitch/fix-season-pending-quality-guard-jm1-e809f375-5800-4bd8-8636-9bea2bcf0a4f",
+    "head_sha": "51fb2967927e4d8f93647f38dcd903cc79ad93cc",
+    "input_hash": "spec:c47fdc19514e",
+    "mode": "spec",
+    "spec": {
+      "after": "在 save_season_pending 单点按非空字段数与校验问题数择优 降级写入直接保留原行并返回 None SeasonWatcher 收到 None 即跳过缓存更新、计数、日志与提示音",
+      "before": "瞬态残缺帧未被标记遮挡时 SeasonWatcher 连续两帧一致即调用 save_season_pending 底层无条件删旧插新 完整待核对记录被残缺或校验更差读数静默覆盖且重复响提示音",
+      "changes": [
+        "code/storage.py：新增 _season_row_quality 严格区分 0 与 None，save_season_pending 对比最优 pending 行拒绝降级写入并返回 None",
+        "code/live_collect.py：SeasonWatcher._panel 接收 stat_id 并在 None 时直接返回，避免覆盖 stored 缓存、误增计数或重复响音",
+        "tests/test_season_import.py：补充 table_checks 存储边界与 capture_checks 端到端 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 通过",
+        "静态与 Ruff: 通过"
+      ],
+      "kicker": "SEASON DATA INTEGRITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "完整后遇残缺帧 summary 提示音不重复",
+          "value": "2次 → 1次"
+        },
+        {
+          "accent": false,
+          "label": "残缺或校验更差读数不覆盖已有完整行",
+          "value": "15字段保留"
+        },
+        {
+          "accent": false,
+          "label": "热点文件 live_collect 改动严格最小化",
+          "value": "3行联动"
+        }
+      ],
+      "module": "赛季录入与存储",
+      "note": "Linux 沙盒完成单测与静态检查，captures 截图跳过，Windows 实机由 CI 验证",
+      "specs": [
+        {
+          "key": "择优规则",
+          "value": "非空字段优先次比问题数"
+        },
+        {
+          "key": "零值语义",
+          "value": "is not None 保留 0 读数"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改表结构不碰 saved 行"
+        }
+      ],
+      "title": "待核对赛季录入收敛完整度守卫防残缺覆盖"
+    },
+    "stats": "3 文件 · +67 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-19T17:30:06.270837+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
