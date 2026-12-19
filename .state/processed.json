@@ -2912,6 +2912,66 @@
     "status": "ok",
     "updated_at": "2026-12-19T15:12:24.489571+00:00"
   },
+  "Evo-Apex/Evo#226": {
+    "asset_path": "evo-apex/evo/pr_226.png",
+    "branch": "stitch/extend-data-busy-and-feedback-guards-jm1-abce03df-691c-4249-a006-7205af32164a",
+    "head_sha": "adc0a0d7c2ac0c0d0aec35782a5fc4e5d2be7d37",
+    "input_hash": "spec:9608cdb71e88",
+    "mode": "spec",
+    "spec": {
+      "after": "base.html 升级为 document 冒泡委托并补齐 submitter 参数保留与 pageshow 还原，16 个目标慢表单全部接入中文忙碌态；反馈页重试立即恢复 3 条骨架屏、确认弹窗请求期锁定防关闭、点赞按帖加锁防竞态回滚。",
+      "before": "面板 7 个模板的 16 个耗时与破坏性 POST 表单缺少 data-busy 禁用反馈，base.html 直接绑定表单会早于页面确认脚本触发且无 bfcache 恢复；反馈页重试出现白屏、确认弹窗提前关闭、点赞连点无并发锁。",
+      "changes": [
+        "panel/templates/base.html：升级 document 冒泡 submit 委托，支持 e.submitter 与外部按钮回退、保留提交参数及 pageshow 恢复",
+        "panel/templates/ 7 个核心模板：为清理截图、清空战绩、云同步、删除与认领等 16 个慢操作 POST 表单补充中文 data-busy",
+        "panel/templates/feedback.html：补齐 showLoading 重试骨架屏、#fb-confirm 忙碌锁与 cancel 拦截、.fb-vote 按帖并发锁",
+        "tests/test_panel_busy_guards.py：新增 Red-on-base 契约测试覆盖 16 个目标表单、全局委托恢复与反馈页三处异步保护"
+      ],
+      "checks": [
+        "Red-on-base: 0/21 → 21/21",
+        "Chrome E2E: 13/13 通过",
+        "静态 CI 与 ruff: 全部通过"
+      ],
+      "kicker": "PANEL INTERACTION GUARDS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "目标慢操作 POST 表单 data-busy 覆盖",
+          "value": "0 → 16/16"
+        },
+        {
+          "accent": false,
+          "label": "反馈页点赞连点实际发出请求与准确回滚",
+          "value": "5 次 → 1 次"
+        },
+        {
+          "accent": false,
+          "label": "Headless Chrome 实测交互与恢复用例通过",
+          "value": "13/13 E2E"
+        }
+      ],
+      "module": "面板交互与反馈页",
+      "note": "Linux 沙箱完成契约测试与 Chromium 实测，未在 Windows WebView2 实体机运行",
+      "specs": [
+        {
+          "key": "事件委托",
+          "value": "document 冒泡遵守 preventDefault"
+        },
+        {
+          "key": "缓存恢复",
+          "value": "pageshow 按 data-busy-orig 还原"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改服务端接口"
+        }
+      ],
+      "title": "扩展慢表单禁用反馈并补齐反馈页异步保护"
+    },
+    "stats": "11 文件 · +249 / -35",
+    "status": "ok",
+    "updated_at": "2026-12-19T16:28:11.017679+00:00"
+  },
   "Evo-Apex/Evo#227": {
     "asset_path": "evo-apex/evo/pr_227.png",
     "branch": "stitch/extract-watch-proxy-recent-cache-jm0-873a48f2-b24d-4c06-961a-1cbf893da7fc",
