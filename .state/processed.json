@@ -4034,5 +4034,64 @@
     "stats": "2 文件 · +84 / -7",
     "status": "ok",
     "updated_at": "2026-12-19T11:24:59.387092+00:00"
+  },
+  "Relogys/Evo#40": {
+    "asset_path": "relogys/evo/pr_40.png",
+    "branch": "stitch/fix-drop-misreads-cascade-jm0-69193927-97c0-4f4d-8da4-5a5a079e5d35",
+    "head_sha": "e5e5d9416fe16d709030aa9065216b2c3b962680",
+    "input_hash": "spec:0f414fe75d32",
+    "mode": "spec",
+    "spec": {
+      "after": "在 drop_misreads 三元组过滤条件补充 before 已删守卫，纯内存基于 dropped 集合拦截失效前驱；单点收口覆盖回大厅、开录、开面板与云端合并，合法读数不被级联误删且保留单次夹心清理能力。",
+      "before": "drop_misreads 遍历静态三元组时仅检查 mid 是否已删，未拦截已删 before 锚点；同账号出现 1000→999→1000→999 交替抖动时，第 2 条删后继续充当前驱把合法第 3 条一并删掉，错把 999 留作最新基线。",
+      "changes": [
+        "code/calibration.py：在 drop_misreads() 过滤条件补充 before 已删检查，阻止已删除记录继续充当下一轮前驱锚点触发级联误删",
+        "tests/test_in_match.py：在 lobby_misread_checks() 新增 2 组契约测试，覆盖交替误读、连续交替、单次夹心与相邻不同误读边界",
+        "影响范围收敛：calibrate()、live_collect、panel_common 与 cloud_backup 四处调用方经单一业务边界自动生效"
+      ],
+      "checks": [
+        "Red-on-base: 9/11 → 11/11",
+        "规则回归: 18/18 通过",
+        "静态检查: ruff/ci_checks 通过"
+      ],
+      "kicker": "CALIBRATION INTEGRITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "交替误读残留 合法第 3 条不再被级联误删",
+          "value": "[1000, 999] → [1000, 1000, 999]"
+        },
+        {
+          "accent": false,
+          "label": "纯内存 dropped 集合守卫 0.3s 主循环零阻塞",
+          "value": "0 次新增 IO"
+        },
+        {
+          "accent": false,
+          "label": "回大厅 开录 开面板 云端合并统一收敛受益",
+          "value": "4 处入口收口"
+        }
+      ],
+      "module": "大厅校准",
+      "note": "Linux 沙箱以桩模块完成契约与规则回归，Windows 完整单测待 CI 复核",
+      "specs": [
+        {
+          "key": "前驱守卫",
+          "value": "before 已删即跳过"
+        },
+        {
+          "key": "改动边界",
+          "value": "2 文件零新增依赖"
+        },
+        {
+          "key": "契约覆盖",
+          "value": "交替与夹心双验证"
+        }
+      ],
+      "title": "跳过已删前驱锚点防止交替误读级联删除"
+    },
+    "stats": "2 文件 · +38 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:25:59.662703+00:00"
   }
 }
