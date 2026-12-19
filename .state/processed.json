@@ -3915,5 +3915,65 @@
     "stats": "17 文件 · +331 / -39",
     "status": "ok",
     "updated_at": "2026-12-19T10:34:00.246501+00:00"
+  },
+  "Relogys/Evo#38": {
+    "asset_path": "relogys/evo/pr_38.png",
+    "branch": "stitch/highlight-clip-edit-and-merge-jm1-a0e6d971-03c4-4909-a1cc-4f8486764d8a",
+    "head_sha": "b940b23b13b0c02fc107a56b67f3098fb26f46a1",
+    "input_hash": "spec:8d24de184981",
+    "mode": "spec",
+    "spec": {
+      "after": "解除片段快速剪辑门禁并按 group_path 继承原对局血缘，新增 merge_clips 无损拼接引擎与播放页多选调序合并栏，保留多音轨标题、事件时间轴映射与免清理保护。",
+      "before": "播放页 edit_view 与 save_edit 均拦截高光片段输入，只录高光模式删除整局后彻底失去剪辑入口，且无法将同局多段高光合并导出，玩家只能借助外部剪辑软件处理。",
+      "changes": [
+        "code/highlights.py：解除 save_edit 片段限制并统一写入 highlights 目录，新增 merge_clips 同局无损拼接与事件累加映射",
+        "code/panel_recordings.py：放开 edit_view 片段入口并隐藏重复建议，新增 POST /recordings/merge 校验 CSRF 与账号权限",
+        "panel/templates/_recordings_watch_clips.html：同局不少于 2 段时提供合并模式、序号徽标与排序导出栏，片段最大视野显示整段",
+        "tests/test_highlight_edit_merge.py：补充只录高光二次裁剪、同局合并、编号防冲突、越权与路径穿越契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 14/14 通过",
+        "CI 静态门禁: 全部通过",
+        "深浅主题截图: 已核验"
+      ],
+      "kicker": "RECORDING HIGHLIGHTS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "同局高光与剪辑自由多选排序无损合并",
+          "value": "2–30 段"
+        },
+        {
+          "accent": false,
+          "label": "全链路无损流拷贝 零重编码保留多音轨",
+          "value": "-c copy"
+        },
+        {
+          "accent": false,
+          "label": "新增 Red-on-base 契约测试全部通过",
+          "value": "14/14"
+        }
+      ],
+      "module": "录像高光与播放页",
+      "note": "Linux 沙盒已完成契约测试与深浅主题截图核验，Windows 真机 ffmpeg 联调待 CI 复测",
+      "specs": [
+        {
+          "key": "原子写入",
+          "value": "先写 .part 与 .json 再改名"
+        },
+        {
+          "key": "归属与保护",
+          "value": "保留 of/of_dir 与 kind=edit"
+        },
+        {
+          "key": "权限校验",
+          "value": "CSRF + resolve + 账号可见性"
+        }
+      ],
+      "title": "解锁高光片段快速剪辑并支持同局无损合并"
+    },
+    "stats": "12 文件 · +761 / -38",
+    "status": "ok",
+    "updated_at": "2026-12-19T10:45:26.948829+00:00"
   }
 }
