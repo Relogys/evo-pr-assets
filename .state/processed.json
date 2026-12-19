@@ -4448,5 +4448,65 @@
     "stats": "7 文件 · +35 / -17",
     "status": "ok",
     "updated_at": "2026-12-19T11:36:07.792230+00:00"
+  },
+  "Relogys/Evo#49": {
+    "asset_path": "relogys/evo/pr_49.png",
+    "branch": "stitch/unify-single-flight-save-bytes-jm0-e3f6a99f-6509-4443-9a58-caf660da047a",
+    "head_sha": "f438be86e39935525851c10911f95095c966498e",
+    "input_hash": "spec:3ca319d7b9a9",
+    "mode": "spec",
+    "spec": {
+      "after": "在 single_flight 抽离底层 save_bytes 并由 save_json 委托调用，三处模块统一收口至唯一临时文件名、5 次退避重试与 OSError 自动清理，彻底消除重复实现与残留风险。",
+      "before": "esports_data 与 promo_data 和 evo_usage 各自保留固定 .tmp 原子落盘代码，缺少进程线程唯一临时文件名与失败清理，前两者还缺少 Windows PermissionError 重试，并发读写易冲突残留。",
+      "changes": [
+        "code/single_flight.py：抽离支持 str 与 Path 的 save_bytes，统一唯一临时名、5 次重试与 OSError 清理，save_json 委托调用",
+        "code/esports_data.py：_write_cache 改用 single_flight.save_json，保留尽力缓存语义与写盘后内存缓存刷新",
+        "code/promo_data.py：删除局部 _save，图片与清单分别改用 save_bytes 与 save_json，移除未使用 Path 导入",
+        "code/evo_usage.py 与 tests/：_save 收口至 save_json，补齐 4 个测试文件的 Red-on-base 契约回归"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测与桩回归: 44/44 通过",
+        "CI 静态与 Ruff: 全部通过"
+      ],
+      "kicker": "ATOMIC PERSISTENCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "固定 .tmp 遗留写盘全部收敛至 single_flight",
+          "value": "3处 → 1处"
+        },
+        {
+          "accent": false,
+          "label": "Windows PermissionError 占用自动重试并清理残留",
+          "value": "5次退避重试"
+        },
+        {
+          "accent": false,
+          "label": "多线程并发写同一路径临时文件名零冲突",
+          "value": "PID+TID+UUID"
+        }
+      ],
+      "module": "原子落盘与缓存",
+      "note": "Linux 沙盒完成核心单测与静态检查，完整 Windows 套件由 CI 自动验证",
+      "specs": [
+        {
+          "key": "并发隔离",
+          "value": "PID TID UUID 唯一临时名"
+        },
+        {
+          "key": "失败兜底",
+          "value": "OSError 自动删 tmp 保原档"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 源码 4 测试零新增依赖"
+        }
+      ],
+      "title": "抽离单飞字节原子落盘并统一迁移三处固定临时写盘"
+    },
+    "stats": "8 文件 · +152 / -32",
+    "status": "ok",
+    "updated_at": "2026-12-19T11:36:51.182710+00:00"
   }
 }
