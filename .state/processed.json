@@ -4872,17 +4872,17 @@
   "Relogys/Evo#32": {
     "asset_path": "relogys/evo/pr_32.png",
     "branch": "stitch/in-match-slot-skip-and-backoff-jm0-332df957-f3fe-41ba-a756-71d728ae1d6e",
-    "head_sha": "a8ab0c6b9d2903e43bc68eb3eb88af1cd4973ab9",
-    "input_hash": "spec:d11b0ee88b4f",
+    "head_sha": "8247172f6778fa19325f3514ced38775ece717a1",
+    "input_hash": "spec:34c87721e6b5",
     "mode": "spec",
     "spec": {
-      "after": "新增单槽识别接口 Hud.mate_legend，已完成槽位立即跳过；空队友槽位前 10 次全速探测后按 1s 至 30s 指数退避并在重连命中时立即恢复；模式圆标前 5 次 1s 探测后按 2s 至 60s 退避并持续每 60 秒低频巡检。",
+      "after": "新增单槽识别接口 Hud.mate_legend，已完成槽位立即跳过；空队友槽位前 10 次全速探测后按 1s 至 30s 指数退避并在重连命中时立即恢复；模式圆标前 5 次 1s 探测，仅未命中时按 2s 至 60s 退避巡检，命中后 1s 复核两次一致即锁定停止。",
       "before": "双排或单排对局中任一队友槽位为空时，每 0.3 秒仍全量扫描两个槽位且不跳过已完成队友；排位赛无模式圆标时整局每秒空转调用多尺度模板匹配，15 分钟累计触发 16.8 万次无效队友模板匹配与 750 次圆标空查。",
       "changes": [
         "code/hud.py：新增单槽位识别方法 Hud.mate_legend 并让 Hud.mate_legends 复用以零改动兼容既有调用方",
         "code/in_match.py：_vote_mates 按槽位跳过完成态并对空槽启用 1s-30s 退避，直接调用 mate_legend 无反射探测",
-        "code/in_match.py：update 模式圆标分支前 5 次 1s 探测后按 2s-60s 退避并持续每 60s 低频巡检，命中即重置复核",
-        "docs 与 tests：同步对局全流程图与识别经验文档说明，补充 15 分钟双排/重连/排位低频巡检与 120s 遮挡恢复测试"
+        "code/in_match.py：update 模式圆标分支前 5 次 1s 探测，仅未命中按 2s-60s 退避巡检，命中后 1s 复核两次一致即锁定停止",
+        "docs 与 tests：同步收紧对局全流程图与识别经验文档表述，补充 15 分钟双排/重连/排位巡检与 120s 遮挡恢复测试"
       ],
       "checks": [
         "Red-on-base: 4 项基线失败改后全过",
@@ -4898,12 +4898,12 @@
         },
         {
           "accent": false,
-          "label": "排位无圆标降幅 96.9% 并持续 60s 低频巡检",
+          "label": "排位无圆标降幅 96.9% 未命中每 60s 巡检",
           "value": "750 → 23 次"
         },
         {
           "accent": false,
-          "label": "正常 2s 双票锁定与长时间遮挡解除后补锁",
+          "label": "命中 1s 复核 2 次一致即锁定停止扫描",
           "value": "120s 遮挡可恢复"
         }
       ],
@@ -4916,7 +4916,7 @@
         },
         {
           "key": "圆标巡检",
-          "value": "5 次 1s 后退避至 60s 巡检"
+          "value": "未命中 60s 巡检 锁定即停"
         },
         {
           "key": "改动边界",
@@ -4927,7 +4927,7 @@
     },
     "stats": "9 文件 · +242 / -23",
     "status": "ok",
-    "updated_at": "2026-12-20T23:06:59.623347+00:00"
+    "updated_at": "2026-12-20T23:39:31.426771+00:00"
   },
   "Relogys/Evo#33": {
     "asset_path": "relogys/evo/pr_33.png",
