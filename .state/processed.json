@@ -3687,7 +3687,7 @@
   "Evo-Apex/Evo#239": {
     "asset_path": "evo-apex/evo/pr_239.png",
     "branch": "stitch/async-card-inline-retry-jm1-fd35adb4-0c6a-40ed-a5b2-8a9a764b71fc",
-    "head_sha": "cb05f7ef22a81efb9c51e7d8e68f5ed68a9d0c15",
+    "head_sha": "b822e38ce91585a53546da66d2dae3c761834ac4",
     "input_hash": "spec:edf9d0652258",
     "mode": "spec",
     "spec": {
@@ -3740,9 +3740,9 @@
       ],
       "title": "异步卡片原位重试与非破坏性错误渲染"
     },
-    "stats": "4 文件 · +805 / -37",
+    "stats": "7 文件 · +833 / -37",
     "status": "ok",
-    "updated_at": "2026-12-20T05:32:01.793884+00:00"
+    "updated_at": "2026-12-20T09:45:23.211315+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
