@@ -2679,20 +2679,20 @@
     "asset_path": "evo-apex/evo/pr_222.png",
     "branch": "stitch/in-match-slot-skip-and-backoff-jm0-332df957-f3fe-41ba-a756-71d728ae1d6e",
     "head_sha": "8247172f6778fa19325f3514ced38775ece717a1",
-    "input_hash": "spec:e45294f95ff2",
+    "input_hash": "spec:34c87721e6b5",
     "mode": "spec",
     "spec": {
-      "after": "新增单槽识别接口 Hud.mate_legend，已完成槽位立即跳过；空队友槽位前 10 次全速探测后按 1s 至 30s 指数退避并在重连命中时立即恢复；模式圆标前 5 次 1s 探测后退避并在连续 10 次未命中后本局收敛停止。",
-      "before": "双排或单排对局中任一队友槽位为空时，每 0.3 秒仍全量扫描两个槽位且不跳过已完成队友；排位赛无模式圆标时整局每秒空转调用 11 次多尺度模板匹配，15 分钟累计触发 16.8 万次无效队友模板匹配与 750 次圆标空查。",
+      "after": "新增单槽识别接口 Hud.mate_legend，已完成槽位立即跳过；空队友槽位前 10 次全速探测后按 1s 至 30s 指数退避并在重连命中时立即恢复；模式圆标前 5 次 1s 探测，仅未命中时按 2s 至 60s 退避巡检，命中后 1s 复核两次一致即锁定停止。",
+      "before": "双排或单排对局中任一队友槽位为空时，每 0.3 秒仍全量扫描两个槽位且不跳过已完成队友；排位赛无模式圆标时整局每秒空转调用多尺度模板匹配，15 分钟累计触发 16.8 万次无效队友模板匹配与 750 次圆标空查。",
       "changes": [
         "code/hud.py：新增单槽位识别方法 Hud.mate_legend 并让 Hud.mate_legends 复用以零改动兼容既有调用方",
-        "code/in_match.py：_vote_mates 按槽位跳过完成态并对空槽启用 1s-30s 退避，兼容仅替换 mate_legends 的轻量测试替身",
-        "code/in_match.py：update 模式圆标分支增加前 5 次 1s 探测、2s-30s 指数退避与 10 次连续未命中本局收敛机制",
-        "tests/test_in_match.py：新增 15 分钟双排跳过退避重连恢复与排位无圆标收敛两项 Red-on-base 契约测试"
+        "code/in_match.py：_vote_mates 按槽位跳过完成态并对空槽启用 1s-30s 退避，直接调用 mate_legend 无反射探测",
+        "code/in_match.py：update 模式圆标分支前 5 次 1s 探测，仅未命中按 2s-60s 退避巡检，命中后 1s 复核两次一致即锁定停止",
+        "docs 与 tests：同步收紧对局全流程图与识别经验文档表述，补充 15 分钟双排/重连/排位巡检与 120s 遮挡恢复测试"
       ],
       "checks": [
         "Red-on-base: 4 项基线失败改后全过",
-        "回归套件: 4 组对局与兼容测试全过",
+        "回归套件: 5 组对局与契约测试全过",
         "静态检查: ruff 与 3 项 CI 校验通过"
       ],
       "kicker": "IN-MATCH PERFORMANCE",
@@ -2704,36 +2704,36 @@
         },
         {
           "accent": false,
-          "label": "排位无圆标 mode_badge 覆盖 65.4s 后收敛",
-          "value": "750 → 10 次"
+          "label": "排位无圆标降幅 96.9% 未命中每 60s 巡检",
+          "value": "750 → 23 次"
         },
         {
           "accent": false,
-          "label": "外卡匹配确认与队友中局重连补录零退化",
-          "value": "<2s 双票锁定"
+          "label": "命中 1s 复核 2 次一致即锁定停止扫描",
+          "value": "120s 遮挡可恢复"
         }
       ],
       "module": "对局识别调度",
-      "note": "Linux 沙箱无 captures 私有截图，截图测试按预期跳过，完整 Windows 验证交由 CI 执行",
+      "note": "Linux 沙箱无 captures 私有截图，截图测试按预期跳过，主仓 Windows 单元测试已通过",
       "specs": [
         {
           "key": "空槽退避",
           "value": "10 次后 1s 至 30s 退避"
         },
         {
-          "key": "圆标收敛",
-          "value": "5 次 1s 后退避 10 次停止"
+          "key": "圆标巡检",
+          "value": "未命中 60s 巡检 锁定即停"
         },
         {
           "key": "改动边界",
-          "value": "3 文件零新依赖不改阈值"
+          "value": "零新依赖不改视觉阈值"
         }
       ],
       "title": "对局队友按槽位跳过与缺席态指数退避调度"
     },
     "stats": "9 文件 · +242 / -23",
     "status": "ok",
-    "updated_at": "2026-12-20T23:41:16.419719+00:00"
+    "updated_at": "2026-12-20T23:47:10.374533+00:00"
   },
   "Evo-Apex/Evo#223": {
     "asset_path": "evo-apex/evo/pr_223.png",
