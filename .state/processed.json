@@ -3744,6 +3744,66 @@
     "status": "ok",
     "updated_at": "2026-12-20T09:45:23.211315+00:00"
   },
+  "Evo-Apex/Evo#240": {
+    "asset_path": "evo-apex/evo/pr_240.png",
+    "branch": "stitch/unify-evo-confirm-alert-dialog-jm1-72c924a1-8d3d-4b67-a46e-8ea795867445",
+    "head_sha": "05eb6f44e747cafe615a97bb6aa8c213a01eb7ed",
+    "input_hash": "spec:06307171ef90",
+    "mode": "spec",
+    "spec": {
+      "after": "在 base.html 外部统一提供单实例 evo-dialog 与 Promise 队列接口，全站清零原生弹窗并支持 Top Layer 叠加与焦点归还，两处高风险操作均补齐危险确认。",
+      "before": "面板 11 个前端文件混用 19 处原生 confirm 与 3 处 alert，在战绩、账户、开箱、录像与设置 5 页同页割裂，且关闭平台账号自动识别与清空 Apex 配置表单无二次确认。",
+      "changes": [
+        "panel/templates/base.html 与 style_base.css：新增单实例 evo-dialog、evoConfirm 与 evoAlert 队列接口及捕获阶段表单拦截器",
+        "panel/templates 与 panel/static 共 11 文件：全量迁移 19 处 confirm 与 3 处 alert，保留录像删除前释放 video 顺序",
+        "settings.html 与 tools_apex_settings.js：补齐关闭平台账号自动识别与非空配置表单清空的危险二次确认",
+        "tests/test_panel_dialogs.py 与 docs/面板.md：新增 Red-on-base 契约测试、同步回归断言并更新面板文档"
+      ],
+      "checks": [
+        "静态扫描: 0 原生弹窗",
+        "Red-on-base: 5/5 通过",
+        "Playwright 实测: 通过"
+      ],
+      "kicker": "PANEL DIALOG UNIFICATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "panel 原生 confirm 与 alert 调用清零",
+          "value": "22 → 0"
+        },
+        {
+          "accent": false,
+          "label": "嵌套弹窗平滑叠加且关闭后焦点归还原按钮",
+          "value": "Top Layer"
+        },
+        {
+          "accent": false,
+          "label": "关闭平台识别与清空非空配置表单均需确认",
+          "value": "+2 处保护"
+        }
+      ],
+      "module": "面板弹窗与防误触",
+      "note": "Linux 沙箱与 Headless Chrome 已实测，Windows WebView2 待 CI 复核",
+      "specs": [
+        {
+          "key": "文本安全",
+          "value": "全程 textContent 防 XSS"
+        },
+        {
+          "key": "危险焦点",
+          "value": "初始聚焦标题防误按回车"
+        },
+        {
+          "key": "改动边界",
+          "value": "纯前端零后端零表结构改动"
+        }
+      ],
+      "title": "全站统一封装确认与提示弹窗并补齐高风险二次确认"
+    },
+    "stats": "17 文件 · +527 / -41",
+    "status": "ok",
+    "updated_at": "2026-12-20T23:45:05.592727+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
