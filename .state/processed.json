@@ -2678,7 +2678,7 @@
   "Evo-Apex/Evo#222": {
     "asset_path": "evo-apex/evo/pr_222.png",
     "branch": "stitch/in-match-slot-skip-and-backoff-jm0-332df957-f3fe-41ba-a756-71d728ae1d6e",
-    "head_sha": "a8ab0c6b9d2903e43bc68eb3eb88af1cd4973ab9",
+    "head_sha": "8247172f6778fa19325f3514ced38775ece717a1",
     "input_hash": "spec:e45294f95ff2",
     "mode": "spec",
     "spec": {
@@ -2733,7 +2733,7 @@
     },
     "stats": "9 文件 · +242 / -23",
     "status": "ok",
-    "updated_at": "2026-12-20T23:08:16.218425+00:00"
+    "updated_at": "2026-12-20T23:41:16.419719+00:00"
   },
   "Evo-Apex/Evo#223": {
     "asset_path": "evo-apex/evo/pr_223.png",
