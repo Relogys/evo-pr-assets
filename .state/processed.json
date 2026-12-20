@@ -2678,7 +2678,7 @@
   "Evo-Apex/Evo#222": {
     "asset_path": "evo-apex/evo/pr_222.png",
     "branch": "stitch/in-match-slot-skip-and-backoff-jm0-332df957-f3fe-41ba-a756-71d728ae1d6e",
-    "head_sha": "90f9bebd76bbd6d564c1ce8d80d358dc541d68d1",
+    "head_sha": "a8ab0c6b9d2903e43bc68eb3eb88af1cd4973ab9",
     "input_hash": "spec:e45294f95ff2",
     "mode": "spec",
     "spec": {
@@ -2731,9 +2731,9 @@
       ],
       "title": "对局队友按槽位跳过与缺席态指数退避调度"
     },
-    "stats": "7 文件 · +238 / -20",
+    "stats": "9 文件 · +242 / -23",
     "status": "ok",
-    "updated_at": "2026-12-20T22:59:46.450420+00:00"
+    "updated_at": "2026-12-20T23:08:16.218425+00:00"
   },
   "Evo-Apex/Evo#223": {
     "asset_path": "evo-apex/evo/pr_223.png",
