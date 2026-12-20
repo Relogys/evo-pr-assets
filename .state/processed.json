@@ -5170,7 +5170,7 @@
   "Relogys/Evo#37": {
     "asset_path": "relogys/evo/pr_37.png",
     "branch": "stitch/unify-evo-confirm-alert-dialog-jm1-72c924a1-8d3d-4b67-a46e-8ea795867445",
-    "head_sha": "b2436dc10a5936f6bd84a09960cdde82eb6d42da",
+    "head_sha": "8493fd69a0ace83facc65f59e2847f9b7370c330",
     "input_hash": "spec:06307171ef90",
     "mode": "spec",
     "spec": {
@@ -5225,7 +5225,7 @@
     },
     "stats": "17 文件 · +331 / -39",
     "status": "ok",
-    "updated_at": "2026-12-19T10:34:00.246501+00:00"
+    "updated_at": "2026-12-20T22:52:05.714185+00:00"
   },
   "Relogys/Evo#38": {
     "asset_path": "relogys/evo/pr_38.png",
