@@ -4872,7 +4872,7 @@
   "Relogys/Evo#32": {
     "asset_path": "relogys/evo/pr_32.png",
     "branch": "stitch/in-match-slot-skip-and-backoff-jm0-332df957-f3fe-41ba-a756-71d728ae1d6e",
-    "head_sha": "4ddbedb911158a712a567b5751fa2e77d7ddc53f",
+    "head_sha": "90f9bebd76bbd6d564c1ce8d80d358dc541d68d1",
     "input_hash": "spec:e45294f95ff2",
     "mode": "spec",
     "spec": {
@@ -4925,9 +4925,9 @@
       ],
       "title": "对局队友按槽位跳过与缺席态指数退避调度"
     },
-    "stats": "3 文件 · +246 / -11",
+    "stats": "7 文件 · +238 / -20",
     "status": "ok",
-    "updated_at": "2026-12-19T10:17:57.042078+00:00"
+    "updated_at": "2026-12-20T22:59:02.777020+00:00"
   },
   "Relogys/Evo#33": {
     "asset_path": "relogys/evo/pr_33.png",
