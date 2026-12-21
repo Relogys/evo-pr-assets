@@ -7487,7 +7487,7 @@
   "Relogys/Evo#68": {
     "asset_path": "relogys/evo/pr_68.png",
     "branch": "stitch/fix-lobby-progress-validation-jm1-bdf26740-8c20-4887-875c-dc48185898ce",
-    "head_sha": "f5477ba4192f7b2b33ab63a660f674852b9e67b3",
+    "head_sha": "34c2f1473b0e178d6d65b1ba961212ee8e087800",
     "input_hash": "spec:a34e79d5c416",
     "mode": "spec",
     "spec": {
@@ -7540,9 +7540,9 @@
       ],
       "title": "收口大厅段内分数校验与箭头差值提取"
     },
-    "stats": "3 文件 · +106 / -20",
+    "stats": "5 文件 · +128 / -24",
     "status": "ok",
-    "updated_at": "2026-12-21T18:43:45.873168+00:00"
+    "updated_at": "2026-12-21T20:50:22.949108+00:00"
   },
   "Relogys/Evo#69": {
     "asset_path": "relogys/evo/pr_69.png",
