@@ -3864,6 +3864,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T17:46:01.186730+00:00"
   },
+  "Evo-Apex/Evo#244": {
+    "asset_path": "evo-apex/evo/pr_244.png",
+    "branch": "feat/watch-audio-waveform-salvage",
+    "head_sha": "f38d456f271da5351db30a667f59ff875fe58080",
+    "input_hash": "spec:de1803062a1a",
+    "mode": "spec",
+    "spec": {
+      "after": "基于最新 beta 重建提交并保留原作者署名，以内置精简 ffmpeg 流式抽 8kHz 单声道峰值并落本地 LRU 缓存，在观看轨、全片剪辑轨与局部微调条同轨满高绘制波形且全面兼容高光快剪。",
+      "before": "原录像播放页与快速剪辑仅有事件标记点，定位枪声与人声起止只能反复盲拖进度条试听；同时上游近期合入高光片段快速剪辑与统一弹窗后原分支产生多处冲突无法直接合入。",
+      "changes": [
+        "code/recording_waveform.py：纯标准库流式抽 8kHz 音频峰值与 50MB LRU 缓存，支持抢占复用与按请求取消",
+        "code/panel_recordings.py：挂载波形与取消接口并接入多账号单文件可见性校验，删录像前先停抽流再清缓存",
+        "panel/templates 与 static：重构观看轨、剪辑轨与微调条为 48px 同轨渲染，兼容高光快剪与统一确认弹窗",
+        "tests 与 docs：新增 30 项波形与多账号路由测试，同步校准录像页用例并更新录像与面板现状文档"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 同轨波形"
+      ],
+      "kicker": "WATCH WAVEFORM SALVAGE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "波形流式抽流、缓存、并发取消与多账号隔离全绿",
+          "value": "30/30 通过"
+        },
+        {
+          "accent": false,
+          "label": "32KB 流式归约封顶 72k 桶，50MB LRU 本地缓存",
+          "value": "50ms/桶"
+        },
+        {
+          "accent": false,
+          "label": "完整保留高光快剪、同局合并、统一弹窗与防重提交",
+          "value": "0 处回归"
+        }
+      ],
+      "module": "录像播放与快速剪辑",
+      "note": "Windows 本地 30 项波形与录像页回归全绿，未测无本地截图组，不改库表",
+      "specs": [
+        {
+          "key": "抽流底座",
+          "value": "精简 ffmpeg 零新依赖"
+        },
+        {
+          "key": "权限隔离",
+          "value": "口令校验与账号快路径"
+        },
+        {
+          "key": "兼容保真",
+          "value": "保留高光快剪与新弹窗"
+        }
+      ],
+      "title": "播放页时间轴与快速剪辑叠加同轨音频波形"
+    },
+    "stats": "14 文件 · +2295 / -86",
+    "status": "ok",
+    "updated_at": "2026-12-21T19:03:32.909045+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
