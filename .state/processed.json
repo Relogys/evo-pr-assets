@@ -4161,6 +4161,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:33:28.292683+00:00"
   },
+  "Evo-Apex/Evo#258": {
+    "asset_path": "evo-apex/evo/pr_258.png",
+    "branch": "stitch/fix/multilang-ocr-normalization-jm1-5449ad92-830c-4833-b97e-034cb3830e75",
+    "head_sha": "948ff0ef90a12c4e4ff16f61eceff09131d40559",
+    "input_hash": "spec:37bbcce2b9c1",
+    "mode": "spec",
+    "spec": {
+      "after": "淘汰名次改为先忽略大小写匹配前缀再仅清洗数字捕获组，经验页新布局兼容 0/O 与中英文逗号，罗马数字表补齐全角 Ⅴ 并先映射再转大写，冠军横幅改为大小写不敏感匹配，所有精度门槛与保守回退保持不变。",
+      "before": "英文与繁体客户端在 OCR 出现大小写抖动、数字 0 误读为 O、千位逗号或全角罗马数字 Ⅴ 时，淘汰名次因先全局替换破坏前缀而漏判，经验页新布局与段位后缀无法命中，英文冠军横幅也因区分大小写返回失败。",
+      "changes": [
+        "code/eliminated.py：read_eliminated 先忽略大小写匹配前缀与候选数字组，仅对数字组执行 replace 清洗并保留门槛校验。",
+        "code/xp_page.py：_read_progress_by_layout 放宽新布局正则兼容 O/o 与逗号，ROMAN 补齐全角 Ⅴ 并支持小写后缀。",
+        "code/summary_page.py：is_champion 改为大小写不敏感子串匹配，兼容 Champion 等变体同时保持 memo 复用逻辑。",
+        "tests/test_multilang_ocr_normalization.py：新增离线 Red-on-base 契约测试覆盖 4 类漂移样本与边界回归。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态检查与 Ruff: 通过",
+        "离线回归套件: 通过"
+      ],
+      "kicker": "MULTILANG OCR RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "4 类多语言 OCR 漂移契约用例全部转绿",
+          "value": "14 → 0 失败"
+        },
+        {
+          "accent": false,
+          "label": "最小改动收敛不改配置格式零新依赖",
+          "value": "4 个文件"
+        },
+        {
+          "accent": false,
+          "label": "纯内存字符串与正则操作不阻塞主循环",
+          "value": "0 新增 IO"
+        }
+      ],
+      "module": "多语言识别规范化",
+      "note": "本机 captures 截图用例在无图沙盒中已如实标注跳过，核心解析与边界均已离线实测验证。",
+      "specs": [
+        {
+          "key": "数字清洗边界",
+          "value": "仅清洗捕获数字组"
+        },
+        {
+          "key": "布局与段位",
+          "value": "兼容 O 逗号小写与 Ⅴ"
+        },
+        {
+          "key": "精度与性能",
+          "value": "门槛不变纯内存处理"
+        }
+      ],
+      "title": "统一多语言淘汰名次与经验页冠军识别规范化"
+    },
+    "stats": "4 文件 · +186 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-21T20:34:10.958577+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
