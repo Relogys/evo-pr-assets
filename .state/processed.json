@@ -4103,6 +4103,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T21:13:09.952891+00:00"
   },
+  "Evo-Apex/Evo#250": {
+    "asset_path": "evo-apex/evo/pr_250.png",
+    "branch": "stitch/fix-net-route-capped-gzip-read-jm0-9646dd27-159d-4c0a-9c11-24ae9ff685df",
+    "head_sha": "b0997b3c14f57472f5e9918f15bbdbefd1ef4aef",
+    "input_hash": "spec:ed77171ced9f",
+    "mode": "spec",
+    "spec": {
+      "after": "在 net_route 统一提供 read_capped 与 gunzip_capped 边读边解压并双维限流，五个入口全面收口且保持 OSError 线路切换语义不变",
+      "before": "四个统计接口与备用线路分别手写无界 gzip 解压，仅限制压缩态或完全不设上限，十余 KB 高压缩比载荷可放大至数十 MB 并触发异常逃逸",
+      "changes": [
+        "code/net_route.py：新增 gunzip_capped 与 read_capped，按块读取并实时校验压缩态与解压态字节上限，兼容多段 gzip 与大小写头",
+        "code/global_stats.py 等 4 模块：移除重复读取与 gzip.decompress 分支，统一调用 net_route.read_capped 并捕获 zlib.error",
+        "code/cloud_relay.py：按文件类型映射 MAX_SIZES，限制 Base64 输入与解码长度后改用 net_route.gunzip_capped",
+        "tests/test_net_route.py：新增覆盖五个真实入口的 Red-on-base 契约测试、峰值内存断言与断连回退校验"
+      ],
+      "checks": [
+        "Red-on-base: 6/6 通过",
+        "回归测试: 7 组全通过",
+        "静态检查: ruff/CI 全通过"
+      ],
+      "kicker": "NETWORK SAFETY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "global_stats 16 MiB 载荷峰值内存",
+          "value": "45.4 → 8.1 MiB"
+        },
+        {
+          "accent": false,
+          "label": "code/ 剩余无界 gzip.decompress 调用",
+          "value": "5 → 0 处"
+        },
+        {
+          "accent": false,
+          "label": "压缩态与解压态双维超限即时中止",
+          "value": "64 KiB 分块"
+        }
+      ],
+      "module": "网络路由与数据拉取",
+      "note": "Linux 沙箱已完成全部网络与统计回归及静态检查 Windows 原生测试由 CI 承接",
+      "specs": [
+        {
+          "key": "流式解压",
+          "value": "zlib.decompressobj 多段支持"
+        },
+        {
+          "key": "异常边界",
+          "value": "OSError 切线 ValueError 拒收"
+        },
+        {
+          "key": "改动范围",
+          "value": "零新增依赖 不动 live_status"
+        }
+      ],
+      "title": "统一流式有界响应读取与解压收口五个入口"
+    },
+    "stats": "7 文件 · +282 / -32",
+    "status": "ok",
+    "updated_at": "2026-12-21T21:14:40.787337+00:00"
+  },
   "Evo-Apex/Evo#254": {
     "asset_path": "evo-apex/evo/pr_254.png",
     "branch": "stitch/fix-telemetry-send-lock-scope-jm1-8f475aaf-d19c-4421-a003-4fa20ebab243",
