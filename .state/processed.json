@@ -2495,7 +2495,7 @@
   "Evo-Apex/Evo#218": {
     "asset_path": "evo-apex/evo/pr_218.png",
     "branch": "stitch/fix-drop-misreads-cascade-jm0-69193927-97c0-4f4d-8da4-5a5a079e5d35",
-    "head_sha": "e5e5d9416fe16d709030aa9065216b2c3b962680",
+    "head_sha": "8e5d6bc06214a1c2b0750346dcd3827d356803be",
     "input_hash": "spec:0f414fe75d32",
     "mode": "spec",
     "spec": {
@@ -2549,7 +2549,7 @@
     },
     "stats": "2 文件 · +38 / -1",
     "status": "ok",
-    "updated_at": "2026-12-19T13:30:40.588121+00:00"
+    "updated_at": "2026-12-21T15:39:12.137263+00:00"
   },
   "Evo-Apex/Evo#219": {
     "asset_path": "evo-apex/evo/pr_219.png",
