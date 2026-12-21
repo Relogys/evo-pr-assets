@@ -4580,6 +4580,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T21:07:13.869045+00:00"
   },
+  "Evo-Apex/Evo#261": {
+    "asset_path": "evo-apex/evo/pr_261.png",
+    "branch": "ci/claude-review-label-only",
+    "head_sha": "5a9b8736705e8e324809b8cd239160addae0f28c",
+    "input_hash": "spec:a587636e1bed",
+    "mode": "spec",
+    "spec": {
+      "after": "收紧工作流仅监听打标事件并移除信任作者自动放行，未打 ai-review 标签的开单与推送一律不触发；保留维护者打标单审、指定编号手动单审与已打标批量审查能力。",
+      "before": "主仓审查工作流订阅开单与推送事件且自动放行信任作者，导致日常批量 PR 每次开单和追加提交均触发自动审查，高频率消耗外部接口额度且与仅打标审查预期不符。",
+      "changes": [
+        ".github/workflows/claude_review.yml：事件收敛为仅 labeled 并移除信任作者放行，批量模式仅扫描已打标 PR",
+        ".github/scripts/ci_checks.py：单点收口 should_auto_review 门禁规则，统一拦截非打标事件与未打标 PR",
+        "docs/PR_review.md 与 CONTRIBUTING.md：同步更新按需审查机制、标签说明及 test_ci_checks 契约矩阵"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "规范: 待审规则"
+      ],
+      "kicker": "CI REVIEW GATE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "pull_request_target 仅保留 labeled",
+          "value": "5 → 1 事件"
+        },
+        {
+          "accent": false,
+          "label": "普通开单与推送不再自动消耗额度",
+          "value": "0 次误触发"
+        },
+        {
+          "accent": false,
+          "label": "test_ci_checks 契约全量绿灯",
+          "value": "30/30 通过"
+        }
+      ],
+      "module": "CI 审查工作流",
+      "note": "涉及工作流与门禁脚本改动，合入 beta 后生效且需维护者确认",
+      "specs": [
+        {
+          "key": "触发方式",
+          "value": "ai-review 打标或手动"
+        },
+        {
+          "key": "批量扫描",
+          "value": "仅限已打标开放 PR"
+        },
+        {
+          "key": "安全检出",
+          "value": "仅检目标分支零凭据"
+        }
+      ],
+      "title": "收紧自动审查为仅打标与手动触发"
+    },
+    "stats": "6 文件 · +55 / -38",
+    "status": "ok",
+    "updated_at": "2026-12-21T22:28:00.771908+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
