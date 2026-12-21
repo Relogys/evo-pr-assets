@@ -3984,6 +3984,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:28:33.076729+00:00"
   },
+  "Evo-Apex/Evo#247": {
+    "asset_path": "evo-apex/evo/pr_247.png",
+    "branch": "stitch/fix-lobby-progress-validation-jm1-bdf26740-8c20-4887-875c-dc48185898ce",
+    "head_sha": "34c2f1473b0e178d6d65b1ba961212ee8e087800",
+    "input_hash": "spec:a34e79d5c416",
+    "mode": "spec",
+    "spec": {
+      "after": "在 code/lobby.py 单点引入预编译箭头差值与分数正则，分离 remaining 与 wholes 并支持同行切分；存在差值时强制满足相加等于满分；分段段位严格按 division_size 核验分母与上界，大师优先选取不低于 16000 的真实总分。",
+      "before": "原逻辑用数字开头正则混收整分与差值，三套语言配置均丢弃带箭头差值行；split_progress 无法处理同行合并文本且核对失败仍放行单候选；progress 缺少分母与上界校验，大师直接取首条整分导致漏读与静默错分。",
+      "changes": [
+        "code/lobby.py：新增箭头差值与分数预编译正则，收紧 split_progress 差值核对并支持同行合并文本切分",
+        "code/lobby.py：LobbyReader.read 补齐 division_size 分母上界校验与大师猎杀者 16000 起点总分消歧",
+        "tests/test_testers_1104.py：补充 2 组 Red-on-base 契约测试覆盖 5 类场景与三套语言配置",
+        "tests/test_ui_calibration_lobby.py：同步修正白金一二段合成样例分母为 1000 RP 以对齐段位配置"
+      ],
+      "checks": [
+        "Red-on-base: 6项失败转全过",
+        "回归测试: 37项断言通过",
+        "静态门禁: ruff与CI全过"
+      ],
+      "kicker": "LOBBY OCR VALIDATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "箭头差值同行合并矛盾候选越界大师选分",
+          "value": "5 类场景收口"
+        },
+        {
+          "accent": false,
+          "label": "简中繁中英文零改动多语言 JSON 配置",
+          "value": "3 套语言覆盖"
+        },
+        {
+          "accent": false,
+          "label": "纯内存预编译正则与常量级整数核验",
+          "value": "0 新增开销"
+        }
+      ],
+      "module": "大厅识别与校验",
+      "note": "无 captures 截图目录的实拍段按预期跳过 其余无截图契约与校准单测全过",
+      "specs": [
+        {
+          "key": "差值核对",
+          "value": "非空强制 v+r==size"
+        },
+        {
+          "key": "分母上界",
+          "value": "denom==size 且 0..size"
+        },
+        {
+          "key": "大师总分",
+          "value": "优先取不低于 16000 最大值"
+        }
+      ],
+      "title": "收口大厅段内分数校验与箭头差值提取"
+    },
+    "stats": "5 文件 · +128 / -24",
+    "status": "ok",
+    "updated_at": "2026-12-21T21:13:53.426917+00:00"
+  },
   "Evo-Apex/Evo#248": {
     "asset_path": "evo-apex/evo/pr_248.png",
     "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
