@@ -6711,5 +6711,64 @@
     "stats": "4 文件 · +150 / -12",
     "status": "ok",
     "updated_at": "2026-12-21T18:33:26.134335+00:00"
+  },
+  "Relogys/Evo#64": {
+    "asset_path": "relogys/evo/pr_64.png",
+    "branch": "stitch/fix-read-video-config-utf16-decode-jm0-55a5c1f5-0af1-4fe7-b923-7e34e9acb9cc",
+    "head_sha": "863e95b66026800de75e96f3f577ea1165d1281d",
+    "input_hash": "spec:a88ac1ba9c8c",
+    "mode": "spec",
+    "spec": {
+      "after": "在 read_video_config 单一入口补齐 UTF-16 replace 容错参数，不新增依赖或重试等待，已完整落盘分辨率正常保留，损坏落在数值字段时经 ValueError 兜底安全降级为视觉比例猜测。",
+      "before": "read_video_config 在 UTF-16 BOM 分支裸调 raw.decode 未传 replace 容错，游戏并发写入产生奇数长度半截或孤立高代理字节时抛出未捕获异常，导致 0.3s 实况轮询与遥测链路崩溃。",
+      "changes": [
+        "code/game_aspect.py：在 read_video_config 的 UTF-16 分支补齐 replace 容错参数，与同行 UTF-8 分支保持一致并消除未捕获解码异常",
+        "code/game_aspect.py：保持 from_video_config 的 KeyError 与 ValueError 兜底不变，损坏落在分辨率数值时安全降级且不伪造 0 值",
+        "tests/test_aspect.py：在 detect_checks 补充奇数长度半截 UTF-16 LE 与孤立高代理字节两条 Red-on-base 契约测试覆盖实况入口"
+      ],
+      "checks": [
+        "Red-on-base: 已复现并通过",
+        "契约回归: 46 项检查全绿",
+        "CI 静态检查: ruff 等 4 项通过"
+      ],
+      "kicker": "ASPECT CONFIG RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "统一保护 8 处核心与外围配置调用方",
+          "value": "单点收敛"
+        },
+        {
+          "accent": false,
+          "label": "纯内存 replace 解码无重试延时与锁内 IO",
+          "value": "0 额外阻塞"
+        },
+        {
+          "accent": false,
+          "label": "新增 2 条 Red-on-base 契约测试与回归全绿",
+          "value": "36+10 项通过"
+        }
+      ],
+      "module": "画面比例与配置读取",
+      "note": "Linux 沙盒已完成核心单测与静态检查，Windows 全量无截图单测由 CI 覆盖",
+      "specs": [
+        {
+          "key": "解码容错策略",
+          "value": "UTF-16 与 UTF-8 统一 replace"
+        },
+        {
+          "key": "外围契约兼容",
+          "value": "保留 game_window 与 resolver 防御"
+        },
+        {
+          "key": "改动范围边界",
+          "value": "仅改 2 文件零新增依赖"
+        }
+      ],
+      "title": "视频配置 UTF-16 解码补齐容错防实况崩溃"
+    },
+    "stats": "2 文件 · +28 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:34:25.787187+00:00"
   }
 }
