@@ -7966,7 +7966,7 @@
   "Relogys/Evo#70": {
     "asset_path": "relogys/evo/pr_70.png",
     "branch": "stitch/recordings-highlight-thumb-compact-view-jm1-5bf4d6b7-ffb3-41b6-9207-57d1e4ee9a41",
-    "head_sha": "42bfb83fd94b722570a47e1fd4badd9d6ba1b603",
+    "head_sha": "8521c33f9b12dfa0c86640408ece225519b275df",
     "input_hash": "spec:6ce4fbaddf50",
     "mode": "spec",
     "spec": {
@@ -8019,9 +8019,9 @@
       ],
       "title": "高光优先缩略图选帧与紧凑战绩列表视图"
     },
-    "stats": "6 文件 · +247 / -10",
+    "stats": "6 文件 · +248 / -10",
     "status": "ok",
-    "updated_at": "2026-12-21T21:00:11.051383+00:00"
+    "updated_at": "2026-12-21T21:16:40.474954+00:00"
   },
   "Relogys/Evo#71": {
     "asset_path": "relogys/evo/pr_71.png",
