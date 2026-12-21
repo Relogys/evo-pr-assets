@@ -6413,5 +6413,64 @@
     "stats": "2 文件 · +285 / -7",
     "status": "ok",
     "updated_at": "2026-12-19T11:45:20.025123+00:00"
+  },
+  "Relogys/Evo#56": {
+    "asset_path": "relogys/evo/pr_56.png",
+    "branch": "stitch/fix-wgc-zero-size-guards-jm0-c7cd4772-d128-4e0c-90cd-e7d81ded77cc",
+    "head_sha": "2de04de41623116a37f49adb78dfc9783b0a4af9",
+    "input_hash": "spec:2b605bb4b017",
+    "mode": "spec",
+    "spec": {
+      "after": "在 client_box 初始化入口 _client_size 与 _copy 三处补齐统一正尺寸守卫，瞬态零负尺寸帧平滑返回 None 并经 finally 归还帧池，GameCamera.failures 保持为 0 且不误触发整屏回退。",
+      "before": "切屏缩放或刚最小化时 WgcWindowCamera._copy 未校验 content desc 与 client_box 正尺寸，直接调用 Recreate CreateTexture2D reshape 与 cvtColor 抛异常，累计 3 次即永久停用只抓窗口，初始化也未拦非正尺寸。",
+      "changes": [
+        "code/wgc_winrt.py：client_box 对非正尺寸早退返回四零元组，__init__ 非正尺寸抛 ValueError，_client_size 过滤退化零尺寸。",
+        "code/wgc_winrt.py：WgcWindowCamera._copy 在 content desc 与 client_box 三处补齐正尺寸早退返回 None，跳过下游 D3D 与转色。",
+        "tests/test_wgc_capture.py：新增 2 组 Red-on-base 契约测试，覆盖零负尺寸裁剪、初始化校验、三路径早退及 GameCamera 不计错。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff 与卫生检查: 通过",
+        "Windows CI: 待跑全量单测"
+      ],
+      "kicker": "WGC CAPTURE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "_copy 覆盖 content desc 与客户区零尺寸",
+          "value": "3处早退守卫"
+        },
+        {
+          "accent": false,
+          "label": "瞬态零尺寸帧平滑跳过 不误停用 WGC",
+          "value": "failures = 0"
+        },
+        {
+          "accent": false,
+          "label": "零新增依赖 保留 20s 独占全屏回退兜底",
+          "value": "仅改 2 文件"
+        }
+      ],
+      "module": "只抓窗口采集",
+      "note": "Linux 沙盒已完成 Red-on-base 桩测与静态检查，完整 Windows 单测由 CI 验证",
+      "specs": [
+        {
+          "key": "帧归还安全",
+          "value": "finally 照常释放帧池"
+        },
+        {
+          "key": "初始化校验",
+          "value": "非正尺寸前置 ValueError"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改公开接口与 20s 兜底"
+        }
+      ],
+      "title": "补齐窗口采集零尺寸帧与初始化正尺寸守卫"
+    },
+    "stats": "2 文件 · +272 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:30:08.492950+00:00"
   }
 }
