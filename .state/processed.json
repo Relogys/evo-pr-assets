@@ -6591,5 +6591,65 @@
     "stats": "2 文件 · +129 / -9",
     "status": "ok",
     "updated_at": "2026-12-21T18:32:00.052012+00:00"
+  },
+  "Relogys/Evo#61": {
+    "asset_path": "relogys/evo/pr_61.png",
+    "branch": "stitch/fix-sqlite-handle-leaks-and-timeouts-jm0-06adb7a5-f79e-42e1-b219-5a07ea2bf596",
+    "head_sha": "ab5ab6c61e4bb0819967c2e22837893871486988",
+    "input_hash": "spec:7ae3250f3217",
+    "mode": "spec",
+    "spec": {
+      "after": "storage.connect 异常路径经 BaseException 确定性 close，tester_answers 改用 contextlib.closing 即刻释放只读句柄，全链路目标连接统一显式传入 10 秒超时并保留恢复主库 15 秒配置。",
+      "before": "storage.connect 在初始化异常时未关闭已打开句柄，tester_answers 只读上下文仅管事务不释放连接，且备份与搬迁共 12 处直连省略 timeout 沿用 5 秒默认值，并发时易触发锁超时与句柄占用。",
+      "changes": [
+        "code/storage.py：定义 SQLITE_TIMEOUT 10 秒常量，connect 异常路径关闭连接后再重抛，backup_db 显式传超时",
+        "code/tester_answers.py：evo_matches、lobby_readings、season_rows 改用 closing 包裹只读连接且不导入 storage",
+        "code/cloud_backup.py：make_archive、_check 与 restore 5 处直连补齐 10 秒超时，保留主库 timeout 15",
+        "code/data_move_fs.py：独立定义 10 秒超时常量覆盖 6 处直连，新增 tests/test_sqlite_connections.py 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 10/10 通过",
+        "静态与隔离检查: 全部通过",
+        "Ruff 检查: 零告警"
+      ],
+      "kicker": "SQLITE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "Red-on-base 连接与超时契约测试全通过",
+          "value": "0/10 → 10/10"
+        },
+        {
+          "accent": false,
+          "label": "缺省 5 秒超时的直连全部收口为 10 秒",
+          "value": "12 处 → 0 处"
+        },
+        {
+          "accent": false,
+          "label": "异常初始化与只读查询零句柄泄漏",
+          "value": "4 路径全闭环"
+        }
+      ],
+      "module": "存储与备份底座",
+      "note": "改动不触碰表结构与业务返回值，Windows 全量单测由 CI 回归",
+      "specs": [
+        {
+          "key": "超时策略",
+          "value": "统一 10 秒 恢复主库 15 秒"
+        },
+        {
+          "key": "句柄释放",
+          "value": "异常 BaseException 与 closing"
+        },
+        {
+          "key": "隔离边界",
+          "value": "tester_answers 与 data_move_fs 零新增依赖"
+        }
+      ],
+      "title": "关闭泄漏 SQLite 句柄并统一 10 秒锁超时"
+    },
+    "stats": "5 文件 · +331 / -60",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:32:45.304262+00:00"
   }
 }
