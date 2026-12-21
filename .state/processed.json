@@ -3984,6 +3984,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:28:33.076729+00:00"
   },
+  "Evo-Apex/Evo#254": {
+    "asset_path": "evo-apex/evo/pr_254.png",
+    "branch": "stitch/fix-telemetry-send-lock-scope-jm1-8f475aaf-d19c-4421-a003-4fa20ebab243",
+    "head_sha": "e217622c300581df0fa0fd3e8a0ead39232f4e9a",
+    "input_hash": "spec:a9ca9ba471a6",
+    "mode": "spec",
+    "spec": {
+      "after": "将 _lock 收缩为仅保护纯内存单飞标记 _sending 的极短临界区，全部数据库、文件与网络 IO 移至锁外 try/finally 执行，在途并发直接非阻塞返回 None，异常退出必定复位标记",
+      "before": "telemetry.send 在持有模块级 _lock 期间直接执行 SQLite 查询、本地 JSON 读写与多批次同步 HTTP POST，慢网时阻塞并发触发线程，且 _daily_sent 还会嵌套获取 _daily_lock",
+      "changes": [
+        "code/telemetry.py：新增纯内存单飞标记 _sending，将 _lock 收缩至原子检查与置位临界区并在锁外 try/finally 执行全部 IO 与异常复位",
+        "tests/test_telemetry.py：扩展本地桩服务器 Handler.do_POST 支持 entered/release 事件同步，以真实 HTTP 链路复现慢网并发场景",
+        "tests/test_telemetry.py：新增 concurrency_checks 2 条 Red-on-base 契约测试，覆盖锁外 IO 并发去重与 HTTP 500 及异常后补发落盘"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "telemetry 套件: 90/90",
+        "静态 CI 门禁: 通过"
+      ],
+      "kicker": "TELEMETRY CONCURRENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "慢网在途时并发 send 非阻塞返回 None",
+          "value": "阻塞 → 立即返回"
+        },
+        {
+          "accent": false,
+          "label": "释放 _lock 后再调用 _daily_sent 消除嵌套",
+          "value": "零锁嵌套"
+        },
+        {
+          "accent": false,
+          "label": "含 2 条 Red-on-base 契约测试全量绿灯",
+          "value": "90/90 通过"
+        }
+      ],
+      "module": "匿名统计并发锁",
+      "note": "未改上报数据结构与磁盘协议，两处业务调用方无需改动，Linux 沙箱下已通过全量单测与静态门禁",
+      "specs": [
+        {
+          "key": "单飞临界区",
+          "value": "仅读写纯内存 _sending"
+        },
+        {
+          "key": "异常回收",
+          "value": "finally 持锁必定复位"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅 2 文件不改协议"
+        }
+      ],
+      "title": "匿名统计上报锁粒度收缩与锁外异步IO"
+    },
+    "stats": "2 文件 · +117 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-21T20:29:19.129366+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
