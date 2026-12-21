@@ -4280,6 +4280,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:34:10.958577+00:00"
   },
+  "Evo-Apex/Evo#259": {
+    "asset_path": "evo-apex/evo/pr_259.png",
+    "branch": "stitch/recordings-highlight-thumb-compact-view-jm1-5bf4d6b7-ffb3-41b6-9207-57d1e4ee9a41",
+    "head_sha": "42bfb83fd94b722570a47e1fd4badd9d6ba1b603",
+    "input_hash": "spec:6ce4fbaddf50",
+    "mode": "spec",
+    "spec": {
+      "after": "选帧升级为 champion 到 kill 到 knock 高光优先并打通补截 kind 透传，列表页新增纯 CSS 战绩数据封面兜底与卡片列表双视图切换，复盘定位兼顾辨识度与信息密度。",
+      "before": "thumbnail_time 固定取末事件前 1 秒导致非吃鸡局封面落入倒地或成盒帧，/recordings/thumb 补截丢弃事件 kind，录像页无图或黑屏时退化为空白底色块且仅支持卡片网格。",
+      "changes": [
+        "code/recorder.py：新增 THUMB_PRIORITY 常量，thumbnail_time 按高光优先级选帧并钳制非负，保留末事件与 40% 时长回退",
+        "code/panel_recordings.py：/recordings/thumb 完整透传 item events 保留 kind，_decorate 内存派生事件摘要计数零新增 IO",
+        "panel/templates/recordings.html 与 style_recordings.css：新增 .rec-data-cover 数据封面兜底与 .rec-list.rec-compact 紧凑视图",
+        "tests/test_recorder.py 与 test_recordings_page.py：补充 Red-on-base 契约测试覆盖选帧优先级、补截透传与双视图渲染"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态与 Ruff: 通过",
+        "桌面面板实测: 深浅双视图通过"
+      ],
+      "kicker": "RECORDING UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "非吃鸡局补截从成盒帧切至击杀高光帧",
+          "value": "89.0s → 44.0s"
+        },
+        {
+          "accent": false,
+          "label": "champion > kill > knock 兼容缺 kind 回退",
+          "value": "3 级优先级"
+        },
+        {
+          "accent": false,
+          "label": "纯 CSS 数据封面兜底与紧凑单行复盘视图",
+          "value": "卡片 / 列表"
+        }
+      ],
+      "module": "录像与面板列表",
+      "note": "Linux 沙箱实测面板渲染与 273 项测试，5 项 Windows 路径检查留待 Windows CI 验证",
+      "specs": [
+        {
+          "key": "选帧策略",
+          "value": "champion > kill > knock"
+        },
+        {
+          "key": "封面兜底",
+          "value": "纯 CSS 双主题零外链"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 个核心源码文件零新依赖"
+        }
+      ],
+      "title": "高光优先缩略图选帧与紧凑战绩列表视图"
+    },
+    "stats": "6 文件 · +247 / -10",
+    "status": "ok",
+    "updated_at": "2026-12-21T21:02:57.908616+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
