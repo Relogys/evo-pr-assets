@@ -3984,6 +3984,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:28:33.076729+00:00"
   },
+  "Evo-Apex/Evo#248": {
+    "asset_path": "evo-apex/evo/pr_248.png",
+    "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
+    "head_sha": "3cda883a1e44c201cf5ff4cee25627e7f93aff9b",
+    "input_hash": "spec:8ef8657dbae4",
+    "mode": "spec",
+    "spec": {
+      "after": "抽取私有方法 _reset_latch 并在 interrupt 与 chooser 入口统一清零三项锁存字段，同时保留 _reset_selection 与 flush 既定顺序，确保跨会话直接开箱与传家宝稳定记账且不影响同页去重。",
+      "before": "PackCounter.interrupt 仅重置选择与待落盘状态，未清除 latched 等三项锁存字段。玩家离开开箱页或进入对局后旧锁存残留，下次直接进入单包或冷启动多包奖励页会被误判重复并丢弃传家宝记录。",
+      "changes": [
+        "code/pack_counter.py：抽取 _reset_latch 并在 interrupt 与 chooser 入口统一调用，彻底清除跨会话残留锁存且保持 flush 顺序不变",
+        "code/pack_counter.py：保留 _leave_reward 与 Screen other 分支原样，确保同页停留去重、晚到碎片补记与连续单包计数校验不受影响",
+        "tests/test_pack_counter.py：补充单包离开后见碎片奖励页与多包中断后见冷启动奖励页两条 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 复现并转绿",
+        "单元测试: 68/68 通过",
+        "静态检查: ruff 与 3 项 CI 全过"
+      ],
+      "kicker": "PACK COUNTER RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "跨会话直接开箱与传家宝批次留存率",
+          "value": "1/2 → 2/2"
+        },
+        {
+          "accent": false,
+          "label": "interrupt 统一收口 latched 与剩余和箱名",
+          "value": "3 项清零"
+        },
+        {
+          "accent": false,
+          "label": "test_pack_counter 含 2 条 Red-on-base 契约",
+          "value": "68/68 通过"
+        }
+      ],
+      "module": "开箱状态机",
+      "note": "仅改动状态机与单测两文件，完整 Windows 套件待 CI 复验",
+      "specs": [
+        {
+          "key": "收口入口",
+          "value": "interrupt 与 chooser 共用"
+        },
+        {
+          "key": "同页去重",
+          "value": "other 分支与连开逻辑不变"
+        },
+        {
+          "key": "运行开销",
+          "value": "纯内存置空 零 IO 无新依赖"
+        }
+      ],
+      "title": "开箱会话中断时彻底清零跨会话锁存状态"
+    },
+    "stats": "3 文件 · +109 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-21T20:52:10.398388+00:00"
+  },
   "Evo-Apex/Evo#254": {
     "asset_path": "evo-apex/evo/pr_254.png",
     "branch": "stitch/fix-telemetry-send-lock-scope-jm1-8f475aaf-d19c-4421-a003-4fa20ebab243",
