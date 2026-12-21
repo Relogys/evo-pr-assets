@@ -6472,5 +6472,64 @@
     "stats": "2 文件 · +272 / -2",
     "status": "ok",
     "updated_at": "2026-12-21T18:30:08.492950+00:00"
+  },
+  "Relogys/Evo#59": {
+    "asset_path": "relogys/evo/pr_59.png",
+    "branch": "stitch/move-receipt-webp-outside-sqlite-tx-jm1-c46c5b1f-b8c0-456d-a83e-47bd7e31b0b4",
+    "head_sha": "c4c4b3975499d4b7871544ef639deda5269f1490",
+    "input_hash": "spec:0c49e7b6b12f",
+    "mode": "spec",
+    "spec": {
+      "after": "两条路径均先在事务外完成 WebP 凭证编码与内容寻址原子写盘，再进入极短 SQLite 写事务落库并提交后刷新缓存，持锁耗时缩减 31.9 至 34.2 倍且落库字段与日志行为完全不变。",
+      "before": "开箱记账与晚到碎片补记在 pack_transaction 开启 BEGIN IMMEDIATE 排他写锁后同步执行 save_receipt_webp 缩放编码哈希与写盘，导致 1080p 与 1440p 单次持锁高达 362.91ms 与 427.57ms 并阻塞并发写库。",
+      "changes": [
+        "code/pack_watcher.py：_save 将数量图与奖励图 WebP 编码落盘前移至事务外并移除冗余外层事务，直接复用 insert_pack_batch 事务边界。",
+        "code/pack_watcher.py：_mark_heirloom 将晚到碎片帧 WebP 落盘前移至事务外，保留事务包裹补记更新与同快照读取。",
+        "tests/test_pack_counter.py：新增 2 条 Red-on-base 契约测试，经真实入口验证两条路径调用 save_receipt_webp 时不持事务且产物不变。"
+      ],
+      "checks": [
+        "Red-on-base: 2 项通过",
+        "test_packs: 全量通过",
+        "CI 静态检查: 4 项通过"
+      ],
+      "kicker": "STORAGE CONCURRENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "1080p 开箱记账写锁耗时缩减 31.9 倍",
+          "value": "362.91ms → 11.36ms"
+        },
+        {
+          "accent": false,
+          "label": "1440p 开箱记账写锁耗时缩减 34.2 倍",
+          "value": "427.57ms → 12.51ms"
+        },
+        {
+          "accent": false,
+          "label": "记账与补记凭证编码均脱离 SQLite 事务",
+          "value": "in_transaction=False"
+        }
+      ],
+      "module": "开箱观察器",
+      "note": "Linux 沙盒验证通过 缺本机 captures 真实截图用例按预期跳过",
+      "specs": [
+        {
+          "key": "写锁边界",
+          "value": "仅包裹纯 SQLite 读写"
+        },
+        {
+          "key": "异常与去重",
+          "value": "内容寻址不误删共享图"
+        },
+        {
+          "key": "改动范围",
+          "value": "2 个文件零新增依赖"
+        }
+      ],
+      "title": "开箱凭证编码与落盘移出数据库写锁事务"
+    },
+    "stats": "2 文件 · +83 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:30:53.344521+00:00"
   }
 }
