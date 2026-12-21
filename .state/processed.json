@@ -4102,6 +4102,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:30:07.641061+00:00"
   },
+  "Evo-Apex/Evo#257": {
+    "asset_path": "evo-apex/evo/pr_257.png",
+    "branch": "stitch/fix-calibration-worker-game-aspect-jm0-ab1cdbd4-4f84-476a-aa29-41daca0f981f",
+    "head_sha": "c2ba694d5bdb6e049dc89241ce640a71b534128d",
+    "input_hash": "spec:f7cb4b3502b5",
+    "mode": "spec",
+    "spec": {
+      "after": "_execute_page() 按请求比例或截图宽高比计算 target_aspect，传给 matches_environment() 并复用 tag_auto_profile() 回填非官方比例 game_aspect，同时保持校准中心 profile_id 命名与官方比例复用契约",
+      "before": "非官方画面比例如 3:2 或 16:11 在校准中心自动校准 lobby、xp、hud 后，_execute_page() 始终产出 game_aspect=None，落盘后被 matches_profile_aspect() 静默跳过，二次校准也无法命中原配置",
+      "changes": [
+        "code/ui_calibration/worker.py：_execute_page() 计算 target_aspect 并传入 matches_environment()，复用 tag_auto_profile() 回填非官方比例 game_aspect 且保留原 profile_id",
+        "tests/test_ui_calibration_panel.py：新增 3:2 与 16:11 三页 Red-on-base 契约测试，覆盖保存激活、二次校准保留手动确认字段及官方比例保持 None",
+        "边界保持：不改动 page_result()、pack 与 summary 校准流程及 0.3s 实时采集循环，官方跨画幅复用无回归"
+      ],
+      "checks": [
+        "Red-on-base: 6/6 失败转绿",
+        "校准单测: 64 通过 1 跳过",
+        "静态检查: ruff 等 4 项通过"
+      ],
+      "kicker": "CALIBRATION WORKER",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "3:2 与 16:11 三页保存即激活",
+          "value": "active=True"
+        },
+        {
+          "accent": false,
+          "label": "非官方比例不适用配置计数清零",
+          "value": "0 跳过"
+        },
+        {
+          "accent": false,
+          "label": "仅改离线工作进程 不碰 0.3s 采集",
+          "value": "0ms 主循环"
+        }
+      ],
+      "module": "识别校准中心",
+      "note": "Linux 环境下跳过 1 项 Windows 管道句柄测试 其余校准单测全绿",
+      "specs": [
+        {
+          "key": "比例回填",
+          "value": "复用 tag_auto_profile"
+        },
+        {
+          "key": "命名兼容",
+          "value": "保留校准中心 profile_id"
+        },
+        {
+          "key": "官方比例",
+          "value": "保持 game_aspect=None"
+        }
+      ],
+      "title": "校准中心为非官方画面比例回填目标宽高比"
+    },
+    "stats": "2 文件 · +97 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-21T20:33:28.292683+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
