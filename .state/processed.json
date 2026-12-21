@@ -4463,7 +4463,7 @@
   "Evo-Apex/Evo#259": {
     "asset_path": "evo-apex/evo/pr_259.png",
     "branch": "stitch/recordings-highlight-thumb-compact-view-jm1-5bf4d6b7-ffb3-41b6-9207-57d1e4ee9a41",
-    "head_sha": "42bfb83fd94b722570a47e1fd4badd9d6ba1b603",
+    "head_sha": "8521c33f9b12dfa0c86640408ece225519b275df",
     "input_hash": "spec:6ce4fbaddf50",
     "mode": "spec",
     "spec": {
@@ -4516,9 +4516,9 @@
       ],
       "title": "高光优先缩略图选帧与紧凑战绩列表视图"
     },
-    "stats": "6 文件 · +247 / -10",
+    "stats": "6 文件 · +248 / -10",
     "status": "ok",
-    "updated_at": "2026-12-21T21:02:57.908616+00:00"
+    "updated_at": "2026-12-21T21:17:28.344374+00:00"
   },
   "Evo-Apex/Evo#260": {
     "asset_path": "evo-apex/evo/pr_260.png",
