@@ -6533,6 +6533,124 @@
     "status": "ok",
     "updated_at": "2026-12-21T18:30:08.492950+00:00"
   },
+  "Relogys/Evo#57": {
+    "asset_path": "relogys/evo/pr_57.png",
+    "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
+    "head_sha": "d5b3f623e7d58fb9d525f99d8acb40e6bfdc1d10",
+    "input_hash": "spec:8ef8657dbae4",
+    "mode": "spec",
+    "spec": {
+      "after": "抽取私有方法 _reset_latch 并在 interrupt 与 chooser 入口统一清零三项锁存字段，同时保留 _reset_selection 与 flush 既定顺序，确保跨会话直接开箱与传家宝稳定记账且不影响同页去重。",
+      "before": "PackCounter.interrupt 仅重置选择与待落盘状态，未清除 latched 等三项锁存字段。玩家离开开箱页或进入对局后旧锁存残留，下次直接进入单包或冷启动多包奖励页会被误判重复并丢弃传家宝记录。",
+      "changes": [
+        "code/pack_counter.py：抽取 _reset_latch 并在 interrupt 与 chooser 入口统一调用，彻底清除跨会话残留锁存且保持 flush 顺序不变",
+        "code/pack_counter.py：保留 _leave_reward 与 Screen other 分支原样，确保同页停留去重、晚到碎片补记与连续单包计数校验不受影响",
+        "tests/test_pack_counter.py：补充单包离开后见碎片奖励页与多包中断后见冷启动奖励页两条 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 复现并转绿",
+        "单元测试: 68/68 通过",
+        "静态检查: ruff 与 3 项 CI 全过"
+      ],
+      "kicker": "PACK COUNTER RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "跨会话直接开箱与传家宝批次留存率",
+          "value": "1/2 → 2/2"
+        },
+        {
+          "accent": false,
+          "label": "interrupt 统一收口 latched 与剩余和箱名",
+          "value": "3 项清零"
+        },
+        {
+          "accent": false,
+          "label": "test_pack_counter 含 2 条 Red-on-base 契约",
+          "value": "68/68 通过"
+        }
+      ],
+      "module": "开箱状态机",
+      "note": "仅改动状态机与单测两文件，完整 Windows 套件待 CI 复验",
+      "specs": [
+        {
+          "key": "收口入口",
+          "value": "interrupt 与 chooser 共用"
+        },
+        {
+          "key": "同页去重",
+          "value": "other 分支与连开逻辑不变"
+        },
+        {
+          "key": "运行开销",
+          "value": "纯内存置空 零 IO 无新依赖"
+        }
+      ],
+      "title": "开箱会话中断时彻底清零跨会话锁存状态"
+    },
+    "stats": "2 文件 · +44 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-21T19:18:16.179703+00:00"
+  },
+  "Relogys/Evo#58": {
+    "asset_path": "relogys/evo/pr_58.png",
+    "branch": "stitch/fix-telemetry-send-lock-scope-jm1-8f475aaf-d19c-4421-a003-4fa20ebab243",
+    "head_sha": "e217622c300581df0fa0fd3e8a0ead39232f4e9a",
+    "input_hash": "spec:a9ca9ba471a6",
+    "mode": "spec",
+    "spec": {
+      "after": "将 _lock 收缩为仅保护纯内存单飞标记 _sending 的极短临界区，全部数据库、文件与网络 IO 移至锁外 try/finally 执行，在途并发直接非阻塞返回 None，异常退出必定复位标记",
+      "before": "telemetry.send 在持有模块级 _lock 期间直接执行 SQLite 查询、本地 JSON 读写与多批次同步 HTTP POST，慢网时阻塞并发触发线程，且 _daily_sent 还会嵌套获取 _daily_lock",
+      "changes": [
+        "code/telemetry.py：新增纯内存单飞标记 _sending，将 _lock 收缩至原子检查与置位临界区并在锁外 try/finally 执行全部 IO 与异常复位",
+        "tests/test_telemetry.py：扩展本地桩服务器 Handler.do_POST 支持 entered/release 事件同步，以真实 HTTP 链路复现慢网并发场景",
+        "tests/test_telemetry.py：新增 concurrency_checks 2 条 Red-on-base 契约测试，覆盖锁外 IO 并发去重与 HTTP 500 及异常后补发落盘"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "telemetry 套件: 90/90",
+        "静态 CI 门禁: 通过"
+      ],
+      "kicker": "TELEMETRY CONCURRENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "慢网在途时并发 send 非阻塞返回 None",
+          "value": "阻塞 → 立即返回"
+        },
+        {
+          "accent": false,
+          "label": "释放 _lock 后再调用 _daily_sent 消除嵌套",
+          "value": "零锁嵌套"
+        },
+        {
+          "accent": false,
+          "label": "含 2 条 Red-on-base 契约测试全量绿灯",
+          "value": "90/90 通过"
+        }
+      ],
+      "module": "匿名统计并发锁",
+      "note": "未改上报数据结构与磁盘协议，两处业务调用方无需改动，Linux 沙箱下已通过全量单测与静态门禁",
+      "specs": [
+        {
+          "key": "单飞临界区",
+          "value": "仅读写纯内存 _sending"
+        },
+        {
+          "key": "异常回收",
+          "value": "finally 持锁必定复位"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅 2 文件不改协议"
+        }
+      ],
+      "title": "匿名统计上报锁粒度收缩与锁外异步IO"
+    },
+    "stats": "2 文件 · +117 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-21T19:18:11.456460+00:00"
+  },
   "Relogys/Evo#59": {
     "asset_path": "relogys/evo/pr_59.png",
     "branch": "stitch/move-receipt-webp-outside-sqlite-tx-jm1-c46c5b1f-b8c0-456d-a83e-47bd7e31b0b4",
@@ -6711,6 +6829,66 @@
     "stats": "5 文件 · +331 / -60",
     "status": "ok",
     "updated_at": "2026-12-21T18:32:45.304262+00:00"
+  },
+  "Relogys/Evo#62": {
+    "asset_path": "relogys/evo/pr_62.png",
+    "branch": "stitch/refactor-csv-table-and-r2-publish-jm1-7b690ea3-692f-4c07-b353-2837474ad03a",
+    "head_sha": "9fa0d1ca2730132c7a07445aa6d8ad944c700ab2",
+    "input_hash": "spec:86dbbae0219c",
+    "mode": "spec",
+    "spec": {
+      "after": "抽离纯标准库 read_csv_table 统一编码与制表符探测并修复 promo 解析漂移 在 publish 新增 remote_json 与 upload_r2_object 收敛四脚本上传回读并保持离线延迟导入",
+      "before": "esports finance promo 各自复制多编码 CSV 读表逻辑且 promo 缺失制表符分隔检测 导致 UTF-16 表格表头校验失败 同时四套脚本重复编写 R2 拉取落盘上传与逐字节核对",
+      "changes": [
+        "tools/csv_table.py：新增纯标准库 read_csv_table 统一编码探测 制表符切换 表头与多余列校验",
+        "tools/publish.py：新增 remote_json upload_r2_object 与 upload_r2_json 统一落盘上传与逐字节核对",
+        "tools/esports.py 等四脚本：委托读表与 R2 读写 保留延迟导入 先图后清单顺序与异常语义",
+        "tests/test_promo.py 与 test_finance.py：补齐制表符解析 R2 回读失败与离线延迟导入契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "5 项回归套件: 通过",
+        "CI 静态与 Ruff: 通过"
+      ],
+      "kicker": "TOOLS CONSOLIDATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "CSV 多编码读表收口至 csv_table 并修 promo 制表符",
+          "value": "3 → 1"
+        },
+        {
+          "accent": false,
+          "label": "R2 拉取落盘上传与回读核对统一收口至 publish",
+          "value": "4 → 1"
+        },
+        {
+          "accent": false,
+          "label": "Red-on-base 契约测试与运营发布回归全部通过",
+          "value": "5/5 套件"
+        }
+      ],
+      "module": "运营发布脚本",
+      "note": "仅触及运营脚本与测试 未改动客户端代码与发版主流程 私有官网副本项按环境跳过",
+      "specs": [
+        {
+          "key": "离线边界",
+          "value": "check 与 out 不加载 publish"
+        },
+        {
+          "key": "行为兼容",
+          "value": "保留签名文案与上传顺序"
+        },
+        {
+          "key": "改动范围",
+          "value": "仅限 tools 与 tests 零客户端影响"
+        }
+      ],
+      "title": "两阶段收敛 CSV 读表与 R2 发布校验"
+    },
+    "stats": "8 文件 · +221 / -147",
+    "status": "ok",
+    "updated_at": "2026-12-21T19:18:05.686090+00:00"
   },
   "Relogys/Evo#63": {
     "asset_path": "relogys/evo/pr_63.png",
