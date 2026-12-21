@@ -7782,5 +7782,65 @@
     "stats": "6 文件 · +247 / -10",
     "status": "ok",
     "updated_at": "2026-12-21T21:00:11.051383+00:00"
+  },
+  "Relogys/Evo#71": {
+    "asset_path": "relogys/evo/pr_71.png",
+    "branch": "stitch/recording-safe-migration-sidecar-hint-jm0-57cf63b5-d9d5-4524-9d33-439bdc937c6d",
+    "head_sha": "31eb4360bfc49e2d29464a6111ab73af5b3ee9a5",
+    "input_hash": "spec:bf43d9b8ebe8",
+    "mode": "spec",
+    "spec": {
+      "after": "设置页与保存反馈明确提醒整目录搬运 YYYY-MM 和 highlights 并保护隐藏旁车，新增无全局锁后台一键安全迁移，支持预检、校验、恢复隐藏属性与先切目录再清理旧文件。",
+      "before": "录像目录的 .json、.jpg 与 .favorite 均为隐藏文件，但更改保存位置入口与保存反馈遗漏 highlights 目录及隐藏旁车警告，玩家手动仅复制 .mp4 易丢失事件轴、高光关联与收藏标记。",
+      "changes": [
+        "code/recording_move.py：新增无锁后台迁移状态机，支持预检、冲突与空间校验、同盘硬链接与分块复制、字节核对及隐藏属性恢复",
+        "code/panel_recordings.py：补全 save_folder 防搬丢文案，新增 move/check、move/start（录制中 409 拒绝）与 move/progress 路由",
+        "panel/templates/_settings_recording.html：补充隐藏旁车警告横幅与可选勾选一键搬迁预检进度条，未勾选保留原自动保存体验",
+        "tests/test_recordings_page.py：新增 recording_move_checks 契约测试覆盖防丢文案、无损迁移、冲突/空间不足/复制失败与占用跳过"
+      ],
+      "checks": [
+        "静态规范: ruff / hygiene 全通过",
+        "Red-on-base: 9 项契约通过",
+        "面板预览: 深浅双主题验证"
+      ],
+      "kicker": "RECORDING MIGRATION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "新增迁移与防丢契约测试全通过",
+          "value": "9/9 通过"
+        },
+        {
+          "accent": false,
+          "label": "设置页录像既有回归零破坏",
+          "value": "103/103 通过"
+        },
+        {
+          "accent": false,
+          "label": "仅内存状态短时加锁支持取消回滚",
+          "value": "零持锁 IO"
+        }
+      ],
+      "module": "录像设置与迁移",
+      "note": "Linux 沙箱已验证契约、回归与深浅主题渲染，完整 Windows 测试由 CI 复核",
+      "specs": [
+        {
+          "key": "迁移范围",
+          "value": "YYYY-MM 与 highlights 含隐藏旁车"
+        },
+        {
+          "key": "安全边界",
+          "value": "先校验切换配置再清理旧文件"
+        },
+        {
+          "key": "改动范围",
+          "value": "3 个核心源码文件零新增依赖"
+        }
+      ],
+      "title": "补齐隐藏旁车防丢提示并新增旧录像一键安全迁移"
+    },
+    "stats": "4 文件 · +903 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-21T21:04:19.229786+00:00"
   }
 }
