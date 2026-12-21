@@ -3804,6 +3804,66 @@
     "status": "ok",
     "updated_at": "2026-12-20T23:45:05.592727+00:00"
   },
+  "Evo-Apex/Evo#243": {
+    "asset_path": "evo-apex/evo/pr_243.png",
+    "branch": "feat/floating-toast-switches",
+    "head_sha": "016e812a7297333155991f726587217b45f5dac8",
+    "input_hash": "spec:b414b993d0f5",
+    "mode": "spec",
+    "spec": {
+      "after": "全站提示收口为正文外顶部浮动栈，新提示插顶下挤旧提示，绿蓝三秒红五秒从左往右填色倒计时且悬停暂停，设置页十一个开关接入无刷新提交并同步联动状态，解除全站跳顶。",
+      "before": "设置页十一个开关与全站操作提示仍走整页跳转并把绿框塞在页面最顶端，每次切换均触发重载并由脚本强制拉回顶部，不仅丢失滚动位置与焦点，连点多个开关还会互相冲掉旧提示。",
+      "changes": [
+        "panel/templates/base.html 与样式：新增正文外顶部浮动栈与 evoToast 接口，避开标题栏与侧边栏并解除跳顶。",
+        "panel/static/settings.js 与 settings.html：11 个开关接入无刷新提交，同步确认弹窗、状态行与失败守卫。",
+        "code/panel_*.py 六处路由：经 panel_common.switch_saved 单点收口，支持无刷新 JSON 并保留旧提交兜底。",
+        "tests/test_floating_toast.py 与文档：补齐 3 组契约与 Node 行为测试，同步更新面板文档与浅色对比度。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "界面: 零跳顶"
+      ],
+      "kicker": "FLOATING TOAST",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "设置页开关全部无刷新切换零跳顶零闪屏",
+          "value": "11 个开关"
+        },
+        {
+          "accent": false,
+          "label": "绿蓝三秒红五秒从左往右填色悬停可暂停",
+          "value": "3s / 5s"
+        },
+        {
+          "accent": false,
+          "label": "多条提示栈顶推入旧条平滑下移上限五条",
+          "value": "顶入下挤"
+        }
+      ],
+      "module": "面板交互与设置页",
+      "note": "两轮独立只读审计零阻断，3组契约与相关回归全绿，浅色对比度达标。",
+      "specs": [
+        {
+          "key": "倒计时动效",
+          "value": "左到右填色悬停暂停"
+        },
+        {
+          "key": "多条堆叠",
+          "value": "顶入下挤上限五条"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新依赖兼容无脚本"
+        }
+      ],
+      "title": "全站顶部浮动提示与设置页开关无刷新切换"
+    },
+    "stats": "16 文件 · +956 / -75",
+    "status": "ok",
+    "updated_at": "2026-12-21T17:46:01.186730+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
