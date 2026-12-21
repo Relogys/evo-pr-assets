@@ -4043,6 +4043,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T20:29:19.129366+00:00"
   },
+  "Evo-Apex/Evo#256": {
+    "asset_path": "evo-apex/evo/pr_256.png",
+    "branch": "stitch/fix-esports-watch-retry-logout-feedback-jm1-52d934b1-4eab-4b63-8e53-7a18a9bed02d",
+    "head_sha": "bf47fa02d66545664d0c86eac5edde8c57b8cd3d",
+    "input_hash": "spec:32208a250a51",
+    "mode": "spec",
+    "spec": {
+      "after": "首屏失败态复用主按钮提供内联重试并具备防重入与状态校验；退出登录增加禁用态与状态校验，仅后端确认成功才清空登录态并关窗，失败时留窗明确提示且保留本地登录态",
+      "before": "首屏状态查询失败时仅显示纯文本且右侧列表全禁，无手动重试入口；退出登录未校验响应状态并静默吞掉网络或口令异常，直接关闭弹窗并误置未登录导致前后端状态不一致",
+      "changes": [
+        "panel/templates/esports_watch.html：renderCell 首屏失败态补齐内联重试按钮，refresh 与 redrawDown 增加防重入与非 404 状态校验",
+        "panel/templates/esports_watch.html：post 补充响应校验并抛带 status 错误，login-logout 移除吞错改为禁用态与失败留窗反馈闭环",
+        "tests/test_esports_watch_retry_logout.py：新增 Red-on-base 契约测试覆盖首屏重试、响应校验、退出反馈与后端 403 口令保护"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归与 CI 检查: 通过",
+        "浏览器 E2E: 通过"
+      ],
+      "kicker": "ESPORTS WATCH RESILIENCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "首屏失败立即可点重试并跳过缓存重查",
+          "value": "内联重试"
+        },
+        {
+          "accent": false,
+          "label": "仅 r.ok 为真才清登录态 403 留窗报错",
+          "value": "状态一致"
+        },
+        {
+          "accent": false,
+          "label": "refreshing 并发锁与 failed 格失败恢复",
+          "value": "防重入重绘"
+        }
+      ],
+      "module": "电竞看直播页",
+      "note": "仅调整前端异常恢复与契约测试，不涉及后端接口、数据库与 CSS 样式变更",
+      "specs": [
+        {
+          "key": "改动范围",
+          "value": "仅 2 文件零后端改动"
+        },
+        {
+          "key": "并发保护",
+          "value": "st.refreshing 与弹窗状态校验"
+        },
+        {
+          "key": "端到端验证",
+          "value": "本地面板 Playwright 实测"
+        }
+      ],
+      "title": "看直播页首屏失败内联重试与退出登录错误反馈闭环"
+    },
+    "stats": "2 文件 · +236 / -11",
+    "status": "ok",
+    "updated_at": "2026-12-21T20:30:07.641061+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
