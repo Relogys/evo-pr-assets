@@ -6531,5 +6531,65 @@
     "stats": "2 文件 · +83 / -9",
     "status": "ok",
     "updated_at": "2026-12-21T18:30:53.344521+00:00"
+  },
+  "Relogys/Evo#60": {
+    "asset_path": "relogys/evo/pr_60.png",
+    "branch": "stitch/optimize-screenshots-delete-jm1-6795e448-b553-4c5c-9b76-ebcace4119a5",
+    "head_sha": "c696f8f0f228dd6484f43dd9d170054a9f7b811f",
+    "input_hash": "spec:c8a0fa701af2",
+    "mode": "spec",
+    "spec": {
+      "after": "在 _delete 内将目录扫描收敛为单次 rglob，遍历 matches 时先在纯内存按文件名与目录段预过滤再按需 resolve，删除与转 JPG 后通过单次 executemany 与单次 commit 批量持久化，耗时与历史战绩总量完全解耦。",
+      "before": "每局结束调用 screenshots.tidy 与设置页调用 clean_up 均进入 _delete，对目标目录重复执行 3 次 rglob，并对全表历史 matches 逐条调用 Path.resolve 与逐行 update_match 提交，万局历史下触发上万次路径解析导致卡顿。",
+      "changes": [
+        "code/screenshots.py：_delete 合并目录扫描为单次 rglob，去重排序目标目录并提前返回空目录，同时保留 removable 与 convertible 对外签名不变",
+        "code/screenshots.py：遍历 matches 时新增纯内存路径分隔符与大小写预过滤，仅对命中目标文件名或目录段的记录调用 resolve，保持完整安全校验",
+        "code/screenshots.py：将非总结页 evidence_path 置空与总结页转 JPG 后的路径更新合并为单次 executemany 与单次 commit，避免逐行提交开销",
+        "tests/test_screenshots.py：新增 2 项契约测试覆盖 2000 条历史记录下 resolve 与 rglob 退化防线，以及缺失文件清空与 OSError 保留边界"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 69 项通过",
+        "静态门禁: 全部通过"
+      ],
+      "kicker": "STORAGE & IO PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "万局历史下 Path.resolve 调用次数恒定",
+          "value": "10011 → 8 次"
+        },
+        {
+          "accent": false,
+          "label": "单局目标目录 rglob 扫描次数收敛",
+          "value": "3 → 1 次"
+        },
+        {
+          "accent": false,
+          "label": "万局历史单次 tidy 实测耗时大幅下降",
+          "value": "1304ms → 68ms"
+        }
+      ],
+      "module": "截图清理与本地存储",
+      "note": "Linux 沙盒缺少本机 captures 跳过整晚重放，其余测试与静态门禁均已通过",
+      "specs": [
+        {
+          "key": "目录遍历",
+          "value": "单次 rglob 复用结果"
+        },
+        {
+          "key": "路径解析",
+          "value": "纯内存预过滤按需调用"
+        },
+        {
+          "key": "数据库写入",
+          "value": "单事务 executemany 批量提交"
+        }
+      ],
+      "title": "截图清理单次扫描预过滤路径并合并事务提交"
+    },
+    "stats": "2 文件 · +129 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:32:00.052012+00:00"
   }
 }
