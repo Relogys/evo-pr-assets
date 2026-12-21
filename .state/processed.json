@@ -3988,20 +3988,20 @@
     "asset_path": "evo-apex/evo/pr_248.png",
     "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
     "head_sha": "3cda883a1e44c201cf5ff4cee25627e7f93aff9b",
-    "input_hash": "spec:8ef8657dbae4",
+    "input_hash": "spec:946879dfccd7",
     "mode": "spec",
     "spec": {
-      "after": "抽取私有方法 _reset_latch 并在 interrupt 与 chooser 入口统一清零三项锁存字段，同时保留 _reset_selection 与 flush 既定顺序，确保跨会话直接开箱与传家宝稳定记账且不影响同页去重。",
-      "before": "PackCounter.interrupt 仅重置选择与待落盘状态，未清除 latched 等三项锁存字段。玩家离开开箱页或进入对局后旧锁存残留，下次直接进入单包或冷启动多包奖励页会被误判重复并丢弃传家宝记录。",
+      "after": "抽取 _reset_latch 并在 interrupt 增加 clear_latch 开关，仅在 finish、返回大厅与进入对局确认会话结束时清零三项锁存，同时保留 outside 抖动与短暂切屏下的同页去重能力。",
+      "before": "PackCounter 退出会话后未清除 latched 等三项锁存字段，返厅或进局后下次直接进入单包或冷启动多包奖励页会被误判重复并丢弃传家宝记录；若在所有中断无条件清零则易受单帧 outside 抖动重复记账。",
       "changes": [
-        "code/pack_counter.py：抽取 _reset_latch 并在 interrupt 与 chooser 入口统一调用，彻底清除跨会话残留锁存且保持 flush 顺序不变",
-        "code/pack_counter.py：保留 _leave_reward 与 Screen other 分支原样，确保同页停留去重、晚到碎片补记与连续单包计数校验不受影响",
-        "tests/test_pack_counter.py：补充单包离开后见碎片奖励页与多包中断后见冷启动奖励页两条 Red-on-base 契约测试"
+        "code/pack_counter.py：抽取 _reset_latch 并在 interrupt 增加 clear_latch 参数，仅在初始化与 finish 时清零锁存且保留 outside 抖动防护",
+        "code/pack_watcher.py：仅在进入对局与返回大厅时清零锁存并覆盖非活跃态残留，短暂切换非大厅画面时保留锁存防重复",
+        "tests/test_pack_counter.py：补齐确认退出跨会话记账、同页插入 outside 不重复生成批次与 watcher 切屏返厅进局契约测试"
       ],
       "checks": [
-        "Red-on-base: 2/2 复现并转绿",
-        "单元测试: 68/68 通过",
-        "静态检查: ruff 与 3 项 CI 全过"
+        "单元测试: 70/70 通过",
+        "静态检查: ruff 与 3 项 CI 全过",
+        "审查回应: 已补 outside 抖动测试"
       ],
       "kicker": "PACK COUNTER RELIABILITY",
       "metrics": [
@@ -4012,36 +4012,36 @@
         },
         {
           "accent": false,
-          "label": "interrupt 统一收口 latched 与剩余和箱名",
-          "value": "3 项清零"
+          "label": "同页插入 outside 或短暂切屏保留锁存",
+          "value": "抖动零重复"
         },
         {
           "accent": false,
-          "label": "test_pack_counter 含 2 条 Red-on-base 契约",
-          "value": "68/68 通过"
+          "label": "test_pack_counter 含 4 条新增契约测试",
+          "value": "70/70 通过"
         }
       ],
       "module": "开箱状态机",
-      "note": "仅改动状态机与单测两文件，完整 Windows 套件待 CI 复验",
+      "note": "仅改动状态机观察器与单测三文件，完整 Windows 套件待 CI 复验",
       "specs": [
         {
-          "key": "收口入口",
-          "value": "interrupt 与 chooser 共用"
+          "key": "清零时机",
+          "value": "finish 返厅 进局"
         },
         {
-          "key": "同页去重",
-          "value": "other 分支与连开逻辑不变"
+          "key": "抖动防护",
+          "value": "outside 与短暂切屏保锁"
         },
         {
           "key": "运行开销",
-          "value": "纯内存置空 零 IO 无新依赖"
+          "value": "纯内存判定 零 IO 开销"
         }
       ],
-      "title": "开箱会话中断时彻底清零跨会话锁存状态"
+      "title": "确认开箱会话结束时精准清零跨会话锁存状态"
     },
     "stats": "3 文件 · +109 / -9",
     "status": "ok",
-    "updated_at": "2026-12-21T20:52:10.398388+00:00"
+    "updated_at": "2026-12-21T21:13:09.952891+00:00"
   },
   "Evo-Apex/Evo#254": {
     "asset_path": "evo-apex/evo/pr_254.png",
