@@ -6651,5 +6651,65 @@
     "stats": "5 文件 · +331 / -60",
     "status": "ok",
     "updated_at": "2026-12-21T18:32:45.304262+00:00"
+  },
+  "Relogys/Evo#63": {
+    "asset_path": "relogys/evo/pr_63.png",
+    "branch": "stitch/fix-ci-run-all-contract-post-match-jm0-93179e59-4c68-4d65-91fd-0b175289354f",
+    "head_sha": "1a4ab4967f8589d82c63bff8de41af5a3fd7b873",
+    "input_hash": "spec:6a1c660f68e7",
+    "mode": "spec",
+    "spec": {
+      "after": "ci_checks.py 在全量模式下统一经 tests/run_all.py --one 执行单组测试，排除 test_packs.py 并识别退出码 3 为跳过，同时补齐 test_post_match 与 test_panel_dialogs 的顶层 main()。",
+      "before": "ci_checks.py 直接以独立脚本运行测试并将全部退出码 0 记为通过，导致缺截图返回 None 的测试误报通过、test_packs.py 重复执行，且漏检缺 main() 的测试并在发版门禁报错阻断。",
+      "changes": [
+        ".github/scripts/ci_checks.py：full 模式收敛至 run_all.py --one，排除 test_packs.py 并识别退出码 3 为跳过，保持 ci_only 轻量兼容。",
+        "tests/test_post_match.py：新增顶层 def main() -> bool 通过 unittest 执行契约测试，同时保留独立脚本运行入口。",
+        "tests/test_panel_dialogs.py：补齐顶层 def main() -> bool 返回 report(run())，消除全仓审校发现的另一处发版阻断缺陷。",
+        "tests/test_ci_checks.py：新增 Red-on-base 契约测试覆盖 None 跳过、缺 main() 拦截、test_packs 排除与全仓入口校验。"
+      ],
+      "checks": [
+        "Red-on-base: 4/4 复现并通过",
+        "静态门禁: 4 项全绿",
+        "ci_only 兼容: 无 cv2 通过"
+      ],
+      "kicker": "CI TEST CONTRACT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "缺截图返回 None 准确计入跳过不再误报通过",
+          "value": "SKIP_CODE = 3"
+        },
+        {
+          "accent": false,
+          "label": "全仓测试文件均具备顶层 main() 入口校验",
+          "value": "141 / 141"
+        },
+        {
+          "accent": false,
+          "label": "附属 CI 轻量模式与临时仓库保持兼容不增依赖",
+          "value": "ci_only 零 cv2"
+        }
+      ],
+      "module": "CI 与测试契约",
+      "note": "Linux 沙箱已验契约与静态门禁，Windows 全量单测由 GitHub Actions 验证",
+      "specs": [
+        {
+          "key": "执行契约",
+          "value": "tests/run_all.py --one"
+        },
+        {
+          "key": "跳过语义",
+          "value": "退出码 3 计入跳过"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改 ci.yml 与业务代码"
+        }
+      ],
+      "title": "统一 CI 单测至 run_all 契约并补齐入口"
+    },
+    "stats": "4 文件 · +150 / -12",
+    "status": "ok",
+    "updated_at": "2026-12-21T18:33:26.134335+00:00"
   }
 }
