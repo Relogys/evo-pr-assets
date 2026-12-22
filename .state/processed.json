@@ -4700,7 +4700,7 @@
   "Evo-Apex/Evo#258": {
     "asset_path": "evo-apex/evo/pr_258.png",
     "branch": "stitch/fix/multilang-ocr-normalization-jm1-5449ad92-830c-4833-b97e-034cb3830e75",
-    "head_sha": "948ff0ef90a12c4e4ff16f61eceff09131d40559",
+    "head_sha": "ecd1a17ab51b541c95df5951fd673490661d29a6",
     "input_hash": "spec:37bbcce2b9c1",
     "mode": "spec",
     "spec": {
@@ -4753,9 +4753,9 @@
       ],
       "title": "统一多语言淘汰名次与经验页冠军识别规范化"
     },
-    "stats": "4 文件 · +186 / -9",
+    "stats": "4 文件 · +209 / -9",
     "status": "ok",
-    "updated_at": "2026-12-21T20:34:10.958577+00:00"
+    "updated_at": "2026-12-22T07:23:45.223699+00:00"
   },
   "Evo-Apex/Evo#259": {
     "asset_path": "evo-apex/evo/pr_259.png",
