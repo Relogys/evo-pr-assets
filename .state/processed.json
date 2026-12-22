@@ -4163,6 +4163,65 @@
     "status": "ok",
     "updated_at": "2026-12-21T21:13:09.952891+00:00"
   },
+  "Evo-Apex/Evo#249": {
+    "asset_path": "evo-apex/evo/pr_249.png",
+    "branch": "stitch/fix-read-video-config-utf16-decode-jm0-55a5c1f5-0af1-4fe7-b923-7e34e9acb9cc",
+    "head_sha": "863e95b66026800de75e96f3f577ea1165d1281d",
+    "input_hash": "spec:af3073632a47",
+    "mode": "spec",
+    "spec": {
+      "after": "在 read_video_config 单一入口补齐 UTF-16 replace 容错参数，不新增依赖或重试等待，已完整落盘分辨率正常保留，损坏落在数值字段时经 ValueError 兜底安全降级为视觉比例猜测。",
+      "before": "read_video_config 在 UTF-16 BOM 分支裸调 raw.decode 未传 replace 容错，游戏并发写入产生奇数长度半截或孤立高代理字节时抛出未捕获异常，导致 0.3s 实况轮询与遥测链路崩溃。",
+      "changes": [
+        "code/game_aspect.py：在 read_video_config 的 UTF-16 分支补齐 replace 容错参数，与同行 UTF-8 分支保持一致并消除未捕获解码异常",
+        "code/game_aspect.py：保持 from_video_config 的 KeyError 与 ValueError 兜底不变，损坏落在分辨率数值时安全降级且不伪造 0 值",
+        "tests/test_aspect.py：在 detect_checks 补充奇数长度半截 UTF-16 LE 与孤立高代理字节两条 Red-on-base 契约测试覆盖实况入口"
+      ],
+      "checks": [
+        "Red-on-base: 已复现并通过",
+        "契约回归: 46 项检查全绿",
+        "CI 静态检查: ruff 等 4 项通过"
+      ],
+      "kicker": "ASPECT CONFIG RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "统一保护 8 处核心与外围配置调用方",
+          "value": "单点收敛"
+        },
+        {
+          "accent": false,
+          "label": "纯内存 replace 解码无重试延时与锁内 IO",
+          "value": "0 额外阻塞"
+        },
+        {
+          "accent": false,
+          "label": "新增 2 条 Red-on-base 契约测试与回归全绿",
+          "value": "36+10 项通过"
+        }
+      ],
+      "module": "画面比例与配置读取",
+      "note": "Linux 沙箱已完成核心单测与静态检查，Windows 全量无截图单测由 CI 覆盖",
+      "specs": [
+        {
+          "key": "解码容错策略",
+          "value": "UTF-16 与 UTF-8 统一 replace"
+        },
+        {
+          "key": "外围契约兼容",
+          "value": "保留 game_window 与 resolver 防御"
+        },
+        {
+          "key": "改动范围边界",
+          "value": "仅改 2 文件零新增依赖"
+        }
+      ],
+      "title": "视频配置 UTF-16 解码补齐容错防实况崩溃"
+    },
+    "stats": "2 文件 · +28 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-22T01:42:55.290390+00:00"
+  },
   "Evo-Apex/Evo#250": {
     "asset_path": "evo-apex/evo/pr_250.png",
     "branch": "stitch/fix-net-route-capped-gzip-read-jm0-9646dd27-159d-4c0a-9c11-24ae9ff685df",
@@ -4223,6 +4282,184 @@
     "status": "ok",
     "updated_at": "2026-12-21T21:14:40.787337+00:00"
   },
+  "Evo-Apex/Evo#251": {
+    "asset_path": "evo-apex/evo/pr_251.png",
+    "branch": "stitch/move-receipt-webp-outside-sqlite-tx-jm1-c46c5b1f-b8c0-456d-a83e-47bd7e31b0b4",
+    "head_sha": "c4c4b3975499d4b7871544ef639deda5269f1490",
+    "input_hash": "spec:b06843783181",
+    "mode": "spec",
+    "spec": {
+      "after": "两条路径均先在事务外完成 WebP 凭证编码与内容寻址原子写盘，再进入极短 SQLite 写事务落库并提交后刷新缓存，持锁耗时缩减 31.9 至 34.2 倍且落库字段与日志行为完全不变。",
+      "before": "开箱记账与晚到碎片补记在 pack_transaction 开启 BEGIN IMMEDIATE 排他写锁后同步执行 save_receipt_webp 缩放编码哈希与写盘，导致 1080p 与 1440p 单次持锁高达 362.91ms 与 427.57ms 并阻塞并发写库。",
+      "changes": [
+        "code/pack_watcher.py：_save 将数量图与奖励图 WebP 编码落盘前移至事务外并移除冗余外层事务，直接复用 insert_pack_batch 事务边界。",
+        "code/pack_watcher.py：_mark_heirloom 将晚到碎片帧 WebP 落盘前移至事务外，保留事务包裹补记更新与同快照读取。",
+        "tests/test_pack_counter.py：新增 2 条 Red-on-base 契约测试，经真实入口验证两条路径调用 save_receipt_webp 时不持事务且产物不变。"
+      ],
+      "checks": [
+        "Red-on-base: 2 项通过",
+        "test_packs: 全量通过",
+        "CI 静态检查: 4 项通过"
+      ],
+      "kicker": "STORAGE CONCURRENCY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "1080p 开箱记账写锁耗时缩减 31.9 倍",
+          "value": "362.91ms → 11.36ms"
+        },
+        {
+          "accent": false,
+          "label": "1440p 开箱记账写锁耗时缩减 34.2 倍",
+          "value": "427.57ms → 12.51ms"
+        },
+        {
+          "accent": false,
+          "label": "记账与补记凭证编码均脱离 SQLite 事务",
+          "value": "in_transaction=False"
+        }
+      ],
+      "module": "开箱观察器",
+      "note": "Linux 沙箱验证通过 缺本机 captures 真实截图用例按预期跳过",
+      "specs": [
+        {
+          "key": "写锁边界",
+          "value": "仅包裹纯 SQLite 读写"
+        },
+        {
+          "key": "异常与去重",
+          "value": "内容寻址不误删共享图"
+        },
+        {
+          "key": "改动范围",
+          "value": "2 个文件零新增依赖"
+        }
+      ],
+      "title": "开箱凭证编码与落盘移出数据库写锁事务"
+    },
+    "stats": "2 文件 · +83 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-22T01:42:45.511040+00:00"
+  },
+  "Evo-Apex/Evo#252": {
+    "asset_path": "evo-apex/evo/pr_252.png",
+    "branch": "stitch/fix-wgc-zero-size-guards-jm0-c7cd4772-d128-4e0c-90cd-e7d81ded77cc",
+    "head_sha": "2de04de41623116a37f49adb78dfc9783b0a4af9",
+    "input_hash": "spec:93321cea53d8",
+    "mode": "spec",
+    "spec": {
+      "after": "在 client_box 初始化入口 _client_size 与 _copy 三处补齐统一正尺寸守卫，瞬态零负尺寸帧平滑返回 None 并经 finally 归还帧池，GameCamera.failures 保持为 0 且不误触发整屏回退。",
+      "before": "切屏缩放或刚最小化时 WgcWindowCamera._copy 未校验 content desc 与 client_box 正尺寸，直接调用 Recreate CreateTexture2D reshape 与 cvtColor 抛异常，累计 3 次即永久停用只抓窗口，初始化也未拦非正尺寸。",
+      "changes": [
+        "code/wgc_winrt.py：client_box 对非正尺寸早退返回四零元组，__init__ 非正尺寸抛 ValueError，_client_size 过滤退化零尺寸。",
+        "code/wgc_winrt.py：WgcWindowCamera._copy 在 content desc 与 client_box 三处补齐正尺寸早退返回 None，跳过下游 D3D 与转色。",
+        "tests/test_wgc_capture.py：新增 2 组 Red-on-base 契约测试，覆盖零负尺寸裁剪、初始化校验、三路径早退及 GameCamera 不计错。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff 与卫生检查: 通过",
+        "Windows CI: 待跑全量单测"
+      ],
+      "kicker": "WGC CAPTURE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "_copy 覆盖 content desc 与客户区零尺寸",
+          "value": "3处早退守卫"
+        },
+        {
+          "accent": false,
+          "label": "瞬态零尺寸帧平滑跳过 不误停用 WGC",
+          "value": "failures = 0"
+        },
+        {
+          "accent": false,
+          "label": "零新增依赖 保留 20s 独占全屏回退兜底",
+          "value": "仅改 2 文件"
+        }
+      ],
+      "module": "只抓窗口采集",
+      "note": "Linux 沙箱已完成 Red-on-base 桩测与静态检查，完整 Windows 单测由 CI 验证",
+      "specs": [
+        {
+          "key": "帧归还安全",
+          "value": "finally 照常释放帧池"
+        },
+        {
+          "key": "初始化校验",
+          "value": "非正尺寸前置 ValueError"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改公开接口与 20s 兜底"
+        }
+      ],
+      "title": "补齐窗口采集零尺寸帧与初始化正尺寸守卫"
+    },
+    "stats": "2 文件 · +272 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-22T01:42:50.599561+00:00"
+  },
+  "Evo-Apex/Evo#253": {
+    "asset_path": "evo-apex/evo/pr_253.png",
+    "branch": "stitch/fix-sqlite-handle-leaks-and-timeouts-jm0-06adb7a5-f79e-42e1-b219-5a07ea2bf596",
+    "head_sha": "ab5ab6c61e4bb0819967c2e22837893871486988",
+    "input_hash": "spec:7ae3250f3217",
+    "mode": "spec",
+    "spec": {
+      "after": "storage.connect 异常路径经 BaseException 确定性 close，tester_answers 改用 contextlib.closing 即刻释放只读句柄，全链路目标连接统一显式传入 10 秒超时并保留恢复主库 15 秒配置。",
+      "before": "storage.connect 在初始化异常时未关闭已打开句柄，tester_answers 只读上下文仅管事务不释放连接，且备份与搬迁共 12 处直连省略 timeout 沿用 5 秒默认值，并发时易触发锁超时与句柄占用。",
+      "changes": [
+        "code/storage.py：定义 SQLITE_TIMEOUT 10 秒常量，connect 异常路径关闭连接后再重抛，backup_db 显式传超时",
+        "code/tester_answers.py：evo_matches、lobby_readings、season_rows 改用 closing 包裹只读连接且不导入 storage",
+        "code/cloud_backup.py：make_archive、_check 与 restore 5 处直连补齐 10 秒超时，保留主库 timeout 15",
+        "code/data_move_fs.py：独立定义 10 秒超时常量覆盖 6 处直连，新增 tests/test_sqlite_connections.py 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 10/10 通过",
+        "静态与隔离检查: 全部通过",
+        "Ruff 检查: 零告警"
+      ],
+      "kicker": "SQLITE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "Red-on-base 连接与超时契约测试全通过",
+          "value": "0/10 → 10/10"
+        },
+        {
+          "accent": false,
+          "label": "缺省 5 秒超时的直连全部收口为 10 秒",
+          "value": "12 处 → 0 处"
+        },
+        {
+          "accent": false,
+          "label": "异常初始化与只读查询零句柄泄漏",
+          "value": "4 路径全闭环"
+        }
+      ],
+      "module": "存储与备份底座",
+      "note": "改动不触碰表结构与业务返回值，Windows 全量单测由 CI 回归",
+      "specs": [
+        {
+          "key": "超时策略",
+          "value": "统一 10 秒 恢复主库 15 秒"
+        },
+        {
+          "key": "句柄释放",
+          "value": "异常 BaseException 与 closing"
+        },
+        {
+          "key": "隔离边界",
+          "value": "tester_answers 与 data_move_fs 零新增依赖"
+        }
+      ],
+      "title": "关闭泄漏 SQLite 句柄并统一 10 秒锁超时"
+    },
+    "stats": "5 文件 · +331 / -60",
+    "status": "ok",
+    "updated_at": "2026-12-22T01:42:37.042270+00:00"
+  },
   "Evo-Apex/Evo#254": {
     "asset_path": "evo-apex/evo/pr_254.png",
     "branch": "stitch/fix-telemetry-send-lock-scope-jm1-8f475aaf-d19c-4421-a003-4fa20ebab243",
@@ -4281,6 +4518,66 @@
     "stats": "2 文件 · +117 / -2",
     "status": "ok",
     "updated_at": "2026-12-21T20:29:19.129366+00:00"
+  },
+  "Evo-Apex/Evo#255": {
+    "asset_path": "evo-apex/evo/pr_255.png",
+    "branch": "stitch/fix-ci-run-all-contract-post-match-jm0-93179e59-4c68-4d65-91fd-0b175289354f",
+    "head_sha": "1a4ab4967f8589d82c63bff8de41af5a3fd7b873",
+    "input_hash": "spec:6a1c660f68e7",
+    "mode": "spec",
+    "spec": {
+      "after": "ci_checks.py 在全量模式下统一经 tests/run_all.py --one 执行单组测试，排除 test_packs.py 并识别退出码 3 为跳过，同时补齐 test_post_match 与 test_panel_dialogs 的顶层 main()。",
+      "before": "ci_checks.py 直接以独立脚本运行测试并将全部退出码 0 记为通过，导致缺截图返回 None 的测试误报通过、test_packs.py 重复执行，且漏检缺 main() 的测试并在发版门禁报错阻断。",
+      "changes": [
+        ".github/scripts/ci_checks.py：full 模式收敛至 run_all.py --one，排除 test_packs.py 并识别退出码 3 为跳过，保持 ci_only 轻量兼容。",
+        "tests/test_post_match.py：新增顶层 def main() -> bool 通过 unittest 执行契约测试，同时保留独立脚本运行入口。",
+        "tests/test_panel_dialogs.py：补齐顶层 def main() -> bool 返回 report(run())，消除全仓审校发现的另一处发版阻断缺陷。",
+        "tests/test_ci_checks.py：新增 Red-on-base 契约测试覆盖 None 跳过、缺 main() 拦截、test_packs 排除与全仓入口校验。"
+      ],
+      "checks": [
+        "Red-on-base: 4/4 复现并通过",
+        "静态门禁: 4 项全绿",
+        "ci_only 兼容: 无 cv2 通过"
+      ],
+      "kicker": "CI TEST CONTRACT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "缺截图返回 None 准确计入跳过不再误报通过",
+          "value": "SKIP_CODE = 3"
+        },
+        {
+          "accent": false,
+          "label": "全仓测试文件均具备顶层 main() 入口校验",
+          "value": "141 / 141"
+        },
+        {
+          "accent": false,
+          "label": "附属 CI 轻量模式与临时仓库保持兼容不增依赖",
+          "value": "ci_only 零 cv2"
+        }
+      ],
+      "module": "CI 与测试契约",
+      "note": "Linux 沙箱已验契约与静态门禁，Windows 全量单测由 GitHub Actions 验证",
+      "specs": [
+        {
+          "key": "执行契约",
+          "value": "tests/run_all.py --one"
+        },
+        {
+          "key": "跳过语义",
+          "value": "退出码 3 计入跳过"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改 ci.yml 与业务代码"
+        }
+      ],
+      "title": "统一 CI 单测至 run_all 契约并补齐入口"
+    },
+    "stats": "4 文件 · +150 / -12",
+    "status": "ok",
+    "updated_at": "2026-12-22T01:43:00.124039+00:00"
   },
   "Evo-Apex/Evo#256": {
     "asset_path": "evo-apex/evo/pr_256.png",
