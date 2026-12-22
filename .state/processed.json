@@ -4522,7 +4522,7 @@
   "Evo-Apex/Evo#255": {
     "asset_path": "evo-apex/evo/pr_255.png",
     "branch": "stitch/fix-ci-run-all-contract-post-match-jm0-93179e59-4c68-4d65-91fd-0b175289354f",
-    "head_sha": "1a4ab4967f8589d82c63bff8de41af5a3fd7b873",
+    "head_sha": "6ae86405d6d394672cf996a693361b0326637059",
     "input_hash": "spec:6a1c660f68e7",
     "mode": "spec",
     "spec": {
@@ -4577,7 +4577,7 @@
     },
     "stats": "4 文件 · +150 / -12",
     "status": "ok",
-    "updated_at": "2026-12-22T01:43:00.124039+00:00"
+    "updated_at": "2026-12-22T07:24:41.549711+00:00"
   },
   "Evo-Apex/Evo#256": {
     "asset_path": "evo-apex/evo/pr_256.png",
