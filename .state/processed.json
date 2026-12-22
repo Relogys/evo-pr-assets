@@ -4107,7 +4107,7 @@
   "Evo-Apex/Evo#248": {
     "asset_path": "evo-apex/evo/pr_248.png",
     "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
-    "head_sha": "3cda883a1e44c201cf5ff4cee25627e7f93aff9b",
+    "head_sha": "f961cd0ff36e34a07eb494aeaa402ccf6b5441fa",
     "input_hash": "spec:946879dfccd7",
     "mode": "spec",
     "spec": {
@@ -4161,7 +4161,7 @@
     },
     "stats": "3 文件 · +109 / -9",
     "status": "ok",
-    "updated_at": "2026-12-21T21:13:09.952891+00:00"
+    "updated_at": "2026-12-22T08:23:36.901381+00:00"
   },
   "Evo-Apex/Evo#249": {
     "asset_path": "evo-apex/evo/pr_249.png",
@@ -4285,7 +4285,7 @@
   "Evo-Apex/Evo#251": {
     "asset_path": "evo-apex/evo/pr_251.png",
     "branch": "stitch/move-receipt-webp-outside-sqlite-tx-jm1-c46c5b1f-b8c0-456d-a83e-47bd7e31b0b4",
-    "head_sha": "c4c4b3975499d4b7871544ef639deda5269f1490",
+    "head_sha": "ce6784f5099381a57ec0c1f0a23c50443c0bc74c",
     "input_hash": "spec:b06843783181",
     "mode": "spec",
     "spec": {
@@ -4339,12 +4339,12 @@
     },
     "stats": "2 文件 · +83 / -9",
     "status": "ok",
-    "updated_at": "2026-12-22T01:42:45.511040+00:00"
+    "updated_at": "2026-12-22T08:23:35.598488+00:00"
   },
   "Evo-Apex/Evo#252": {
     "asset_path": "evo-apex/evo/pr_252.png",
     "branch": "stitch/fix-wgc-zero-size-guards-jm0-c7cd4772-d128-4e0c-90cd-e7d81ded77cc",
-    "head_sha": "2de04de41623116a37f49adb78dfc9783b0a4af9",
+    "head_sha": "9f49b1c6fc2a4afab5f287c6464cfb1d78823f24",
     "input_hash": "spec:93321cea53d8",
     "mode": "spec",
     "spec": {
@@ -4398,7 +4398,7 @@
     },
     "stats": "2 文件 · +272 / -2",
     "status": "ok",
-    "updated_at": "2026-12-22T01:42:50.599561+00:00"
+    "updated_at": "2026-12-22T08:23:36.269898+00:00"
   },
   "Evo-Apex/Evo#253": {
     "asset_path": "evo-apex/evo/pr_253.png",
@@ -7489,7 +7489,7 @@
   "Relogys/Evo#56": {
     "asset_path": "relogys/evo/pr_56.png",
     "branch": "stitch/fix-wgc-zero-size-guards-jm0-c7cd4772-d128-4e0c-90cd-e7d81ded77cc",
-    "head_sha": "2de04de41623116a37f49adb78dfc9783b0a4af9",
+    "head_sha": "9f49b1c6fc2a4afab5f287c6464cfb1d78823f24",
     "input_hash": "spec:2b605bb4b017",
     "mode": "spec",
     "spec": {
@@ -7541,14 +7541,14 @@
       ],
       "title": "补齐窗口采集零尺寸帧与初始化正尺寸守卫"
     },
-    "stats": "2 文件 · +272 / -2",
+    "stats": "56 文件 · +3327 / -346",
     "status": "ok",
-    "updated_at": "2026-12-21T18:30:08.492950+00:00"
+    "updated_at": "2026-12-22T08:23:21.108621+00:00"
   },
   "Relogys/Evo#57": {
     "asset_path": "relogys/evo/pr_57.png",
     "branch": "stitch/fix-pack-counter-interrupt-latch-jm0-06c2dfa6-f507-468a-81a3-212673eb2e79",
-    "head_sha": "3cda883a1e44c201cf5ff4cee25627e7f93aff9b",
+    "head_sha": "f961cd0ff36e34a07eb494aeaa402ccf6b5441fa",
     "input_hash": "spec:946879dfccd7",
     "mode": "spec",
     "spec": {
@@ -7600,9 +7600,9 @@
       ],
       "title": "确认开箱会话结束时精准清零跨会话锁存状态"
     },
-    "stats": "3 文件 · +109 / -9",
+    "stats": "57 文件 · +3164 / -353",
     "status": "ok",
-    "updated_at": "2026-12-21T20:51:15.826581+00:00"
+    "updated_at": "2026-12-22T08:23:16.693470+00:00"
   },
   "Relogys/Evo#58": {
     "asset_path": "relogys/evo/pr_58.png",
@@ -7666,7 +7666,7 @@
   "Relogys/Evo#59": {
     "asset_path": "relogys/evo/pr_59.png",
     "branch": "stitch/move-receipt-webp-outside-sqlite-tx-jm1-c46c5b1f-b8c0-456d-a83e-47bd7e31b0b4",
-    "head_sha": "c4c4b3975499d4b7871544ef639deda5269f1490",
+    "head_sha": "ce6784f5099381a57ec0c1f0a23c50443c0bc74c",
     "input_hash": "spec:0c49e7b6b12f",
     "mode": "spec",
     "spec": {
@@ -7718,9 +7718,9 @@
       ],
       "title": "开箱凭证编码与落盘移出数据库写锁事务"
     },
-    "stats": "2 文件 · +83 / -9",
+    "stats": "56 文件 · +3138 / -353",
     "status": "ok",
-    "updated_at": "2026-12-21T18:30:53.344521+00:00"
+    "updated_at": "2026-12-22T08:23:12.277378+00:00"
   },
   "Relogys/Evo#60": {
     "asset_path": "relogys/evo/pr_60.png",
@@ -7905,7 +7905,7 @@
   "Relogys/Evo#63": {
     "asset_path": "relogys/evo/pr_63.png",
     "branch": "stitch/fix-ci-run-all-contract-post-match-jm0-93179e59-4c68-4d65-91fd-0b175289354f",
-    "head_sha": "1a4ab4967f8589d82c63bff8de41af5a3fd7b873",
+    "head_sha": "6ae86405d6d394672cf996a693361b0326637059",
     "input_hash": "spec:6a1c660f68e7",
     "mode": "spec",
     "spec": {
@@ -7958,9 +7958,9 @@
       ],
       "title": "统一 CI 单测至 run_all 契约并补齐入口"
     },
-    "stats": "4 文件 · +150 / -12",
+    "stats": "56 文件 · +3205 / -356",
     "status": "ok",
-    "updated_at": "2026-12-21T18:33:26.134335+00:00"
+    "updated_at": "2026-12-22T08:23:06.621271+00:00"
   },
   "Relogys/Evo#64": {
     "asset_path": "relogys/evo/pr_64.png",
@@ -8262,7 +8262,7 @@
   "Relogys/Evo#69": {
     "asset_path": "relogys/evo/pr_69.png",
     "branch": "stitch/fix/multilang-ocr-normalization-jm1-5449ad92-830c-4833-b97e-034cb3830e75",
-    "head_sha": "948ff0ef90a12c4e4ff16f61eceff09131d40559",
+    "head_sha": "ecd1a17ab51b541c95df5951fd673490661d29a6",
     "input_hash": "spec:37bbcce2b9c1",
     "mode": "spec",
     "spec": {
@@ -8315,14 +8315,14 @@
       ],
       "title": "统一多语言淘汰名次与经验页冠军识别规范化"
     },
-    "stats": "4 文件 · +186 / -9",
+    "stats": "4 文件 · +209 / -9",
     "status": "ok",
-    "updated_at": "2026-12-21T18:46:03.007417+00:00"
+    "updated_at": "2026-12-22T08:23:25.430127+00:00"
   },
   "Relogys/Evo#70": {
     "asset_path": "relogys/evo/pr_70.png",
     "branch": "stitch/recordings-highlight-thumb-compact-view-jm1-5bf4d6b7-ffb3-41b6-9207-57d1e4ee9a41",
-    "head_sha": "8521c33f9b12dfa0c86640408ece225519b275df",
+    "head_sha": "6e7bd24809941cca90d722710e66a3d6a8f36c90",
     "input_hash": "spec:6ce4fbaddf50",
     "mode": "spec",
     "spec": {
@@ -8375,9 +8375,9 @@
       ],
       "title": "高光优先缩略图选帧与紧凑战绩列表视图"
     },
-    "stats": "6 文件 · +248 / -10",
+    "stats": "29 文件 · +2161 / -128",
     "status": "ok",
-    "updated_at": "2026-12-21T21:16:40.474954+00:00"
+    "updated_at": "2026-12-22T08:23:29.957346+00:00"
   },
   "Relogys/Evo#71": {
     "asset_path": "relogys/evo/pr_71.png",
