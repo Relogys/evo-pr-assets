@@ -4936,6 +4936,66 @@
     "status": "ok",
     "updated_at": "2026-12-21T22:28:00.771908+00:00"
   },
+  "Evo-Apex/Evo#264": {
+    "asset_path": "evo-apex/evo/pr_264.png",
+    "branch": "fix/ffmpeg-hevc-decode",
+    "head_sha": "ebb17f61a01f91aaa96e20429ef09f672ac58d3a",
+    "input_hash": "spec:03c4f5ef276b",
+    "mode": "spec",
+    "spec": {
+      "after": "编译清单以纯 LGPL 补齐 HEVC 解码解析与三家硬编，新增按指纹缓存的解码能力探测与首帧早退，补截接口加有界负缓存防刷新空跑，设置页降级提示随真实解码能力自动收起。",
+      "before": "精简版编译清单缺少 HEVC 解码与解析器，导致 H.265 录像封面全部 404 且黑屏检测白跑 8 次失败进程，录像页刷新重复空跑 ffmpeg，设置页降级提示也静态写死无法随新包解除。",
+      "changes": [
+        "tools/build_ffmpeg.py：补齐 hevc 解码解析、hevc_mp4toannexb 与三家显卡硬编，保持纯 LGPL 零新依赖。",
+        "code/recorder.py：新增按文件指纹缓存的 ffmpeg_supports_decoder，black_video 遇缺解码器首帧早退。",
+        "code/panel_recordings.py 与模板：补截路由加有界短期负缓存防刷新空跑，设置页动态控制 H.265 降级提示。",
+        "tests 与 docs：新增 Red-on-base 契约测试与本机 GPU 真实 H.265 缩略图及黑屏回归，同步更新文档。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 解码加固"
+      ],
+      "kicker": "HEVC VIDEO PIPELINE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "缺解码器黑屏检测首帧早退停止空跑",
+          "value": "8次 -> 1次"
+        },
+        {
+          "accent": false,
+          "label": "补齐 hevc 解码解析 bsf 与三家硬编零新依赖",
+          "value": "纯 LGPL"
+        },
+        {
+          "accent": false,
+          "label": "补截失败秒回 404，换新包自动失效重截",
+          "value": "按指纹缓存"
+        }
+      ],
+      "module": "录像与编译底座",
+      "note": "本机 GPU 实测 H.265 封面与黑屏检测通过，精简包实编待独立编包仓 CI 产出。",
+      "specs": [
+        {
+          "key": "许可边界",
+          "value": "纯LGPL零外部依赖"
+        },
+        {
+          "key": "缓存失效",
+          "value": "视频与ffmpeg双指纹"
+        },
+        {
+          "key": "打包范围",
+          "value": "不动build.py低风险"
+        }
+      ],
+      "title": "精简组件补齐HEVC编解码与补截防空跑加固"
+    },
+    "stats": "8 文件 · +264 / -22",
+    "status": "ok",
+    "updated_at": "2026-12-22T10:58:58.451482+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
