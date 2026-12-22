@@ -4996,6 +4996,65 @@
     "status": "ok",
     "updated_at": "2026-12-22T10:58:58.451482+00:00"
   },
+  "Evo-Apex/Evo#265": {
+    "asset_path": "evo-apex/evo/pr_265.png",
+    "branch": "fix/run-all-int-exit-code",
+    "head_sha": "d504bb1bbc7511341a90ca2113eabefefa0b3223",
+    "input_hash": "spec:435985a11ca8",
+    "mode": "spec",
+    "spec": {
+      "after": "tests/run_all.py 新增 result_to_exit_code 按真实类型分流：整数 0 通过、3 跳过、其余非 0 统一失败，优先判 bool 与 None 零成本兼容全仓 144 组旧测试，非法类型报错判失败。",
+      "before": "PR #255 将 CI 统一至 run_all --one 后，run_one 仍用隐式真假判断 main() 返回值，导致返回整数 0 的 test_sqlite_connections 被误判失败，且返回整数 1 存在静默判绿风险。",
+      "changes": [
+        "tests/run_all.py：新增 result_to_exit_code 接入 run_one 并为 stderr 补齐 UTF-8 防护（+26/-2）",
+        "tests/test_ci_checks.py：直载真实 run_all 覆盖 11 项类型边界与端到端整数退出码契约（+111/-4）",
+        "docs/测试SOP.md：同步补充 main() 整数退出码、SystemExit 与存量布尔返回值的完整映射契约"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 退出契约"
+      ],
+      "kicker": "TEST RUNNER CONTRACT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "POSIX 整数退出码 0 判通过 非 0 判失败",
+          "value": "int 0 -> exit 0"
+        },
+        {
+          "accent": false,
+          "label": "先判 bool 再判 int 无缝兼容存量测试",
+          "value": "144 组零改动"
+        },
+        {
+          "accent": false,
+          "label": "非法返回类型写 stderr 拒绝隐式放行",
+          "value": "fail-closed"
+        }
+      ],
+      "module": "测试入口与契约",
+      "note": "仅改测试入口、契约单测与文档，不触及业务代码，合入即解堵 beta 红 CI。",
+      "specs": [
+        {
+          "key": "整数退出码",
+          "value": "0通过 3跳过 其余失败"
+        },
+        {
+          "key": "存量兼容",
+          "value": "bool与None原样保留"
+        },
+        {
+          "key": "异常类型",
+          "value": "stderr报错并判失败"
+        }
+      ],
+      "title": "测试入口按类型映射零退出码与存量布尔返回"
+    },
+    "stats": "3 文件 · +138 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-22T11:28:19.827138+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
