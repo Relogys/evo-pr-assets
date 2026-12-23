@@ -6183,6 +6183,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T16:21:49.882292+00:00"
   },
+  "Evo-Apex/Evo#288": {
+    "asset_path": "evo-apex/evo/pr_288.png",
+    "branch": "feat/status-log-tracker",
+    "head_sha": "24485f86cf21fc0f11e115d8ddbe46c476c27325",
+    "input_hash": "spec:6900c914cb48",
+    "mode": "spec",
+    "spec": {
+      "after": "采集循环末尾只读汇总现有识别结果 按配置打出局内局外开箱状态行 带预计与真实局号 局外按退避阶梯降频 画面静止或黑屏十五秒后只记一条暂停并保持零写入",
+      "before": "排障时只能从零散事件日志反推玩家是否在局内 处在第几局 停在哪个局外页面 挂机或切屏黑屏时没有任何静止标记 开箱过程也看不出走到哪一步",
+      "changes": [
+        "code/status_log.py：新增只读 StatusTracker 汇总局内局外与开箱状态 内部异常自动停用不拖垮主循环",
+        "code/live_collect.py 与 post_match.py：主循环末尾打点 入库回调直推真实局号 切号清空也不丢失",
+        "tests/test_status_log.py：22 项覆盖进局离局入库合并 开箱窗口 静止暂停恢复与回退时钟等边界"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "单测: 作者 Windows 实测",
+        "隐私: 不记玩家名与路径"
+      ],
+      "kicker": "LOG OBSERVABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "正式对局按进局时刻对齐采样 不累积漂移",
+          "value": "5s 定拍"
+        },
+        {
+          "accent": false,
+          "label": "局外心跳与开箱汇总退避阶梯",
+          "value": "5→15→30→60s"
+        },
+        {
+          "accent": false,
+          "label": "静止或黑屏只记一条暂停",
+          "value": "15s 后零写入"
+        }
+      ],
+      "module": "日志与采集",
+      "note": "未跑真实整局 建议合并后实机打一局排位加一次开箱核对节拍",
+      "specs": [
+        {
+          "key": "配置文件",
+          "value": "config/status_log.json"
+        },
+        {
+          "key": "写库",
+          "value": "只读不建战绩"
+        },
+        {
+          "key": "新增依赖",
+          "value": "零"
+        }
+      ],
+      "title": "配置驱动的局内局外状态打点与静止暂停"
+    },
+    "stats": "10 文件 · +1076 / -11",
+    "status": "ok",
+    "updated_at": "2026-12-23T17:13:56.692241+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
