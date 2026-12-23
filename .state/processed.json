@@ -5115,6 +5115,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T07:00:38.819608+00:00"
   },
+  "Evo-Apex/Evo#268": {
+    "asset_path": "evo-apex/evo/pr_268.png",
+    "branch": "perf/settings-recordings-cache",
+    "head_sha": "d3ed75461aec896046d7abe83c9c5761d1b90e57",
+    "input_hash": "spec:8199f13d5245",
+    "mode": "spec",
+    "spec": {
+      "after": "录像库改目录快照缓存且写入口即时失效，缩略图按时间戳走 private immutable 强缓存，设置页首屏零阻塞出骨架由单飞异步探针安全回填。",
+      "before": "每次切进录像、战绩或设置页均零缓存全盘扫 MP4 并解析旁车 JSON，缩略图 max_age=0 反复重解码，设置页冷态还同步起 obs64.exe 与 COM 枚举阻塞数秒。",
+      "changes": [
+        "code/panel_recordings.py：新增目录快照缓存、单飞编码器锁、OBS 短缓存、缩略图强缓存与异步探针接口",
+        "code/obs_engine.py 与 panel_data.py：音频枚举加 30 秒缓存，数据搬迁改轻量 has_videos 告别二次全盘扫",
+        "panel/static/settings.js 与模板：冷态骨架与纯 DOM 安全回填，保护空串默认设备与解码不可用禁用态",
+        "tests/test_recordings_page.py：补齐目录缓存、强缓存、并发单飞、音频 TTL 与前端回填契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 零阻塞首屏"
+      ],
+      "kicker": "SETTINGS AND RECORDINGS PERF",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "设置页冷态不起 obs64 也不做同步 COM 枚举",
+          "value": "0 次阻塞探针"
+        },
+        {
+          "accent": false,
+          "label": "录像列表与高光缩略图带指纹告别反复重传",
+          "value": "immutable 强缓存"
+        },
+        {
+          "accent": false,
+          "label": "战绩录像设置三处复用 写操作即时失效",
+          "value": "单飞目录缓存"
+        }
+      ],
+      "module": "录像缓存与设置页",
+      "note": "8 组录像/OBS/搬迁回归、Node JS 行为校验与 NEON 复审 0 缺陷通过。",
+      "specs": [
+        {
+          "key": "录像扫描",
+          "value": "目录指纹缓存零重解析"
+        },
+        {
+          "key": "缩略图头",
+          "value": "private强缓存带时间戳"
+        },
+        {
+          "key": "设置探针",
+          "value": "首屏骨架加单飞异步"
+        }
+      ],
+      "title": "录像索引与缩略图强缓存及设置页异步探针"
+    },
+    "stats": "9 文件 · +905 / -74",
+    "status": "ok",
+    "updated_at": "2026-12-23T07:03:19.518844+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
