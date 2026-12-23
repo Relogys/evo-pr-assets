@@ -8916,5 +8916,64 @@
     "stats": "5 文件 · +161 / -8",
     "status": "ok",
     "updated_at": "2026-12-23T12:49:22.833476+00:00"
+  },
+  "Relogys/Evo#73": {
+    "asset_path": "relogys/evo/pr_73.png",
+    "branch": "stitch/fix-late-elim-after-locked-placement-jm1-b2ab8908-b225-4718-85fc-ab44cf3b470b",
+    "head_sha": "56fb026dd801c641a80fdd06e4a56c02d625aa4e",
+    "input_hash": "spec:668600f8fd0a",
+    "mode": "spec",
+    "spec": {
+      "after": "新增纯内存 _locked_placement 检查冠军横幅、总结页与无错经验值页锁定状态，on_eliminated 在保留同排名核对、缺名次回填与超窗切局的前提下直接忽略迟到的异名次他队横幅。",
+      "before": "玩家自身淘汰横幅漏识别后继续观战至总结页或无错经验值页锁定名次，他队被淘汰时 on_eliminated 仍写入 SOURCE_ELIM 并触发 settle，导致战绩被误标名次对不上与待确认。",
+      "changes": [
+        "code/post_match.py：新增 PostMatch._locked_placement 复用 _valid_place 判定冠军横幅、有效总结页与无错经验值页的锁定名次。",
+        "code/post_match.py：在 PostMatch.on_eliminated 保留超窗切局与去重后增加异名次锁定守卫，忽略迟到他队横幅并记录清晰日志。",
+        "tests/test_post_match.py：补充总结页加经验值页、仅经验值页、总结页缺名次回填与超窗跨局切分四组 Red-on-base 契约测试。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "契约测试: 4/4 通过",
+        "静态与 CI 检查: 通过"
+      ],
+      "kicker": "POST MATCH RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "观战期迟到他队淘汰横幅不再误标名次冲突",
+          "value": "needs_review 1 → 0"
+        },
+        {
+          "accent": false,
+          "label": "零磁盘网络 IO 与主循环额外开销",
+          "value": "O(1) 纯内存"
+        },
+        {
+          "accent": false,
+          "label": "新增 2 项 Red-on-base 契约测试全覆盖",
+          "value": "4/4 契约通过"
+        }
+      ],
+      "module": "赛后结算状态机",
+      "note": "Linux 环境通过契约测试与全部静态门禁，含截图依赖套件因缺少本地 captures 跳过",
+      "specs": [
+        {
+          "key": "锁定来源",
+          "value": "冠军 / 总结页 / 无错经验值页"
+        },
+        {
+          "key": "边界保留",
+          "value": "同排名核对、缺名次回填、超窗切局"
+        },
+        {
+          "key": "改动范围",
+          "value": "2 个核心文件 零新增依赖"
+        }
+      ],
+      "title": "赛后锁定名次后忽略观战期迟到淘汰横幅"
+    },
+    "stats": "2 文件 · +118 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:51:39.270488+00:00"
   }
 }
