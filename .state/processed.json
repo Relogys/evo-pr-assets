@@ -5294,6 +5294,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T11:06:15.815052+00:00"
   },
+  "Evo-Apex/Evo#271": {
+    "asset_path": "evo-apex/evo/pr_271.png",
+    "branch": "perf/pjax-app-shell",
+    "head_sha": "5b849904b5687819f3ba5771e54096ee81b70d98",
+    "input_hash": "spec:5cd0b826f1ff",
+    "mode": "spec",
+    "spec": {
+      "after": "96 行零依赖渐进增强 PJAX 壳原地替换主内容区与页尾脚本，超过 50ms 即现通用脉冲骨架，并在切页前统一中止旧页监听、Observer 与定时器，异常无感降级整页跳转。",
+      "before": "每次点击侧边栏都会整页销毁并重建文档、V8 上下文与 260 KB 样式表，响应稍慢即整页白屏闪动，反复点击战绩与录像标签还会持续推高前台内存。",
+      "changes": [
+        "panel/static/pjax_shell.js：新增 96 行 PJAX 壳，拦截同源导航与 popstate，支持 50ms 骨架、黑名单与模块页降级、锚点与账号 next 同步",
+        "panel/templates/base.html：6 处页内事件改 document 委托，补齐页级作用域桩、侧栏自动展开恢复与去重 activity_page 切页统计",
+        "panel/static/settings.js 等 4 份脚本：接入 __evoPageSignal 与 __evoPageCleanup，切离页面即时释放监听、MutationObserver 与后台轮询",
+        "tests/test_pjax_shell.py：新增 Node 语法与真实沙箱契约测试，覆盖作用域回收、黑/白名单、锚点保留与全站主路由壳标记"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 切页常驻壳"
+      ],
+      "kicker": "PERSISTENT APP SHELL",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "极简渐进增强 PJAX 壳不引入前端框架",
+          "value": "96 行零依赖"
+        },
+        {
+          "accent": false,
+          "label": "慢响应先出固定结构脉冲框告别整页白屏",
+          "value": "50ms 骨架"
+        },
+        {
+          "accent": false,
+          "label": "AbortSignal 定时器与 4 份外部脚本自动清理",
+          "value": "零泄漏回收"
+        }
+      ],
+      "module": "面板外壳与切页",
+      "note": "9 组回归与 Node 沙箱全过 真实 WebView2 连点内存曲线待本机实测验收",
+      "specs": [
+        {
+          "key": "核心体积",
+          "value": "96 行原生脚本"
+        },
+        {
+          "key": "回退策略",
+          "value": "黑名单与异常整页兜底"
+        },
+        {
+          "key": "资源清理",
+          "value": "监听与轮询全量回收"
+        }
+      ],
+      "title": "轻量持久化切页壳与页级作用域零泄漏回收"
+    },
+    "stats": "10 文件 · +626 / -71",
+    "status": "ok",
+    "updated_at": "2026-12-23T11:07:40.976444+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
