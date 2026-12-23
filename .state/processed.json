@@ -5055,6 +5055,66 @@
     "status": "ok",
     "updated_at": "2026-12-22T11:28:19.827138+00:00"
   },
+  "Evo-Apex/Evo#267": {
+    "asset_path": "evo-apex/evo/pr_267.png",
+    "branch": "perf/esports-swr-stream",
+    "head_sha": "1c174bd4290e8a36cdd432d4dc923412ebd08c69",
+    "input_hash": "spec:050d8e3c649b",
+    "mode": "spec",
+    "spec": {
+      "after": "赛程与训练赛切为 SWR 非阻塞缓存秒开，主播卡片框默认立刻可见零跳动，开播状态经 12 并发分平台限流的 NDJSON 流式接口逐批原地点亮。",
+      "before": "缓存超 60 秒即在 GET 请求线程同步串联等网最长 65 秒白屏，主播列表整块隐藏死等 4 并发全量查完，无超时等待与抖音慢回退拖垮整个入口。",
+      "changes": [
+        "code/esports_data.py 与 scrims_data.py：新增 SWR 单飞刷新、30 秒退避与写盘回填内存缓存",
+        "code/live_status.py 与 config/watch.json：12 并发分平台信号量、query_iter 增量产出与抖音并发锁",
+        "code/panel_esports.py：细粒度共享槽 6 秒有界等待、/esports/live-stream 流式端点与记住开播顺序",
+        "panel/templates/esports.html：去掉整块隐藏首屏秒出卡片框、冷启骨架轮询与只看开播置顶控件"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 秒开流式"
+      ],
+      "kicker": "ESPORTS INSTANT LOAD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "过期缓存 SWR 秒返框架 后台单飞静默刷新",
+          "value": "65s -> <20ms"
+        },
+        {
+          "accent": false,
+          "label": "分平台信号量限流 快平台优先流式点亮",
+          "value": "4 -> 12 并发"
+        },
+        {
+          "accent": false,
+          "label": "卡片框默认可见 查播原地亮灯手动置顶",
+          "value": "零白屏零跳动"
+        }
+      ],
+      "module": "电竞页与开播查询",
+      "note": "保持原同步 get 与 /esports/live 兼容，6 组电竞与面板回归全通过。",
+      "specs": [
+        {
+          "key": "缓存策略",
+          "value": "SWR秒返加30秒退避"
+        },
+        {
+          "key": "查播并发",
+          "value": "12路流式分平台限流"
+        },
+        {
+          "key": "列表交互",
+          "value": "原地亮灯不乱跳"
+        }
+      ],
+      "title": "电竞页缓存秒开骨架先出与流式高并发查播"
+    },
+    "stats": "11 文件 · +1094 / -224",
+    "status": "ok",
+    "updated_at": "2026-12-23T07:00:38.819608+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
