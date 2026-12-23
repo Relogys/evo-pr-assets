@@ -6305,7 +6305,7 @@
   "Evo-Apex/Evo#290": {
     "asset_path": "evo-apex/evo/pr_290.png",
     "branch": "fix/screen-foreground-and-end-guard",
-    "head_sha": "ae447e48f92d055bca9902b560fa6507cc118304",
+    "head_sha": "d7ed923bf7d99af312e4186414010e1961f3ee33",
     "input_hash": "spec:6b4b5b2c7423",
     "mode": "spec",
     "spec": {
@@ -6358,9 +6358,9 @@
       ],
       "title": "整屏前台守卫与伪结算自愈及幽灵经验页去重"
     },
-    "stats": "11 文件 · +581 / -29",
+    "stats": "12 文件 · +584 / -30",
     "status": "ok",
-    "updated_at": "2026-12-23T17:56:39.026165+00:00"
+    "updated_at": "2026-12-23T18:00:12.423556+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
