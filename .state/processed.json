@@ -6245,7 +6245,7 @@
   "Evo-Apex/Evo#289": {
     "asset_path": "evo-apex/evo/pr_289.png",
     "branch": "fix/knocked-first-principles",
-    "head_sha": "98aaa6b3fd25ec752d51d420728f7faadeda6a62",
+    "head_sha": "5f8a4a9d9427ed459f186dda474356c4a31caaa9",
     "input_hash": "spec:41fb7775bdb8",
     "mode": "spec",
     "spec": {
@@ -6298,9 +6298,9 @@
       ],
       "title": "白血条与持枪物理不变量根治倒地误判"
     },
-    "stats": "5 文件 · +266 / -8",
+    "stats": "6 文件 · +268 / -9",
     "status": "ok",
-    "updated_at": "2026-12-23T17:49:19.209826+00:00"
+    "updated_at": "2026-12-23T17:59:17.071475+00:00"
   },
   "Evo-Apex/Evo#290": {
     "asset_path": "evo-apex/evo/pr_290.png",
