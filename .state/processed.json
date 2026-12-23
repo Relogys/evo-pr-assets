@@ -9330,5 +9330,64 @@
     "stats": "2 文件 · +330 / -8",
     "status": "ok",
     "updated_at": "2026-12-23T12:57:09.008975+00:00"
+  },
+  "Relogys/Evo#79": {
+    "asset_path": "relogys/evo/pr_79.png",
+    "branch": "stitch/fix-season-poll-and-form-validation-jm1-777b79d0-7f13-444d-a32e-842d6bc72bac",
+    "head_sha": "35b1a927490dfc5896e47382c55e22e5cc5f35a8",
+    "input_hash": "spec:d90b0fb10adb",
+    "mode": "spec",
+    "spec": {
+      "after": "提取统一到期收口函数同时清理 1 秒倒计时与 3 秒轮询句柄，编辑态保留输入并切换顶部已结束提示；15 项表单提交前复刻后端非负整数与小数规则，非法时原地拦截提示并保留全部已修改数值。",
+      "before": "编辑态下录入到期跳过刷新却未清理 3 秒轮询定时器也未更新顶部文案，导致绿点永久卡在还剩 0:00 并持续空轮询；15 项数字表单无前端校验，单格填错直接提交重定向导致其余 14 格已改值全部丢失。",
+      "changes": [
+        "panel/templates/_season_import.html：保存 poll 轮询句柄并提取 finish() 到期收口函数，编辑态停定时器并更新 .season-live 文案",
+        "panel/templates/seasons.html：为所有 form.season-grid 增加提交前非负整数/小数与逗号清洗校验，非法时原地提示且不干扰后端黄框",
+        "tests/test_seasons_page.py：新增 2 条 Red-on-base 契约测试，覆盖到期清理轮询句柄与表单提交前校验关键路径"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 失败转通过",
+        "单测与静态检查: 全部通过",
+        "桌面面板实测: Playwright 验证"
+      ],
+      "kicker": "SEASON PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "编辑态到期立即清理双定时器停止空轮询",
+          "value": "3s 轮询 → 0 次"
+        },
+        {
+          "accent": false,
+          "label": "单格填错不丢失其余 14 格已修改数值",
+          "value": "15 项原地拦截"
+        },
+        {
+          "accent": false,
+          "label": "新增 2 条 Red-on-base 契约测试全通过",
+          "value": "26/26 通过"
+        }
+      ],
+      "module": "赛季页与录入状态",
+      "note": "仅改前端模板与页面契约测试 后端 _form_values 兜底校验与未编辑态自动刷新保持不变",
+      "specs": [
+        {
+          "key": "到期收口",
+          "value": "同时清理 tick 与 poll"
+        },
+        {
+          "key": "表单规则",
+          "value": "中英文逗号清洗 空值放行"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 3 个模板与测试文件"
+        }
+      ],
+      "title": "编辑态到期停轮询并增加赛季表单提交前校验"
+    },
+    "stats": "3 文件 · +90 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:58:02.152797+00:00"
   }
 }
