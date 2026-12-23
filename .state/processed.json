@@ -6186,7 +6186,7 @@
   "Evo-Apex/Evo#288": {
     "asset_path": "evo-apex/evo/pr_288.png",
     "branch": "feat/status-log-tracker",
-    "head_sha": "620cfa2a6b6b632058f3ccdcf28a1af098d2f6a0",
+    "head_sha": "00cdeb76a5cc5596f450f86ef7361bc71bace96b",
     "input_hash": "spec:6900c914cb48",
     "mode": "spec",
     "spec": {
@@ -6240,7 +6240,7 @@
     },
     "stats": "10 文件 · +1127 / -11",
     "status": "ok",
-    "updated_at": "2026-12-23T17:27:16.446167+00:00"
+    "updated_at": "2026-12-23T18:01:05.170549+00:00"
   },
   "Evo-Apex/Evo#289": {
     "asset_path": "evo-apex/evo/pr_289.png",
