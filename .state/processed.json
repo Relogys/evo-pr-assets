@@ -5532,6 +5532,124 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:07:23.075284+00:00"
   },
+  "Evo-Apex/Evo#275": {
+    "asset_path": "evo-apex/evo/pr_275.png",
+    "branch": "stitch/fix-apex-config-snapshot-and-lock-jm0-fb62f602-3efe-4a71-b381-25d1eef20e21",
+    "head_sha": "574d9c4286c8499da12d06206c5a48c0a6c7b6b6",
+    "input_hash": "spec:480427400215",
+    "mode": "spec",
+    "spec": {
+      "after": "拆出无校验 readFormSnapshot 仅在读取前后比对并发修改并只校验后端返回值，扩展 localConfig 忙碌态回调由单一状态函数互斥锁定双按钮，覆盖读取预览取消与确认写盘全链路等待提示与异常解锁",
+      "before": "点击读取当前设置前先调用 currentPlan 触发全表单校验导致任意越界输入直接阻断恢复路径，同时 localAction 仅禁用单按钮且缺少等待提示，确认弹窗关闭后异步写盘期间未锁定读写按钮也无进度反馈",
+      "changes": [
+        "panel/static/tools_apex_settings.js：新增 readFormSnapshot 解耦读取与全表校验，收敛 syncLocalButtons 互斥锁与阶段等待提示",
+        "panel/static/tools_apex_config.js：扩展 localConfig 忙碌态回调，补齐确认应用写盘等待文案、取消弹窗清理与 finally 解锁",
+        "tests/test_panel_tools.py：新增 2 条 Node.js 真实前端模块契约测试，覆盖越界恢复、改表拦截与全链路互斥解锁"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "JS 语法与 Ruff: 通过",
+        "CI 静态合规检查: 通过"
+      ],
+      "kicker": "TOOLS CONFIG UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "表单含越界值时仍可一键拉取本机设置",
+          "value": "越界可恢复"
+        },
+        {
+          "accent": false,
+          "label": "读取预览与异步写盘全程同步禁用两按钮",
+          "value": "双按钮互斥"
+        },
+        {
+          "accent": false,
+          "label": "Node 加载真实前端模块 Red-on-base 通过",
+          "value": "2/2 契约测试"
+        }
+      ],
+      "module": "工具页游戏设置",
+      "note": "仅改动游戏设置方案前端脚本与契约测试，不涉及后端接口与启动项页",
+      "specs": [
+        {
+          "key": "读取校验边界",
+          "value": "仅校验后端返回值"
+        },
+        {
+          "key": "并发互斥策略",
+          "value": "单点同步双按钮禁用"
+        },
+        {
+          "key": "改动影响面",
+          "value": "仅限设置页两脚本与单测"
+        }
+      ],
+      "title": "游戏设置读取改用无校验快照与读写互斥锁"
+    },
+    "stats": "3 文件 · +413 / -21",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:56:06.271928+00:00"
+  },
+  "Evo-Apex/Evo#276": {
+    "asset_path": "evo-apex/evo/pr_276.png",
+    "branch": "stitch/cloud-backup-idle-fingerprint-hash-first-jm1-5e941842-b87f-42d1-bbd2-b593991dc25a",
+    "head_sha": "6f741de0fcd138b21ddd995c7d834f33ed45f82e",
+    "input_hash": "spec:2c694784c369",
+    "mode": "spec",
+    "spec": {
+      "after": "将归档拆分为快照摘要与压缩两阶段，并引入基于库文件与 extras 摘要的进程内空闲指纹缓存；无变更时直接短路跳过全库复制与压缩，指纹失效但内容未变时跳过 gzip 压缩。",
+      "before": "后台定时云备份在满 3 小时后每 30 分钟调用 backup_now，每次均无条件执行 SQLite 全库复制、DROP TABLE、VACUUM 与 gzip 压缩，直到打包完成后才比对摘要并丢弃压缩包。",
+      "changes": [
+        "code/cloud_backup.py：拆分 make_archive 为 _prepare_snapshot 与 _compress_snapshot，保持归档格式与公共接口不变",
+        "code/cloud_backup.py：引入 _stamp_lock 与 _idle_stamps 空闲指纹短路，支持并发写入保护与 clear_last 联动失效",
+        "tests/test_cloud_backup.py：新增两条 Red-on-base 契约测试，覆盖空闲短路、仅 mtime 变动跳过 gzip 及变更与强制上传"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 5 组通过",
+        "静态 CI: ruff 与检查全过"
+      ],
+      "kicker": "CLOUD BACKUP PERF",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "2000 局空闲复检耗时 提速 110 倍",
+          "value": "74.93ms → 0.68ms"
+        },
+        {
+          "accent": false,
+          "label": "指纹失效但内容未变时跳过 gzip 压缩",
+          "value": "74.93ms → 50.47ms"
+        },
+        {
+          "accent": false,
+          "label": "无变更空闲轮询零 backup_db 与零 gzip",
+          "value": "0 次复制/压缩"
+        }
+      ],
+      "module": "云备份与存储",
+      "note": "仅改动云备份与单测 2 个文件 Linux 下跳过 1 项 Windows 专用网络盘 WAL 用例",
+      "specs": [
+        {
+          "key": "并发写入保护",
+          "value": "快照前后指纹比对防漏传"
+        },
+        {
+          "key": "多账户隔离",
+          "value": "按账户与库路径分键缓存"
+        },
+        {
+          "key": "接口兼容",
+          "value": "归档格式与 force 语义不变"
+        }
+      ],
+      "title": "云备份空闲指纹短路与先哈希后压缩"
+    },
+    "stats": "2 文件 · +330 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:38.720321+00:00"
+  },
   "Evo-Apex/Evo#277": {
     "asset_path": "evo-apex/evo/pr_277.png",
     "branch": "stitch/extract-win-folders-module-jm0-7e7aa2f7-84d1-4c12-be89-393e8431d91d",
@@ -5591,6 +5709,242 @@
     "stats": "5 文件 · +308 / -55",
     "status": "ok",
     "updated_at": "2026-12-23T13:09:05.716518+00:00"
+  },
+  "Evo-Apex/Evo#278": {
+    "asset_path": "evo-apex/evo/pr_278.png",
+    "branch": "stitch/fix-cloud-bind-403-and-submit-feedback-jm1-5638000a-8768-4956-9603-a86d317d5d77",
+    "head_sha": "ba8b98ebe181a25766e5e14caa802f045b546e9b",
+    "input_hash": "spec:668eb9c08a45",
+    "mode": "spec",
+    "spec": {
+      "after": "post 透传 err.status 供 poll 与 start 遇 403 立即停机提示刷新；old 步骤新增原位错误节点，answer 加防重入锁与忙碌态，仅在成功时刷新页面",
+      "before": "post 响应失败抛空异常丢弃状态码导致口令失效返回 403 时 poll 每 2 秒死循环误报断网，且 answer 缺防连点与原位错误节点，finally 强制刷新直接吞掉提交失败",
+      "changes": [
+        "panel/templates/_cloud.html：post 保留 HTTP 状态码，poll 与 start 遇 403 立即停机隐藏等待态和重试按钮并统一提示刷新页面",
+        "panel/templates/_cloud.html：old 步骤新增 #cloud-old-error 原位提示，answer 增加 answering 锁、按钮忙碌态及失败恢复逻辑",
+        "tests/test_cloud_sync.py：新增 bind_dialog_feedback_checks 契约测试覆盖真实 /account 模板渲染，验证 403 停机与原位反馈"
+      ],
+      "checks": [
+        "Red-on-base: 59/59 通过",
+        "Playwright 实测: 5/5 通过",
+        "CI 静态检查: 全部通过"
+      ],
+      "kicker": "PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "poll 遇 403 立即清定时器停机不重试",
+          "value": "无限轮询 → 1 次停机"
+        },
+        {
+          "accent": false,
+          "label": "提交期间双按钮禁用并切换上传保存文案",
+          "value": "防连点 + 忙碌态"
+        },
+        {
+          "accent": false,
+          "label": "移除 finally 吞错并在原位展示失败原因",
+          "value": "仅成功刷新"
+        }
+      ],
+      "module": "账户页微信绑定弹窗",
+      "note": "仅改动前端模板与云同步契约测试，已在真实 Flask 面板浏览器复核全部状态分支",
+      "specs": [
+        {
+          "key": "403 停机策略",
+          "value": "清定时器并隐藏重试"
+        },
+        {
+          "key": "历史提交保护",
+          "value": "防重入锁与原位报错"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改后端与 run_all"
+        }
+      ],
+      "title": "微信绑定弹窗补齐四零三停机保护与历史对局提交反馈"
+    },
+    "stats": "2 文件 · +139 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:54.758208+00:00"
+  },
+  "Evo-Apex/Evo#279": {
+    "asset_path": "evo-apex/evo/pr_279.png",
+    "branch": "stitch/fix-season-poll-and-form-validation-jm1-777b79d0-7f13-444d-a32e-842d6bc72bac",
+    "head_sha": "35b1a927490dfc5896e47382c55e22e5cc5f35a8",
+    "input_hash": "spec:d90b0fb10adb",
+    "mode": "spec",
+    "spec": {
+      "after": "提取统一到期收口函数同时清理 1 秒倒计时与 3 秒轮询句柄，编辑态保留输入并切换顶部已结束提示；15 项表单提交前复刻后端非负整数与小数规则，非法时原地拦截提示并保留全部已修改数值。",
+      "before": "编辑态下录入到期跳过刷新却未清理 3 秒轮询定时器也未更新顶部文案，导致绿点永久卡在还剩 0:00 并持续空轮询；15 项数字表单无前端校验，单格填错直接提交重定向导致其余 14 格已改值全部丢失。",
+      "changes": [
+        "panel/templates/_season_import.html：保存 poll 轮询句柄并提取 finish() 到期收口函数，编辑态停定时器并更新 .season-live 文案",
+        "panel/templates/seasons.html：为所有 form.season-grid 增加提交前非负整数/小数与逗号清洗校验，非法时原地提示且不干扰后端黄框",
+        "tests/test_seasons_page.py：新增 2 条 Red-on-base 契约测试，覆盖到期清理轮询句柄与表单提交前校验关键路径"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 失败转通过",
+        "单测与静态检查: 全部通过",
+        "桌面面板实测: Playwright 验证"
+      ],
+      "kicker": "SEASON PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "编辑态到期立即清理双定时器停止空轮询",
+          "value": "3s 轮询 → 0 次"
+        },
+        {
+          "accent": false,
+          "label": "单格填错不丢失其余 14 格已修改数值",
+          "value": "15 项原地拦截"
+        },
+        {
+          "accent": false,
+          "label": "新增 2 条 Red-on-base 契约测试全通过",
+          "value": "26/26 通过"
+        }
+      ],
+      "module": "赛季页与录入状态",
+      "note": "仅改前端模板与页面契约测试 后端 _form_values 兜底校验与未编辑态自动刷新保持不变",
+      "specs": [
+        {
+          "key": "到期收口",
+          "value": "同时清理 tick 与 poll"
+        },
+        {
+          "key": "表单规则",
+          "value": "中英文逗号清洗 空值放行"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 3 个模板与测试文件"
+        }
+      ],
+      "title": "编辑态到期停轮询并增加赛季表单提交前校验"
+    },
+    "stats": "3 文件 · +90 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:43.883153+00:00"
+  },
+  "Evo-Apex/Evo#280": {
+    "asset_path": "evo-apex/evo/pr_280.png",
+    "branch": "stitch/reuse-live-status-gunzip-capped-jm0-1ac0fe41-577b-4717-9461-e56fd381cff7",
+    "head_sha": "4a54e1862206e60972d85497f3f430166752ca09",
+    "input_hash": "spec:a03e1555dd5e",
+    "mode": "spec",
+    "spec": {
+      "after": "将有界流式 gzip 解压统一收敛为 code/live_status.py 的公共函数 gunzip_capped(data, limit)，删除 code/douyin_chat.py 中的重复定义并由 read_push() 直接复用，同时保持原有边界校验与异常语义不变。",
+      "before": "code/live_status.py 与 code/douyin_chat.py 各自维护了逐字一致的 22 行私有函数 _gunzip_capped，虽然 douyin_chat 已直接导入 live_status，但两处副本独立存在，增加了安全上限与解压逻辑的同步维护成本。",
+      "changes": [
+        "code/live_status.py：将 _gunzip_capped 重命名为公共函数 gunzip_capped 并同步更新 douyin_enter() 调用，保持多段成员与上限校验不变",
+        "code/douyin_chat.py：删除 22 行重复的 _gunzip_capped，read_push() 改调 live_status.gunzip_capped 并保留 import zlib",
+        "tests/test_douyin_chat.py：新增 Red-on-base 契约测试，覆盖空输入、正常帧、拼接多段、精确边界、超限截断与跨模块复用校验"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 通过",
+        "静态检查: 通过"
+      ],
+      "kicker": "CODE HEALTH",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "有界流式 gzip 解压实现收敛为单一公共入口",
+          "value": "2 处 → 1 处"
+        },
+        {
+          "accent": false,
+          "label": "删除 douyin_chat 逐字副本且保留 zlib.error 捕获",
+          "value": "-24 行重复"
+        },
+        {
+          "accent": false,
+          "label": "douyin_chat 与 esports 回归及 4 项静态检查全过",
+          "value": "19/19 通过"
+        }
+      ],
+      "module": "直播状态与抖音弹幕",
+      "note": "改动仅涉及 3 个紧密相关文件，外部签名与异常行为不变，未触及 CI 或红线接口",
+      "specs": [
+        {
+          "key": "收敛入口",
+          "value": "live_status.gunzip_capped"
+        },
+        {
+          "key": "边界语义",
+          "value": "空输入与上限边界等价"
+        },
+        {
+          "key": "改动范围",
+          "value": "3 个文件零新增依赖"
+        }
+      ],
+      "title": "暴露公共有界解压函数并消除抖音弹幕重复实现"
+    },
+    "stats": "3 文件 · +36 / -28",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:56:00.939289+00:00"
+  },
+  "Evo-Apex/Evo#281": {
+    "asset_path": "evo-apex/evo/pr_281.png",
+    "branch": "stitch/fix-xp-page-v-to-iv-and-rp-infer-jm0-7376c6ab-8213-4753-bdb1-281c10db9c4d",
+    "head_sha": "f952124422b8fecb2e9bedcb91bb4e80f075f3c5",
+    "input_hash": "spec:38b532cdc437",
+    "mode": "spec",
+    "spec": {
+      "after": "current_rank 对有小段位大段的孤立 V 自动纠偏为 IV，read_xp 结合 division_size 与剩余 RP 自动反推空进度并单向修正丢位误读，不可判冲突按可信优先置空防污染。",
+      "before": "经验值页 OCR 漏读 IV 细竖线产生黄金 V 或 Gold V 时直接返回 None 导致跨大段识别失败，且 read_xp 仅单源读 progress，空进度留空、丢位误读 78 会静默当作有效锚点落库。",
+      "changes": [
+        "code/xp_page.py：current_rank 补齐带小段位大段的孤立 V 到 IV 纠偏，新增 remaining_rp 与 _resolve_progress 收口反推互校",
+        "tests/test_xp_page.py：新增离线 Red-on-base 契约测试覆盖多语言 V 纠偏、剩余 RP 反推、丢位修正与越界防护",
+        "tests/test_multilang_ocr_normalization.py：同步孤立 v 正向纠偏预期并以 vi 保留非法罗马数字后缀反例覆盖"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "离线契约单测: 通过",
+        "Ruff 与规范检查: 通过"
+      ],
+      "kicker": "XP PAGE ACCURACY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "多语言孤立 V 纠偏 消除跨大段识别漏判",
+          "value": "V → IV"
+        },
+        {
+          "accent": false,
+          "label": "空进度自动反推 78 丢位误读拦截修正",
+          "value": "span - rem"
+        },
+        {
+          "accent": false,
+          "label": "纯内存正则与整数校验 不影响实时主循环",
+          "value": "0 新增 I/O"
+        }
+      ],
+      "module": "经验值页识别",
+      "note": "仅纯内存解析与单测改动，Linux 沙箱无本地截图，真图重放交由维护者本机与 Windows CI 验证",
+      "specs": [
+        {
+          "key": "段位纠偏",
+          "value": "仅限带小段位大段"
+        },
+        {
+          "key": "冲突策略",
+          "value": "单向丢位修正其余置空"
+        },
+        {
+          "key": "越界防护",
+          "value": "大师猎杀与超跨度忽略"
+        }
+      ],
+      "title": "经验值页孤立 V 纠偏与剩余 RP 进度互校"
+    },
+    "stats": "3 文件 · +232 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:49.369633+00:00"
   },
   "Evo-Apex/Evo#282": {
     "asset_path": "evo-apex/evo/pr_282.png",
@@ -9746,6 +10100,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T12:58:02.152797+00:00"
   },
+  "Relogys/Evo#80": {
+    "asset_path": "relogys/evo/pr_80.png",
+    "branch": "stitch/fix-restore-dialog-retry-busy-lock-jm0-15ca85fb-67f3-4880-9e1b-f1d4e13db09c",
+    "head_sha": "1b0c11dcc6bb531ce620a2810e5b9d144b87afe0",
+    "input_hash": "spec:78cc29c79a16",
+    "mode": "spec",
+    "spec": {
+      "after": "列表加载收敛到单点 loadBackups 并以递增 loadSeq 与开启态校验丢弃过期响应，失败显示原位重试按钮；恢复写库期间通过 dataset.busy 拦截全部关闭途径并锁定单选框，失败后完整解锁。",
+      "before": "恢复弹窗拉取备份列表未校验 r.ok 与 403 且无原位重试入口，失败后按钮全禁用成死胡同；慢网快速开关弹窗会重复追加同一批备份项，恢复写库期间点取消、遮罩或按 Esc 会直接关窗丢失进度。",
+      "changes": [
+        "panel/templates/account.html：新增隐藏的 restore-retry 按钮并收敛 loadBackups 校验 r.ok/403 与 loadSeq 防竞态",
+        "panel/templates/account.html：扩展 dialog 在 dataset.busy 为 1 时拦截取消遮罩与 cancel 事件，并增加 setRestoreBusy 锁定控件",
+        "tests/test_account.py：在 panel_checks 新增 2 条面向 /account 渲染输出的 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态与 Ruff: 通过",
+        "Playwright 实测: 6/6 通过"
+      ],
+      "kicker": "ACCOUNT RESTORE UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "403 与非 2xx 失败不落死胡同可原地重试",
+          "value": "原位重试"
+        },
+        {
+          "accent": false,
+          "label": "慢网快速开关弹窗丢弃过期响应零重复追加",
+          "value": "loadSeq 防重"
+        },
+        {
+          "accent": false,
+          "label": "写库期间拦截取消按钮遮罩点击与 Esc 关闭",
+          "value": "3 路关闭锁定"
+        }
+      ],
+      "module": "账户页与云备份",
+      "note": "不涉及后端路由与数据库结构，其余页面弹窗关闭行为保持不变",
+      "specs": [
+        {
+          "key": "并发防重",
+          "value": "loadSeq 序号加开启态校验"
+        },
+        {
+          "key": "恢复锁定",
+          "value": "确认后加锁失败完整解锁"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件不动后端与库"
+        }
+      ],
+      "title": "云备份恢复弹窗原位重试防竞态与关闭锁定"
+    },
+    "stats": "2 文件 · +72 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:33.114740+00:00"
+  },
   "Relogys/Evo#81": {
     "asset_path": "relogys/evo/pr_81.png",
     "branch": "stitch/reuse-live-status-gunzip-capped-jm0-1ac0fe41-577b-4717-9461-e56fd381cff7",
@@ -9922,6 +10335,65 @@
     "stats": "3 文件 · +354 / -13",
     "status": "ok",
     "updated_at": "2026-12-23T13:08:12.715024+00:00"
+  },
+  "Relogys/Evo#84": {
+    "asset_path": "relogys/evo/pr_84.png",
+    "branch": "stitch/fix-updater-redirect-allowlist-jm1-a2570c19-11ce-4e0a-8158-9e953301e2a7",
+    "head_sha": "c25dcc35314c71865969fcb12614dcf6f5d5b956",
+    "input_hash": "spec:f009489d349e",
+    "mode": "spec",
+    "spec": {
+      "after": "在更新元数据检查、安装包与补丁包下载及 Mirror酱 渠道统一接入重定向校验回调，拒绝越权主机、非标准端口、含凭据 URL、明文降级与内网地址，拦截后立即停止重试并保持合法线路与测试模式正常。",
+      "before": "update_check._fetch_latest 与 update_download.pull 调用 net_route.urlopen 时未传 check_redirect 回调，标准库会静默跟随任意 301/302/307/308 重定向，绕过域名白名单与 HTTPS 限制，带来内网 SSRF 与明文降级风险。",
+      "changes": [
+        "code/update_check.py：新增 safe_redirect 校验协议端口凭据与白名单，_fetch_latest 接入并放行香港回退，fetch_latest 保留 RedirectBlocked 原因",
+        "code/update_download.py：pull/fetch/download_file 默认启用 safe_redirect 且拦截后停止重试，mirror_get 接入 safe_mirror_redirect 拦截内网与降级",
+        "tests/test_updater.py：新增 2 条 Red-on-base 真实本地服务契约测试，覆盖越权 302 拦截、零请求、不重试与合法跳转放行"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 复现并转绿",
+        "静态 CI 与 Ruff: 全部通过",
+        "回归测试: Mirror酱与路由全绿"
+      ],
+      "kicker": "UPDATER SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "302 跳转未授权主机被即时拦截 接收端零命中",
+          "value": "0 次越权请求"
+        },
+        {
+          "accent": false,
+          "label": "RedirectBlocked 触发线路立即耗尽 不反复重试",
+          "value": "单次中止重试"
+        },
+        {
+          "accent": false,
+          "label": "latest.json 安装包补丁包 Mirror酱 全部接入校验",
+          "value": "3 路径全覆盖"
+        }
+      ],
+      "module": "自动更新与联网安全",
+      "note": "Linux 沙盒完成全部逻辑与静态门禁验证，Windows 进程等待用例交由 CI 实跑核验",
+      "specs": [
+        {
+          "key": "检查更新白名单",
+          "value": "HTTPS + 443 + 官方与香港"
+        },
+        {
+          "key": "安装包与镜像",
+          "value": "不含香港 Mirror酱限公网HTTPS"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖 仅改 3 个文件"
+        }
+      ],
+      "title": "更新检查与下载路径强制接入重定向白名单校验"
+    },
+    "stats": "3 文件 · +277 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-23T15:55:26.615246+00:00"
   },
   "Relogys/Evo#85": {
     "asset_path": "relogys/evo/pr_85.png",
