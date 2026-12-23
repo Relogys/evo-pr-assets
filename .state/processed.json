@@ -6186,7 +6186,7 @@
   "Evo-Apex/Evo#288": {
     "asset_path": "evo-apex/evo/pr_288.png",
     "branch": "feat/status-log-tracker",
-    "head_sha": "24485f86cf21fc0f11e115d8ddbe46c476c27325",
+    "head_sha": "620cfa2a6b6b632058f3ccdcf28a1af098d2f6a0",
     "input_hash": "spec:6900c914cb48",
     "mode": "spec",
     "spec": {
@@ -6238,9 +6238,9 @@
       ],
       "title": "配置驱动的局内局外状态打点与静止暂停"
     },
-    "stats": "10 文件 · +1076 / -11",
+    "stats": "10 文件 · +1127 / -11",
     "status": "ok",
-    "updated_at": "2026-12-23T17:15:59.658160+00:00"
+    "updated_at": "2026-12-23T17:27:16.446167+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
