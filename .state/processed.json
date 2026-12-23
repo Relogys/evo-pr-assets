@@ -5532,6 +5532,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:07:23.075284+00:00"
   },
+  "Evo-Apex/Evo#277": {
+    "asset_path": "evo-apex/evo/pr_277.png",
+    "branch": "stitch/extract-win-folders-module-jm0-7e7aa2f7-84d1-4c12-be89-393e8431d91d",
+    "head_sha": "c876436fa9908bd98b7fbfcfcdf6ce8293bf1d1f",
+    "input_hash": "spec:c65c6f8abf42",
+    "mode": "spec",
+    "spec": {
+      "after": "新增纯标准库零副作用模块 code/win_folders.py 统一封装 known_folder 补齐 argtypes restype 与 try finally 释放保护 三处调用方收敛复用且保持不导入 paths.py 的隔离约束",
+      "before": "game_aspect 与 send_logs 以及 tester_capture 各自复制了 15 到 17 行 SHGetKnownFolderPath 样板 且均缺少 CoTaskMemFree 签名声明与 try finally 释放保护 异常或空指针路径存在内存泄漏与 TypeError 风险",
+      "changes": [
+        "code/win_folders.py：新增纯标准库已知文件夹查询模块，声明 argtypes/restype 并用 try/finally 保护释放与空指针容错",
+        "code/game_aspect.py：_saved_games 改为调用 win_folders.known_folder，移除重复 ctypes 样板并严守不导入 paths.py 约束",
+        "code/send_logs.py：保留公开 desktop_dir 兼容单测 monkeypatch，内部改调 win_folders.known_folder(must_exist=True) 并保留回退链",
+        "code/tester_capture.py 与 tests/test_win_folders.py：删除重复 _known_folder 并补充 10 项 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 10/10 通过",
+        "tester-isolation: 通过",
+        "ruff & supply-chain: 通过"
+      ],
+      "kicker": "WIN32 FOLDER QUERY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "Win32 已知文件夹 ctypes 样板单点收口",
+          "value": "3 处 → 1 处"
+        },
+        {
+          "accent": false,
+          "label": "补齐 CoTaskMemFree 签名声明与异常必释放",
+          "value": "try/finally"
+        },
+        {
+          "accent": false,
+          "label": "导入 win_folders 不加载 paths 不建目录",
+          "value": "0 副作用"
+        }
+      ],
+      "module": "已知文件夹查询",
+      "note": "仅改动 5 个紧密相关文件 完整 Windows 单测由 CI 自动回归",
+      "specs": [
+        {
+          "key": "签名安全",
+          "value": "显式声明 argtypes/restype"
+        },
+        {
+          "key": "隔离边界",
+          "value": "零依赖不触碰 paths.py"
+        },
+        {
+          "key": "平台容错",
+          "value": "空指针与非 Windows 返回 None"
+        }
+      ],
+      "title": "抽取零副作用已知文件夹模块并统一三处调用"
+    },
+    "stats": "5 文件 · +308 / -55",
+    "status": "ok",
+    "updated_at": "2026-12-23T13:09:05.716518+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
