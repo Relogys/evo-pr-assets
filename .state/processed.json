@@ -9335,7 +9335,7 @@
   "Relogys/Evo#73": {
     "asset_path": "relogys/evo/pr_73.png",
     "branch": "stitch/fix-late-elim-after-locked-placement-jm1-b2ab8908-b225-4718-85fc-ab44cf3b470b",
-    "head_sha": "56fb026dd801c641a80fdd06e4a56c02d625aa4e",
+    "head_sha": "6c33ab71401a759ebd6487b6760e2a70067d1d53",
     "input_hash": "spec:668600f8fd0a",
     "mode": "spec",
     "spec": {
@@ -9387,9 +9387,9 @@
       ],
       "title": "赛后锁定名次后忽略观战期迟到淘汰横幅"
     },
-    "stats": "2 文件 · +118 / -0",
+    "stats": "3 文件 · +119 / -0",
     "status": "ok",
-    "updated_at": "2026-12-23T12:51:39.270488+00:00"
+    "updated_at": "2026-12-23T13:42:58.306944+00:00"
   },
   "Relogys/Evo#74": {
     "asset_path": "relogys/evo/pr_74.png",
