@@ -5592,6 +5592,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:09:05.716518+00:00"
   },
+  "Evo-Apex/Evo#282": {
+    "asset_path": "evo-apex/evo/pr_282.png",
+    "branch": "stitch/fix-restore-dialog-retry-busy-lock-jm0-15ca85fb-67f3-4880-9e1b-f1d4e13db09c",
+    "head_sha": "1b0c11dcc6bb531ce620a2810e5b9d144b87afe0",
+    "input_hash": "spec:78cc29c79a16",
+    "mode": "spec",
+    "spec": {
+      "after": "列表加载收敛到单点 loadBackups 并以递增 loadSeq 与开启态校验丢弃过期响应，失败显示原位重试按钮；恢复写库期间通过 dataset.busy 拦截全部关闭途径并锁定单选框，失败后完整解锁。",
+      "before": "恢复弹窗拉取备份列表未校验 r.ok 与 403 且无原位重试入口，失败后按钮全禁用成死胡同；慢网快速开关弹窗会重复追加同一批备份项，恢复写库期间点取消、遮罩或按 Esc 会直接关窗丢失进度。",
+      "changes": [
+        "panel/templates/account.html：新增隐藏的 restore-retry 按钮并收敛 loadBackups 校验 r.ok/403 与 loadSeq 防竞态",
+        "panel/templates/account.html：扩展 dialog 在 dataset.busy 为 1 时拦截取消遮罩与 cancel 事件，并增加 setRestoreBusy 锁定控件",
+        "tests/test_account.py：在 panel_checks 新增 2 条面向 /account 渲染输出的 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态与 Ruff: 通过",
+        "Playwright 实测: 6/6 通过"
+      ],
+      "kicker": "ACCOUNT RESTORE UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "403 与非 2xx 失败不落死胡同可原地重试",
+          "value": "原位重试"
+        },
+        {
+          "accent": false,
+          "label": "慢网快速开关弹窗丢弃过期响应零重复追加",
+          "value": "loadSeq 防重"
+        },
+        {
+          "accent": false,
+          "label": "写库期间拦截取消按钮遮罩点击与 Esc 关闭",
+          "value": "3 路关闭锁定"
+        }
+      ],
+      "module": "账户页与云备份",
+      "note": "不涉及后端路由与数据库结构，其余页面弹窗关闭行为保持不变",
+      "specs": [
+        {
+          "key": "并发防重",
+          "value": "loadSeq 序号加开启态校验"
+        },
+        {
+          "key": "恢复锁定",
+          "value": "确认后加锁失败完整解锁"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件不动后端与库"
+        }
+      ],
+      "title": "云备份恢复弹窗原位重试防竞态与关闭锁定"
+    },
+    "stats": "2 文件 · +72 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-23T13:09:53.197826+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
