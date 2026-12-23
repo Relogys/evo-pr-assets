@@ -5710,6 +5710,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:21:49.390286+00:00"
   },
+  "Evo-Apex/Evo#284": {
+    "asset_path": "evo-apex/evo/pr_284.png",
+    "branch": "stitch/webview2-download-feedback-and-errors-jm0-22e81f8d-a987-4e14-aa97-b0e0dda0ba12",
+    "head_sha": "06e1f46aaa99b6f7c2135cc836e4a90ba600cd18",
+    "input_hash": "spec:3233d4189599",
+    "mode": "spec",
+    "spec": {
+      "after": "原生弹窗移除 MB_TOPMOST 并透传清洗截断后的失败原因，点是直接打开微软官方下载页；切源与签名阶段补齐中文文案，不确定耗时阶段启用 PBS_MARQUEE 滚动并在确定下载时平滑切回百分比。",
+      "before": "免安装组件下载失败时 run_window 无参调用 tell_failed 丢弃底层中文原因且链接不可点击，_message 仍附带 MB_TOPMOST 强置顶，切源静默重置且校验解压阶段进度条满格静止易被误判卡死。",
+      "changes": [
+        "code/webview2.py：移除 _message 强置顶标志，扩展 tell_failed 清洗截断失败原因并支持点是打开下载页，run_window 透传 detail",
+        "code/webview2_dl.py：双源容灾与签名校验补齐 switch/signature 回调与文案，进度条启用 PBS_MARQUEE 并在各阶段自动切换",
+        "tests/test_webview2.py：兼容 tell_failed 替身签名并新增 2 项 Red-on-base 契约测试覆盖透传、非置顶、切源签名与滚动状态机"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff/Hygiene: 通过",
+        "契约回归: 15/15 通过"
+      ],
+      "kicker": "WEBVIEW2 DOWNLOAD UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "严格收敛在 webview2 与单测零新增依赖",
+          "value": "3 个文件"
+        },
+        {
+          "accent": false,
+          "label": "移除 MB_TOPMOST 与进度窗共享游戏红线",
+          "value": "非置顶统一"
+        },
+        {
+          "accent": false,
+          "label": "切源校验解压签名启用滚动取消即停",
+          "value": "PBS_MARQUEE"
+        }
+      ],
+      "module": "WebView2 下载",
+      "note": "Linux 沙箱已验契约与静态检查 Windows 实机全量单测由 CI 补齐",
+      "specs": [
+        {
+          "key": "弹窗策略",
+          "value": "非置顶加一键开下载页"
+        },
+        {
+          "key": "进度动画",
+          "value": "不确定阶段跑马灯滚动"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改白名单"
+        }
+      ],
+      "title": "补齐免安装下载切源滚动进度并透传失败原因"
+    },
+    "stats": "3 文件 · +354 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-23T13:24:16.663876+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
