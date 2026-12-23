@@ -5297,7 +5297,7 @@
   "Evo-Apex/Evo#271": {
     "asset_path": "evo-apex/evo/pr_271.png",
     "branch": "perf/pjax-app-shell",
-    "head_sha": "5b849904b5687819f3ba5771e54096ee81b70d98",
+    "head_sha": "06df4bdd3127fa3b0473d35e9433a321e90da835",
     "input_hash": "spec:5cd0b826f1ff",
     "mode": "spec",
     "spec": {
@@ -5350,9 +5350,9 @@
       ],
       "title": "轻量持久化切页壳与页级作用域零泄漏回收"
     },
-    "stats": "10 文件 · +626 / -71",
+    "stats": "10 文件 · +631 / -72",
     "status": "ok",
-    "updated_at": "2026-12-23T11:07:40.976444+00:00"
+    "updated_at": "2026-12-23T11:17:47.815494+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
