@@ -8856,5 +8856,65 @@
     "stats": "4 文件 · +903 / -5",
     "status": "ok",
     "updated_at": "2026-12-21T21:04:19.229786+00:00"
+  },
+  "Relogys/Evo#72": {
+    "asset_path": "relogys/evo/pr_72.png",
+    "branch": "stitch/ffmpeg-packaging-fingerprint-guard-jm0-34d49fec-c913-4d82-8efa-9b2e264fe730",
+    "head_sha": "864eb0b6a14db5eb0e1e77037efc8bdb4c8fbf2b",
+    "input_hash": "spec:446470095a12",
+    "mode": "spec",
+    "spec": {
+      "after": "build_ffmpeg.py 在 self_check 通过后落盘 evo_sources.json 指纹，add_ffmpeg 在复制前串联 stale 与 self_check 双重守卫，过期、缺指纹或能力缺失即刻阻断并给出重编指引。",
+      "before": "build.py 的 add_ffmpeg 仅检查 dist/ffmpeg/ffmpeg.exe 是否存在即直接复制，不核对构建脚本指纹也不执行能力自检，修改 build_ffmpeg.py 后漏重编会让旧版二进制静默进入发版产物。",
+      "changes": [
+        "tools/build_ffmpeg.py：新增 evo_sources.json SHA-256 指纹与 stale 校验，仅在 self_check 通过后落盘指纹",
+        "tools/build.py：在 add_ffmpeg 复制前串联 build_ffmpeg.stale 与 self_check，不合规即抛 SystemExit 阻断",
+        "tests/test_tools_encoding.py：新增覆盖真实 add_ffmpeg 入口的 Red-on-base 契约测试，覆盖 4 个核心分支",
+        "docs/底座.md 与 AGENTS.md：同步记录 dist/ffmpeg 指纹守卫机制、重编要求与本地测试命令"
+      ],
+      "checks": [
+        "Red-on-base: 已验证失败后转绿",
+        "工具契约测试: 10/10 通过",
+        "CI 静态检查: ruff 与 3 项规则通过"
+      ],
+      "kicker": "PACKAGING RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "SHA-256 指纹校验串联 8 类能力与驱动下限自检",
+          "value": "双重守卫"
+        },
+        {
+          "accent": false,
+          "label": "缺指纹、损指纹、脚本改动未重编与缺能力全拦截",
+          "value": "4 类阻断"
+        },
+        {
+          "accent": false,
+          "label": "test_tools_encoding 契约测试与 4 项 CI 静态检查全绿",
+          "value": "10/10 通过"
+        }
+      ],
+      "module": "打包与录像工具",
+      "note": "Linux 沙箱已验工具契约与静态检查，Windows 全量单测由 CI 覆盖",
+      "specs": [
+        {
+          "key": "指纹机制",
+          "value": "复用 obs_lite 的 evo_sources.json 范式"
+        },
+        {
+          "key": "发版策略",
+          "value": "不自动触发 MSYS2 仅阻断并提示重编"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖 不改 release 与 spec"
+        }
+      ],
+      "title": "打包接入精简 ffmpeg 源码指纹与能力双重守卫"
+    },
+    "stats": "5 文件 · +161 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:49:22.833476+00:00"
   }
 }
