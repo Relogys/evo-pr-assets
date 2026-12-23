@@ -9212,5 +9212,64 @@
     "stats": "3 文件 · +413 / -21",
     "status": "ok",
     "updated_at": "2026-12-23T12:55:27.125629+00:00"
+  },
+  "Relogys/Evo#77": {
+    "asset_path": "relogys/evo/pr_77.png",
+    "branch": "stitch/fix-cloud-bind-403-and-submit-feedback-jm1-5638000a-8768-4956-9603-a86d317d5d77",
+    "head_sha": "ba8b98ebe181a25766e5e14caa802f045b546e9b",
+    "input_hash": "spec:668eb9c08a45",
+    "mode": "spec",
+    "spec": {
+      "after": "post 透传 err.status 供 poll 与 start 遇 403 立即停机提示刷新；old 步骤新增原位错误节点，answer 加防重入锁与忙碌态，仅在成功时刷新页面",
+      "before": "post 响应失败抛空异常丢弃状态码导致口令失效返回 403 时 poll 每 2 秒死循环误报断网，且 answer 缺防连点与原位错误节点，finally 强制刷新直接吞掉提交失败",
+      "changes": [
+        "panel/templates/_cloud.html：post 保留 HTTP 状态码，poll 与 start 遇 403 立即停机隐藏等待态和重试按钮并统一提示刷新页面",
+        "panel/templates/_cloud.html：old 步骤新增 #cloud-old-error 原位提示，answer 增加 answering 锁、按钮忙碌态及失败恢复逻辑",
+        "tests/test_cloud_sync.py：新增 bind_dialog_feedback_checks 契约测试覆盖真实 /account 模板渲染，验证 403 停机与原位反馈"
+      ],
+      "checks": [
+        "Red-on-base: 59/59 通过",
+        "Playwright 实测: 5/5 通过",
+        "CI 静态检查: 全部通过"
+      ],
+      "kicker": "PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "poll 遇 403 立即清定时器停机不重试",
+          "value": "无限轮询 → 1 次停机"
+        },
+        {
+          "accent": false,
+          "label": "提交期间双按钮禁用并切换上传保存文案",
+          "value": "防连点 + 忙碌态"
+        },
+        {
+          "accent": false,
+          "label": "移除 finally 吞错并在原位展示失败原因",
+          "value": "仅成功刷新"
+        }
+      ],
+      "module": "账户页微信绑定弹窗",
+      "note": "仅改动前端模板与云同步契约测试，已在真实 Flask 面板浏览器复核全部状态分支",
+      "specs": [
+        {
+          "key": "403 停机策略",
+          "value": "清定时器并隐藏重试"
+        },
+        {
+          "key": "历史提交保护",
+          "value": "防重入锁与原位报错"
+        },
+        {
+          "key": "改动边界",
+          "value": "不改后端与 run_all"
+        }
+      ],
+      "title": "微信绑定弹窗补齐四零三停机保护与历史对局提交反馈"
+    },
+    "stats": "2 文件 · +139 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:56:24.524694+00:00"
   }
 }
