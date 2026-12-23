@@ -9448,5 +9448,64 @@
     "stats": "3 文件 · +36 / -28",
     "status": "ok",
     "updated_at": "2026-12-23T12:58:45.051811+00:00"
+  },
+  "Relogys/Evo#82": {
+    "asset_path": "relogys/evo/pr_82.png",
+    "branch": "stitch/fix-xp-page-v-to-iv-and-rp-infer-jm0-7376c6ab-8213-4753-bdb1-281c10db9c4d",
+    "head_sha": "f952124422b8fecb2e9bedcb91bb4e80f075f3c5",
+    "input_hash": "spec:38b532cdc437",
+    "mode": "spec",
+    "spec": {
+      "after": "current_rank 对有小段位大段的孤立 V 自动纠偏为 IV，read_xp 结合 division_size 与剩余 RP 自动反推空进度并单向修正丢位误读，不可判冲突按可信优先置空防污染。",
+      "before": "经验值页 OCR 漏读 IV 细竖线产生黄金 V 或 Gold V 时直接返回 None 导致跨大段识别失败，且 read_xp 仅单源读 progress，空进度留空、丢位误读 78 会静默当作有效锚点落库。",
+      "changes": [
+        "code/xp_page.py：current_rank 补齐带小段位大段的孤立 V 到 IV 纠偏，新增 remaining_rp 与 _resolve_progress 收口反推互校",
+        "tests/test_xp_page.py：新增离线 Red-on-base 契约测试覆盖多语言 V 纠偏、剩余 RP 反推、丢位修正与越界防护",
+        "tests/test_multilang_ocr_normalization.py：同步孤立 v 正向纠偏预期并以 vi 保留非法罗马数字后缀反例覆盖"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "离线契约单测: 通过",
+        "Ruff 与规范检查: 通过"
+      ],
+      "kicker": "XP PAGE ACCURACY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "多语言孤立 V 纠偏 消除跨大段识别漏判",
+          "value": "V → IV"
+        },
+        {
+          "accent": false,
+          "label": "空进度自动反推 78 丢位误读拦截修正",
+          "value": "span - rem"
+        },
+        {
+          "accent": false,
+          "label": "纯内存正则与整数校验 不影响实时主循环",
+          "value": "0 新增 I/O"
+        }
+      ],
+      "module": "经验值页识别",
+      "note": "仅纯内存解析与单测改动，Linux 沙箱无本地截图，真图重放交由维护者本机与 Windows CI 验证",
+      "specs": [
+        {
+          "key": "段位纠偏",
+          "value": "仅限带小段位大段"
+        },
+        {
+          "key": "冲突策略",
+          "value": "单向丢位修正其余置空"
+        },
+        {
+          "key": "越界防护",
+          "value": "大师猎杀与超跨度忽略"
+        }
+      ],
+      "title": "经验值页孤立 V 纠偏与剩余 RP 进度互校"
+    },
+    "stats": "3 文件 · +232 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:59:30.717647+00:00"
   }
 }
