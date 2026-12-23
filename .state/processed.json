@@ -5473,6 +5473,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:06:30.220509+00:00"
   },
+  "Evo-Apex/Evo#274": {
+    "asset_path": "evo-apex/evo/pr_274.png",
+    "branch": "stitch/refactor-reuse-data-move-fs-helpers-jm0-3c49aa47-7d1b-4b1c-b7b0-656715f6acc7",
+    "head_sha": "54453c5f1605e19a54611041ab4a98ab9571c4bd",
+    "input_hash": "spec:11ec488fb034",
+    "mode": "spec",
+    "spec": {
+      "after": "data_move_fs 正式公开 path_exists、first_conflict、mkdir_tracked 并为 copy_file 增加取消事件支持，recording_move 删除全部重复副本直接委托调用，在单点收口的同时完整保留原有文案与回滚语义。",
+      "before": "recording_move 在已导入 data_move_fs 的情况下仍重复拷贝 _path_exists、_mkdir_tracked、_first_conflict 与 _copy_chunked 四项底层实现，后续修复冲突检测或独占复制边界时极易产生双份漂移。",
+      "changes": [
+        "code/data_move_fs.py：公开 path_exists、first_conflict、mkdir_tracked 并保留私有别名，为 first_conflict 增加 SQLite 伴生开关、为 copy_file 增加取消事件。",
+        "code/recording_move.py：删除四份重复底层辅助函数，统一切换调用 data_move_fs 公开接口并保持原有取消迁移文案与失败清理行为。",
+        "tests/test_data_move.py：新增 shared_fs_helper_checks 契约测试，覆盖悬空链接、伴生开关、取消不覆盖已有目标及 recording_move 去重断言。"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "Ruff & Hygiene: 全部通过",
+        "Windows CI: 等待运行"
+      ],
+      "kicker": "STORAGE REFACTOR",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "recording_move 底层迁移辅助重复实现清零",
+          "value": "4 → 0 份"
+        },
+        {
+          "accent": false,
+          "label": "改动收敛于 data_move_fs、recording_move 与契约测试",
+          "value": "3 个文件"
+        },
+        {
+          "accent": false,
+          "label": "新增 Red-on-base 共享辅助与取消回滚契约",
+          "value": "2/2 通过"
+        }
+      ],
+      "module": "数据与录像迁移",
+      "note": "仅调整内部底层复用边界，不改变外部 API、错误提示与失败回滚策略",
+      "specs": [
+        {
+          "key": "伴生校验",
+          "value": "check_sqlite_companions 可选关闭"
+        },
+        {
+          "key": "复制取消",
+          "value": "分块前检 cancel_event 独占不覆盖"
+        },
+        {
+          "key": "兼容策略",
+          "value": "保留私有别名且默认零行为变化"
+        }
+      ],
+      "title": "统一收敛数据与录像迁移底层文件辅助函数"
+    },
+    "stats": "3 文件 · +196 / -82",
+    "status": "ok",
+    "updated_at": "2026-12-23T13:07:23.075284+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
