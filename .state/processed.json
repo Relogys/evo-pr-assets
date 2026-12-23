@@ -6242,6 +6242,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T17:27:16.446167+00:00"
   },
+  "Evo-Apex/Evo#289": {
+    "asset_path": "evo-apex/evo/pr_289.png",
+    "branch": "fix/knocked-first-principles",
+    "head_sha": "98aaa6b3fd25ec752d51d420728f7faadeda6a62",
+    "input_hash": "spec:41fb7775bdb8",
+    "mode": "spec",
+    "spec": {
+      "after": "在红占比门槛上叠加白血条纯白占比与右下角持枪状态双重存活否决，同帧复用武器 mask 零重复计算，并保护 mask 为空不错误续时与倒地态持枪可正常恢复存活，真实倒地不受影响。",
+      "before": "Hud.knocked 仅按左下角边框与名字红像素占比判倒地，交火残血红闪、红墙毒圈或 Auto-HDR 偏红会穿透 2 帧防抖，反复刷出成对假倒地与假扶起事件污染日志与录像时间轴。",
+      "changes": [
+        "config/hud.json与code/hud.py：新增血条基准框、white_ratio 及自定义双框线性推算，红墙满血直拒且单框缺键安全退回。",
+        "code/weapons.py：WeaponTimer 提取 _refresh、新增 holding() 与 _mask_ok，复用于同帧且杜绝空 mask 拿陈旧武器续时。",
+        "code/in_match.py：倒地候选统一经持枪存活否决并向 update 传 checked，消除低血偏红锁死倒地态且零额外模板开销。",
+        "tests/test_knocked_debounce.py：补齐官方 16:9 与 4:3、缩放偏移双框、单框跳过、残血持枪、空 mask 与倒地脱锁契约。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 双重否决"
+      ],
+      "kicker": "HUD KNOCKED INVARIANT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "叠加白血条与持枪物理否决",
+          "value": "红框+红名 -> 双不变量"
+        },
+        {
+          "accent": false,
+          "label": "holding 与 update 共享同帧结果",
+          "value": "1次 mask/帧"
+        },
+        {
+          "accent": false,
+          "label": "HudFrame 全覆盖零误涂黑",
+          "value": "15种分辨率"
+        }
+      ],
+      "module": "对局识别",
+      "note": "全量 136 组通过 10 组缺截图跳过，新增 hud.json 键按既有机制刷新官方指纹。",
+      "specs": [
+        {
+          "key": "第一重否决",
+          "value": "白血条纯白占比 >= 0.08"
+        },
+        {
+          "key": "第二重否决",
+          "value": "右下角持枪且同帧单次 mask"
+        },
+        {
+          "key": "兼容边界",
+          "value": "缺键或单自定义框安全跳过"
+        }
+      ],
+      "title": "白血条与持枪物理不变量根治倒地误判"
+    },
+    "stats": "5 文件 · +266 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-23T17:49:19.209826+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
