@@ -9389,5 +9389,64 @@
     "stats": "3 文件 · +90 / -3",
     "status": "ok",
     "updated_at": "2026-12-23T12:58:02.152797+00:00"
+  },
+  "Relogys/Evo#81": {
+    "asset_path": "relogys/evo/pr_81.png",
+    "branch": "stitch/reuse-live-status-gunzip-capped-jm0-1ac0fe41-577b-4717-9461-e56fd381cff7",
+    "head_sha": "4a54e1862206e60972d85497f3f430166752ca09",
+    "input_hash": "spec:a03e1555dd5e",
+    "mode": "spec",
+    "spec": {
+      "after": "将有界流式 gzip 解压统一收敛为 code/live_status.py 的公共函数 gunzip_capped(data, limit)，删除 code/douyin_chat.py 中的重复定义并由 read_push() 直接复用，同时保持原有边界校验与异常语义不变。",
+      "before": "code/live_status.py 与 code/douyin_chat.py 各自维护了逐字一致的 22 行私有函数 _gunzip_capped，虽然 douyin_chat 已直接导入 live_status，但两处副本独立存在，增加了安全上限与解压逻辑的同步维护成本。",
+      "changes": [
+        "code/live_status.py：将 _gunzip_capped 重命名为公共函数 gunzip_capped 并同步更新 douyin_enter() 调用，保持多段成员与上限校验不变",
+        "code/douyin_chat.py：删除 22 行重复的 _gunzip_capped，read_push() 改调 live_status.gunzip_capped 并保留 import zlib",
+        "tests/test_douyin_chat.py：新增 Red-on-base 契约测试，覆盖空输入、正常帧、拼接多段、精确边界、超限截断与跨模块复用校验"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 通过",
+        "静态检查: 通过"
+      ],
+      "kicker": "CODE HEALTH",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "有界流式 gzip 解压实现收敛为单一公共入口",
+          "value": "2 处 → 1 处"
+        },
+        {
+          "accent": false,
+          "label": "删除 douyin_chat 逐字副本且保留 zlib.error 捕获",
+          "value": "-24 行重复"
+        },
+        {
+          "accent": false,
+          "label": "douyin_chat 与 esports 回归及 4 项静态检查全过",
+          "value": "19/19 通过"
+        }
+      ],
+      "module": "直播状态与抖音弹幕",
+      "note": "改动仅涉及 3 个紧密相关文件，外部签名与异常行为不变，未触及 CI 或红线接口",
+      "specs": [
+        {
+          "key": "收敛入口",
+          "value": "live_status.gunzip_capped"
+        },
+        {
+          "key": "边界语义",
+          "value": "空输入与上限边界等价"
+        },
+        {
+          "key": "改动范围",
+          "value": "3 个文件零新增依赖"
+        }
+      ],
+      "title": "暴露公共有界解压函数并消除抖音弹幕重复实现"
+    },
+    "stats": "3 文件 · +36 / -28",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:58:45.051811+00:00"
   }
 }
