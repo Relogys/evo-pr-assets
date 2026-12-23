@@ -9153,5 +9153,64 @@
     "stats": "5 文件 · +308 / -55",
     "status": "ok",
     "updated_at": "2026-12-23T12:54:41.731990+00:00"
+  },
+  "Relogys/Evo#76": {
+    "asset_path": "relogys/evo/pr_76.png",
+    "branch": "stitch/fix-apex-config-snapshot-and-lock-jm0-fb62f602-3efe-4a71-b381-25d1eef20e21",
+    "head_sha": "574d9c4286c8499da12d06206c5a48c0a6c7b6b6",
+    "input_hash": "spec:480427400215",
+    "mode": "spec",
+    "spec": {
+      "after": "拆出无校验 readFormSnapshot 仅在读取前后比对并发修改并只校验后端返回值，扩展 localConfig 忙碌态回调由单一状态函数互斥锁定双按钮，覆盖读取预览取消与确认写盘全链路等待提示与异常解锁",
+      "before": "点击读取当前设置前先调用 currentPlan 触发全表单校验导致任意越界输入直接阻断恢复路径，同时 localAction 仅禁用单按钮且缺少等待提示，确认弹窗关闭后异步写盘期间未锁定读写按钮也无进度反馈",
+      "changes": [
+        "panel/static/tools_apex_settings.js：新增 readFormSnapshot 解耦读取与全表校验，收敛 syncLocalButtons 互斥锁与阶段等待提示",
+        "panel/static/tools_apex_config.js：扩展 localConfig 忙碌态回调，补齐确认应用写盘等待文案、取消弹窗清理与 finally 解锁",
+        "tests/test_panel_tools.py：新增 2 条 Node.js 真实前端模块契约测试，覆盖越界恢复、改表拦截与全链路互斥解锁"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "JS 语法与 Ruff: 通过",
+        "CI 静态合规检查: 通过"
+      ],
+      "kicker": "TOOLS CONFIG UX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "表单含越界值时仍可一键拉取本机设置",
+          "value": "越界可恢复"
+        },
+        {
+          "accent": false,
+          "label": "读取预览与异步写盘全程同步禁用两按钮",
+          "value": "双按钮互斥"
+        },
+        {
+          "accent": false,
+          "label": "Node 加载真实前端模块 Red-on-base 通过",
+          "value": "2/2 契约测试"
+        }
+      ],
+      "module": "工具页游戏设置",
+      "note": "仅改动游戏设置方案前端脚本与契约测试，不涉及后端接口与启动项页",
+      "specs": [
+        {
+          "key": "读取校验边界",
+          "value": "仅校验后端返回值"
+        },
+        {
+          "key": "并发互斥策略",
+          "value": "单点同步双按钮禁用"
+        },
+        {
+          "key": "改动影响面",
+          "value": "仅限设置页两脚本与单测"
+        }
+      ],
+      "title": "游戏设置读取改用无校验快照与读写互斥锁"
+    },
+    "stats": "3 文件 · +413 / -21",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:55:27.125629+00:00"
   }
 }
