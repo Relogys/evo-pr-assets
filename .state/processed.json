@@ -5058,7 +5058,7 @@
   "Evo-Apex/Evo#267": {
     "asset_path": "evo-apex/evo/pr_267.png",
     "branch": "perf/esports-swr-stream",
-    "head_sha": "1c174bd4290e8a36cdd432d4dc923412ebd08c69",
+    "head_sha": "a6e685e2a21ba0d83604e1a3c3105d0e0e65735b",
     "input_hash": "spec:050d8e3c649b",
     "mode": "spec",
     "spec": {
@@ -5111,9 +5111,9 @@
       ],
       "title": "电竞页缓存秒开骨架先出与流式高并发查播"
     },
-    "stats": "11 文件 · +1094 / -224",
+    "stats": "15 文件 · +1135 / -224",
     "status": "ok",
-    "updated_at": "2026-12-23T07:00:38.819608+00:00"
+    "updated_at": "2026-12-23T07:26:28.532465+00:00"
   },
   "Evo-Apex/Evo#268": {
     "asset_path": "evo-apex/evo/pr_268.png",
