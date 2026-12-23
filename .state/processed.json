@@ -6123,6 +6123,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:24:16.663876+00:00"
   },
+  "Evo-Apex/Evo#286": {
+    "asset_path": "evo-apex/evo/pr_286.png",
+    "branch": "stitch/ui-calibration-unsaved-guard-jm0-42f3ceb0-71b9-4ccb-b567-e6e6f21ccfb1",
+    "head_sha": "ecfe9a4acb990b44c6de1cb4265d6cbe924f6643",
+    "input_hash": "spec:4d0b71b46754",
+    "mode": "spec",
+    "spec": {
+      "after": "HistoryStack 新增已保存基线追踪，收口 guardUnsaved 单点拦截并扩展三态弹窗支持保存并继续或保存并导出，保存失败保留画布编辑并回滚下拉框，同步补齐未保存徽标、beforeunload 与 Ctrl+S。",
+      "before": "HistoryStack 缺少已保存快照基线，切换历史战绩、上传拖拽粘贴截图、切换已保存配置、导入 JSON、切换环境与导出配置均无未保存确认，离页无 beforeunload 保护且缺少 Ctrl+S 快捷保存。",
+      "changes": [
+        "panel/static/ui_calibration_math.js：HistoryStack 新增 markSaved 与 isDirty 正确处理分支覆盖、51 步淘汰与 replace 透传",
+        "panel/static/ui_calibration.js：重构 run 与 saveProfile 返回布尔结果，收口 guardUnsaved 覆盖 6 类切换与导出并新增 beforeunload 与 Ctrl+S",
+        "panel/templates/tools_ui_calibration.html：新增 #ui-cal-dirty 警示徽标、#ui-cal-dialog-save 主操作按钮与 Control+S 快捷键声明",
+        "tests/test_ui_calibration_panel.py：新增 HistoryStack 基线单测、模板断言与 2 个 Node.js ES Module 沙盒 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "node --check: 通过",
+        "Red-on-base: 通过",
+        "Ruff 与卫生检查: 通过"
+      ],
+      "kicker": "UI CALIBRATION SAFETY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "覆盖全部截图配置环境切换与导出入口",
+          "value": "6+1 入口全拦截"
+        },
+        {
+          "accent": false,
+          "label": "保存成功自动继续 失败保留编辑并回滚控件",
+          "value": "三态异步串联"
+        },
+        {
+          "accent": false,
+          "label": "含 Red-on-base 沙盒测试与 51 步淘汰验证",
+          "value": "6/6 契约通过"
+        }
+      ],
+      "module": "识别校准中心",
+      "note": "Linux 沙盒已完成 Node 契约测试与 headless Chrome 实机验证，OCR 子进程用例由 Windows CI 回归",
+      "specs": [
+        {
+          "key": "弹窗模式",
+          "value": "三态确认与两态自动回退"
+        },
+        {
+          "key": "异步安全",
+          "value": "finally 释放 busy 后再串联"
+        },
+        {
+          "key": "改动边界",
+          "value": "3 前端文件 + 1 测试零新依赖"
+        }
+      ],
+      "title": "校准中心未保存修改支持三态弹窗保存并继续与离页保护"
+    },
+    "stats": "4 文件 · +577 / -41",
+    "status": "ok",
+    "updated_at": "2026-12-23T16:21:49.882292+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
