@@ -5651,6 +5651,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T13:09:53.197826+00:00"
   },
+  "Evo-Apex/Evo#283": {
+    "asset_path": "evo-apex/evo/pr_283.png",
+    "branch": "stitch/fix-updater-redirect-allowlist-jm1-a2570c19-11ce-4e0a-8158-9e953301e2a7",
+    "head_sha": "c25dcc35314c71865969fcb12614dcf6f5d5b956",
+    "input_hash": "spec:f009489d349e",
+    "mode": "spec",
+    "spec": {
+      "after": "在更新元数据检查、安装包与补丁包下载及 Mirror酱 渠道统一接入重定向校验回调，拒绝越权主机、非标准端口、含凭据 URL、明文降级与内网地址，拦截后立即停止重试并保持合法线路与测试模式正常。",
+      "before": "update_check._fetch_latest 与 update_download.pull 调用 net_route.urlopen 时未传 check_redirect 回调，标准库会静默跟随任意 301/302/307/308 重定向，绕过域名白名单与 HTTPS 限制，带来内网 SSRF 与明文降级风险。",
+      "changes": [
+        "code/update_check.py：新增 safe_redirect 校验协议端口凭据与白名单，_fetch_latest 接入并放行香港回退，fetch_latest 保留 RedirectBlocked 原因",
+        "code/update_download.py：pull/fetch/download_file 默认启用 safe_redirect 且拦截后停止重试，mirror_get 接入 safe_mirror_redirect 拦截内网与降级",
+        "tests/test_updater.py：新增 2 条 Red-on-base 真实本地服务契约测试，覆盖越权 302 拦截、零请求、不重试与合法跳转放行"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 复现并转绿",
+        "静态 CI 与 Ruff: 全部通过",
+        "回归测试: Mirror酱与路由全绿"
+      ],
+      "kicker": "UPDATER SECURITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "302 跳转未授权主机被即时拦截 接收端零命中",
+          "value": "0 次越权请求"
+        },
+        {
+          "accent": false,
+          "label": "RedirectBlocked 触发线路立即耗尽 不反复重试",
+          "value": "单次中止重试"
+        },
+        {
+          "accent": false,
+          "label": "latest.json 安装包补丁包 Mirror酱 全部接入校验",
+          "value": "3 路径全覆盖"
+        }
+      ],
+      "module": "自动更新与联网安全",
+      "note": "Linux 沙盒完成全部逻辑与静态门禁验证，Windows 进程等待用例交由 CI 实跑核验",
+      "specs": [
+        {
+          "key": "检查更新白名单",
+          "value": "HTTPS + 443 + 官方与香港"
+        },
+        {
+          "key": "安装包与镜像",
+          "value": "不含香港 Mirror酱限公网HTTPS"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖 仅改 3 个文件"
+        }
+      ],
+      "title": "更新检查与下载路径强制接入重定向白名单校验"
+    },
+    "stats": "3 文件 · +277 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-23T13:21:49.390286+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
