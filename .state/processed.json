@@ -6302,6 +6302,66 @@
     "status": "ok",
     "updated_at": "2026-12-23T17:49:19.209826+00:00"
   },
+  "Evo-Apex/Evo#290": {
+    "asset_path": "evo-apex/evo/pr_290.png",
+    "branch": "fix/screen-foreground-and-end-guard",
+    "head_sha": "ae447e48f92d055bca9902b560fa6507cc118304",
+    "input_hash": "spec:6b4b5b2c7423",
+    "mode": "spec",
+    "spec": {
+      "after": "新增主屏前台守卫切出即停抓屏保缓冲并推进尾录收尾；局内实帧 HUD 后 squad_out 双新帧防抖、伪结算 15 秒 3 帧自愈且解耦探测黑洞，重开经验值页连带清理幽灵 HUD。",
+      "before": "整屏模式下切出桌面仍持续抓屏识别，易误判结算并落入 60 秒后台高频探测黑洞；局内单帧 squad_out 即播结束提示音，重开上一局经验值页伴随幽灵 HUD 时仍会重复落库。",
+      "changes": [
+        "code/game_window.py：新增主屏前台守卫与 PID 缓存快路径，主屏被遮或最小化暂停，双屏副屏与异常 fail-open 放行。",
+        "code/live_collect.py与match_recording.py：切出前移至抓屏前并推进尾录停录，实帧 HUD 后双新帧防抖并解耦 60s 探测。",
+        "code/in_match.py与post_match.py：非冠军伪结算 15 秒 3 帧自愈清伪名次，重开经验值页去重拦截同轮延迟交接幽灵 HUD。",
+        "tests/与tools/：隔离离线采集测试与录像重放前台守卫，补齐前台暂停、旧帧防击穿、自愈及幽灵 HUD 双时序契约测试。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 全链路守卫"
+      ],
+      "kicker": "FOREGROUND & END GUARD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "保缓冲推进尾录双屏副屏放行",
+          "value": "切出即停抓屏"
+        },
+        {
+          "accent": false,
+          "label": "消除伪结算误报与 60s 探测黑洞",
+          "value": "2帧防抖 + 3帧自愈"
+        },
+        {
+          "accent": false,
+          "label": "覆盖重开经验页双时序延迟交接",
+          "value": "0 幽灵局落库"
+        }
+      ],
+      "module": "采集与结算",
+      "note": "112 组定向回归与 19 项首局自动适配全绿，双屏副屏与未运行均安全放行。",
+      "specs": [
+        {
+          "key": "前台快路径",
+          "value": "缓存 PID 零进程快照"
+        },
+        {
+          "key": "伪结算自愈",
+          "value": "15秒内 3 帧存活撤销"
+        },
+        {
+          "key": "幽灵页去重",
+          "value": "全字段重合清延迟交接"
+        }
+      ],
+      "title": "整屏前台守卫与伪结算自愈及幽灵经验页去重"
+    },
+    "stats": "11 文件 · +581 / -29",
+    "status": "ok",
+    "updated_at": "2026-12-23T17:56:39.026165+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
