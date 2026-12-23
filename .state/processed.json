@@ -5235,6 +5235,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T07:05:22.793402+00:00"
   },
+  "Evo-Apex/Evo#270": {
+    "asset_path": "evo-apex/evo/pr_270.png",
+    "branch": "perf/webview2-suspend-cv",
+    "head_sha": "74bd5704d6b87cfc5ca1cc6f984072864938e01d",
+    "input_hash": "spec:d72d406588be",
+    "mode": "spec",
+    "spec": {
+      "after": "非直播且无播音页面最小化满 20 秒先隐藏控件再调用 TrySuspendAsync 并观察 Task 结果，还原或托盘唤回自动 Resume 与恢复可见，同时初始化关闭四项无用内置开关。",
+      "before": "窗口最小化后仅切换低内存水位，非直播页面渲染进程仍持续常驻占用内存，且状态栏、默认脚本弹窗、滑动导航与双指缩放四项无用内置功能长期开启。",
+      "changes": [
+        "code/app_window.py：新增 _is_watch_url 与 20s 代次防穿透延迟挂起，先设 wv.Visible=False 再观察 Task<bool> 并处理还原与熔断",
+        "code/app_window.py：新增 _configure_settings 在内核就绪时单次关闭四项无用 CoreWebView2Settings 且兼容旧运行时属性缺失",
+        "tests/test_webview2.py：补全非直播挂起、直播有声跳过、Task 故障与在途还原竞态、过期代次、开关瘦身及公开门面隔离契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 条件挂起"
+      ],
+      "kicker": "WEBVIEW2 LIFECYCLE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "非直播无播音页最小化安全冻结渲染进程",
+          "value": "20s 延迟挂起"
+        },
+        {
+          "accent": false,
+          "label": "状态栏 脚本弹窗 滑动导航 双指缩放瘦身",
+          "value": "4项关闭"
+        },
+        {
+          "accent": false,
+          "label": "直播 录像 有声页与在途还原全链路保护",
+          "value": "零误挂起"
+        }
+      ],
+      "module": "窗口与 WebView2",
+      "note": "单测与静态检查全过 真实 WinForms 挂起内存降幅待有头窗口实测复核",
+      "specs": [
+        {
+          "key": "前置护栏",
+          "value": "先隐藏控件再挂起"
+        },
+        {
+          "key": "竞态防护",
+          "value": "代次校验防穿透"
+        },
+        {
+          "key": "门面边界",
+          "value": "公开桥接零新增"
+        }
+      ],
+      "title": "非直播页最小化延迟挂起与内置开关瘦身"
+    },
+    "stats": "2 文件 · +538 / -22",
+    "status": "ok",
+    "updated_at": "2026-12-23T11:06:15.815052+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
