@@ -9271,5 +9271,64 @@
     "stats": "2 文件 · +139 / -7",
     "status": "ok",
     "updated_at": "2026-12-23T12:56:24.524694+00:00"
+  },
+  "Relogys/Evo#78": {
+    "asset_path": "relogys/evo/pr_78.png",
+    "branch": "stitch/cloud-backup-idle-fingerprint-hash-first-jm1-5e941842-b87f-42d1-bbd2-b593991dc25a",
+    "head_sha": "6f741de0fcd138b21ddd995c7d834f33ed45f82e",
+    "input_hash": "spec:2c694784c369",
+    "mode": "spec",
+    "spec": {
+      "after": "将归档拆分为快照摘要与压缩两阶段，并引入基于库文件与 extras 摘要的进程内空闲指纹缓存；无变更时直接短路跳过全库复制与压缩，指纹失效但内容未变时跳过 gzip 压缩。",
+      "before": "后台定时云备份在满 3 小时后每 30 分钟调用 backup_now，每次均无条件执行 SQLite 全库复制、DROP TABLE、VACUUM 与 gzip 压缩，直到打包完成后才比对摘要并丢弃压缩包。",
+      "changes": [
+        "code/cloud_backup.py：拆分 make_archive 为 _prepare_snapshot 与 _compress_snapshot，保持归档格式与公共接口不变",
+        "code/cloud_backup.py：引入 _stamp_lock 与 _idle_stamps 空闲指纹短路，支持并发写入保护与 clear_last 联动失效",
+        "tests/test_cloud_backup.py：新增两条 Red-on-base 契约测试，覆盖空闲短路、仅 mtime 变动跳过 gzip 及变更与强制上传"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归测试: 5 组通过",
+        "静态 CI: ruff 与检查全过"
+      ],
+      "kicker": "CLOUD BACKUP PERF",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "2000 局空闲复检耗时 提速 110 倍",
+          "value": "74.93ms → 0.68ms"
+        },
+        {
+          "accent": false,
+          "label": "指纹失效但内容未变时跳过 gzip 压缩",
+          "value": "74.93ms → 50.47ms"
+        },
+        {
+          "accent": false,
+          "label": "无变更空闲轮询零 backup_db 与零 gzip",
+          "value": "0 次复制/压缩"
+        }
+      ],
+      "module": "云备份与存储",
+      "note": "仅改动云备份与单测 2 个文件 Linux 下跳过 1 项 Windows 专用网络盘 WAL 用例",
+      "specs": [
+        {
+          "key": "并发写入保护",
+          "value": "快照前后指纹比对防漏传"
+        },
+        {
+          "key": "多账户隔离",
+          "value": "按账户与库路径分键缓存"
+        },
+        {
+          "key": "接口兼容",
+          "value": "归档格式与 force 语义不变"
+        }
+      ],
+      "title": "云备份空闲指纹短路与先哈希后压缩"
+    },
+    "stats": "2 文件 · +330 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-23T12:57:09.008975+00:00"
   }
 }
