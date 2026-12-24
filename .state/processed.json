@@ -6660,6 +6660,66 @@
     "status": "ok",
     "updated_at": "2026-12-24T14:17:30.348481+00:00"
   },
+  "Evo-Apex/Evo#303": {
+    "asset_path": "evo-apex/evo/pr_303.png",
+    "branch": "feat/esports-perf-and-custom-multiview",
+    "head_sha": "6ff17f3587c1c5957bb36d8bd96520690f8ffb85",
+    "input_hash": "spec:319208aa247d",
+    "mode": "spec",
+    "spec": {
+      "after": "后端改单房时间戳保鲜与流式房间单飞，看播页走SWR并直出首屏状态种子秒开播；列表接入PJAX中止、rAF合帧并移除218个并发动画；新增即时搜索、左上角圆点勾选最多9位与纯净右侧备选多视角及右键移出。",
+      "before": "单个抖音房快跳过令218位缓存整盘失效，看播页首屏同步等赛程与登录核对长期卡在正在看谁在播；列表页缺PJAX取消致流泄漏且每次重排拆装218节点，弹幕逐条读写触发重排且不支持自由组合备选多视角。",
+      "changes": [
+        "code/panel_esports.py、live_status.py：单房时间戳保鲜、流式房间单飞、抖音ttwid预热锁与自选多视角接口",
+        "panel/templates/esports.html、style_esports.css：接入PJAX流中止、修fill全量重插与rAF合帧，新增搜索与9位勾选栏",
+        "panel/templates/esports_watch.html、style_watch.css：首屏status_seed秒播、批量弹幕去重排、纯净自选备选栏与右键移出",
+        "tests/test_esports*.py、docs/面板.md：补齐单飞缓存、Node VM前端行为与失败重试契约并同步文档"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 去阻塞防重绘"
+      ],
+      "kicker": "ESPORTS PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "消除单房快跳过导致218位缓存整盘失效",
+          "value": "单房保鲜 + 单飞"
+        },
+        {
+          "accent": false,
+          "label": "支持1主屏8备选秒切 避开6连接池死锁",
+          "value": "9位备选 + 1-4屏"
+        },
+        {
+          "accent": false,
+          "label": "三轨零冲突合流 对立审计P0P1清零",
+          "value": "128/129 回归全绿"
+        }
+      ],
+      "module": "电竞与看直播页",
+      "note": "不增新依赖不改库结构，保留既有赛事与单人看播路径，7个原子提交可逐块审阅。",
+      "specs": [
+        {
+          "key": "备选与同播",
+          "value": "最多9备选 1到4屏"
+        },
+        {
+          "key": "缓存与单飞",
+          "value": "单房判鲜 零跨页驱逐"
+        },
+        {
+          "key": "重绘与泄漏",
+          "value": "rAF合帧 PJAX断流"
+        }
+      ],
+      "title": "电竞与看播页去阻塞防重绘并新增自选多视角"
+    },
+    "stats": "11 文件 · +2889 / -204",
+    "status": "ok",
+    "updated_at": "2026-12-24T15:59:52.207690+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
