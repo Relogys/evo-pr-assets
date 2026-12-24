@@ -6481,6 +6481,66 @@
     "status": "ok",
     "updated_at": "2026-12-24T08:46:34.336313+00:00"
   },
+  "Evo-Apex/Evo#300": {
+    "asset_path": "evo-apex/evo/pr_300.png",
+    "branch": "fix/long-session-recording-reliability",
+    "head_sha": "ee9b1e087545bdb835dc2866a4b08e025a136031",
+    "input_hash": "spec:66d935361dbf",
+    "mode": "spec",
+    "spec": {
+      "after": "打通截屏可重入升级重启与托盘心跳看门狗，接入大厅与经验页校准退化，补齐 OCR 重试、锁库短退避、极小浮窗宽容与脱敏诊断，封堵跨局经验页静默丢局并限流队列。",
+      "before": "连续多局后截屏异常易落入一次性自救死胡同且托盘无心跳检测，自动校准坏档案缺少退化机制，主循环遇锁库或 OCR 瞬错直接崩溃，连打跳大厅经验页可能静默丢局。",
+      "changes": [
+        "code/live_collect.py & wgc_capture.py & evo_app.py：截屏无画面支持冷却升级 NeedRestart，补齐 120s 心跳看门狗与稳定运行清零退避。",
+        "code/ui_calibration/live_auto.py & live_collect.py：大厅与经验值页接入失败计数退化，暂停配置后同步清理悬空比例恢复自校验。",
+        "code/ocr.py & live_collect.py：保留 120s 模型释放策略，补充 OCR 瞬错单次重建重试与主循环 SQLite 锁库短退避。",
+        "code/game_window.py & post_match.py & match_recording.py：极小浮窗放行与脱敏进程诊断，连打经验页先收尾再记新局，封顶待读队列。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 7处守卫"
+      ],
+      "kicker": "COLLECTOR RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "子进程假死超时自动终止并洁净拉起",
+          "value": "120s 看门狗"
+        },
+        {
+          "accent": false,
+          "label": "连打未回大厅待读击杀缓存全局封顶",
+          "value": "800 snips"
+        },
+        {
+          "accent": false,
+          "label": "覆盖 7 类长时故障的回归契约全绿",
+          "value": "20/20 PASS"
+        }
+      ],
+      "module": "长时采集稳定性",
+      "note": "5 组原子提交逐一通过 ruff 零告警与 20 项长时可靠性单测，不触碰面板前端代码。",
+      "specs": [
+        {
+          "key": "隐私与原则一",
+          "value": "零 OpenProcess 零标题"
+        },
+        {
+          "key": "模型释放周期",
+          "value": "保持 120s 甜点不变"
+        },
+        {
+          "key": "提交组织",
+          "value": "5 组独立原子提交"
+        }
+      ],
+      "title": "修补长时连续对局截屏失联校准锁死与静默丢局"
+    },
+    "stats": "10 文件 · +1463 / -65",
+    "status": "ok",
+    "updated_at": "2026-12-24T08:47:43.708845+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
