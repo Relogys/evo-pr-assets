@@ -6601,6 +6601,65 @@
     "status": "ok",
     "updated_at": "2026-12-24T08:47:43.708845+00:00"
   },
+  "Evo-Apex/Evo#302": {
+    "asset_path": "evo-apex/evo/pr_302.png",
+    "branch": "fix/recording-group-marks-anchor",
+    "head_sha": "c04c04a2e094764aee00ae21e732faa1d2eefdba",
+    "input_hash": "spec:15d7337b4250",
+    "mode": "spec",
+    "spec": {
+      "after": "改为对比组首锚点时间，仅将落在当前气泡实际定位右侧一个图标宽内的事件归入同组；超出即起新气泡，彻底消除链式滚雪球并保持防图标重叠约束，连续交战波形分布准确，同时补充播放页与边界回归测试。",
+      "before": "panel_recordings.group_marks 拿当前事件对比组内末尾事件时间，在连续交战或密集事件下只要相邻间隔不超单图标宽就会链式无限向后吞并，14分钟局跨度30秒的15个事件被压进首事件单气泡，后续波形空缺且跳转大幅回退。",
+      "changes": [
+        "code/panel_recordings.py：group_marks 归组判距由组尾改为组首锚点，同步更新说明注释并保持 2.4% 窗口与 1 秒下限不变",
+        "tests/test_recordings_page.py：新增每隔12秒链式拆分、短视频1秒边界与空值守卫及15事件播放页端到端回归测试",
+        "docs/面板.md：同步播放页时间轴标记归组规则文案，明确按组内第一个事件判距而非按前一个事件链式顺延"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 防雪球合并"
+      ],
+      "kicker": "TIMELINE MARKERS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "14分01秒连续交战簇不再吞成单气泡",
+          "value": "15合1 -> 拆为6+9"
+        },
+        {
+          "accent": false,
+          "label": "消除单链接滚雪球 保持单图标宽防重叠",
+          "value": "末尾 -> 组首锚点"
+        },
+        {
+          "accent": false,
+          "label": "Red-on-base 3项基线必红 新代码全通过",
+          "value": "75/75 回归全绿"
+        }
+      ],
+      "module": "录像播放页",
+      "note": "不改原有图标宽比例与数据库结构，与同文件在途 PR 改动行零重叠。",
+      "specs": [
+        {
+          "key": "归组锚点",
+          "value": "相对组首事件判距"
+        },
+        {
+          "key": "窗口参数",
+          "value": "保持 2.4% 与 1s"
+        },
+        {
+          "key": "改动边界",
+          "value": "单点修改零撞车"
+        }
+      ],
+      "title": "录像时间轴标记按组首锚点归组防链式雪球合并"
+    },
+    "stats": "3 文件 · +43 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-24T14:17:30.348481+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
