@@ -6481,6 +6481,66 @@
     "status": "ok",
     "updated_at": "2026-12-24T08:46:34.336313+00:00"
   },
+  "Evo-Apex/Evo#299": {
+    "asset_path": "evo-apex/evo/pr_299.png",
+    "branch": "perf/replay-stream-and-priority",
+    "head_sha": "31b9cbfa4363d2b7fb56368a571b4e2b9d8fee93",
+    "input_hash": "spec:b944310563b4",
+    "mode": "spec",
+    "spec": {
+      "after": "按 Apex 运行状态动态切换窗口与 WebView2 优先级，录像升级 256KB 分块 Range 流与条件缓存，播放期暂停全机扫描与灯串动画，闲置手柄自动退避并封顶 HLS 队列。",
+      "before": "窗口与 WebView2 始终锁定低优先级，本地 MP4 走默认 8KB 循环且禁用缓存，播放页每两秒扫描全机进程且闲置手柄持续高刷空转，HLS 遇卡顿内存无界增长。",
+      "changes": [
+        "code/app_window.py & process_info.py：按 Apex 进程状态同步窗口及 WebView2 后代优先级，严守原则一不触碰外部进程。",
+        "code/panel_recordings.py：以 256KB 分块流式实现完整 Range/206/416/304/If-Range 与断流即关句柄，替代 8KB 无缓存循环。",
+        "panel/base.html & recordings_watch.html & gamepad.js：播放期停两秒进程枚举与彩灯动画，进度线走合成层，手柄闲置退避。",
+        "code/hls_relay.py & esports_watch.html：封顶 HLS 在途与待下分片队列防卡顿爆内存，弹幕解析复用单例解码器。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "性能: 流与优先级"
+      ],
+      "kicker": "PLAYBACK PERF PRIORITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "本地 MP4 分块大小提升减少 Python I/O 32倍",
+          "value": "8KB -> 256KB"
+        },
+        {
+          "accent": false,
+          "label": "未开 Apex 正常优先级 开游戏自动降级",
+          "value": "NORMAL / LOW"
+        },
+        {
+          "accent": false,
+          "label": "闲置手柄退出高刷 rAF 改低频轻探",
+          "value": "3s -> 150ms"
+        }
+      ],
+      "module": "录像播放与窗口性能",
+      "note": "所有专项单测、Node 沙箱与 ruff 校验全绿，未改 mpegts 追帧参数保直播稳态。",
+      "specs": [
+        {
+          "key": "游戏检测",
+          "value": "复用 DX11/DX12 进程名"
+        },
+        {
+          "key": "缓存策略",
+          "value": "强 ETag 配合 60s 缓存"
+        },
+        {
+          "key": "提交组织",
+          "value": "4 组独立原子提交"
+        }
+      ],
+      "title": "优化本地录像分块吐流并按游戏状态动态调优优先级"
+    },
+    "stats": "19 文件 · +1076 / -61",
+    "status": "ok",
+    "updated_at": "2026-12-24T09:24:12.437150+00:00"
+  },
   "Evo-Apex/Evo#300": {
     "asset_path": "evo-apex/evo/pr_300.png",
     "branch": "fix/long-session-recording-reliability",
