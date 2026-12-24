@@ -6362,6 +6362,65 @@
     "status": "ok",
     "updated_at": "2026-12-23T18:00:12.423556+00:00"
   },
+  "Evo-Apex/Evo#293": {
+    "asset_path": "evo-apex/evo/pr_293.png",
+    "branch": "fix/rec-device-select-overflow",
+    "head_sha": "4d349c675328aa7b01da1ffaf9ec10994a800654",
+    "input_hash": "spec:c3e9d980efbc",
+    "mode": "spec",
+    "spec": {
+      "after": "单点收口 style_recordings.css，允许两行操作区在卡片宽度内收缩并改用后代选择器约束 select 受控省略截断，同时锁定刷新按钮单行不折行，宽中窄三档视口零溢出。",
+      "before": "设置页新增刷新设备按钮后将播放与麦克风下拉框包进 .setting-actions.inline，导致原有直接子选择器失效并叠加 flex-shrink:0，长设备名连带按钮直接冲出卡片右边界。",
+      "changes": [
+        "panel/static/style_recordings.css：接管两行 .setting-actions 允许按卡片宽收缩，兼容桌面横排与窄屏竖排不拉高行高。",
+        "panel/static/style_recordings.css：以组合后代选择器恢复 select 560px 上限、min-width:0 与省略号截断，锁定刷新按钮不折行。",
+        "tests/test_recordings_page.py：补充操作区、下拉框与刷新按钮三项 CSS 契约测试，在 origin/beta 必红当前全绿。"
+      ],
+      "checks": [
+        "自核审计: 通过",
+        "Red-on-base: 通过",
+        "界面: 宽窄适配"
+      ],
+      "kicker": "SETTINGS LAYOUT FIX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "1280/800/480px 三档宽度贴边不越界",
+          "value": "溢出 -> 0px"
+        },
+        {
+          "accent": false,
+          "label": "宽屏封顶 窄屏自动收缩省略截断",
+          "value": "560px / 322px"
+        },
+        {
+          "accent": false,
+          "label": "零模板与脚本改动不误伤他行",
+          "value": "仅改 1 个 CSS"
+        }
+      ],
+      "module": "设置页布局",
+      "note": "Chromium 三档宽度实测 80 字符设备名零溢出，与双视角 PR 零行交叉。",
+      "specs": [
+        {
+          "key": "作用域边界",
+          "value": "仅限两行设备设置"
+        },
+        {
+          "key": "窄屏兼容",
+          "value": "38px 自然行高零膨胀"
+        },
+        {
+          "key": "改动范围",
+          "value": "纯 CSS 加静态契约"
+        }
+      ],
+      "title": "修复录像设备下拉框包入操作区后冲出卡片边界"
+    },
+    "stats": "2 文件 · +28 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-24T00:16:18.995267+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
