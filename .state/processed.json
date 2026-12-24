@@ -6663,7 +6663,7 @@
   "Evo-Apex/Evo#303": {
     "asset_path": "evo-apex/evo/pr_303.png",
     "branch": "feat/esports-perf-and-custom-multiview",
-    "head_sha": "6ff17f3587c1c5957bb36d8bd96520690f8ffb85",
+    "head_sha": "be89bad0cebccbea06419bc3d8484341d202860c",
     "input_hash": "spec:319208aa247d",
     "mode": "spec",
     "spec": {
@@ -6716,9 +6716,9 @@
       ],
       "title": "电竞与看播页去阻塞防重绘并新增自选多视角"
     },
-    "stats": "11 文件 · +2889 / -204",
+    "stats": "13 文件 · +3422 / -299",
     "status": "ok",
-    "updated_at": "2026-12-24T15:59:52.207690+00:00"
+    "updated_at": "2026-12-24T16:53:39.302192+00:00"
   },
   "Evo-Apex/Evo#304": {
     "asset_path": "evo-apex/evo/pr_304.png",
