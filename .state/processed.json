@@ -6723,7 +6723,7 @@
   "Evo-Apex/Evo#304": {
     "asset_path": "evo-apex/evo/pr_304.png",
     "branch": "stitch/add-observer-mode-phase-1-jm1-86c064c1-5fc7-4888-af06-146d5bfe8c75",
-    "head_sha": "a2404cf7ea391d3d6217e268d9b1ce743bdd8fe0",
+    "head_sha": "54283b4b56b139fc5ea7de40c1243ae2e69a7181",
     "input_hash": "spec:8452c7ef25c0",
     "mode": "spec",
     "spec": {
@@ -6778,7 +6778,7 @@
     },
     "stats": "4 文件 · +929 / -0",
     "status": "ok",
-    "updated_at": "2026-12-24T16:27:45.791402+00:00"
+    "updated_at": "2026-12-24T17:01:51.525336+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
