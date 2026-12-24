@@ -6723,7 +6723,7 @@
   "Evo-Apex/Evo#304": {
     "asset_path": "evo-apex/evo/pr_304.png",
     "branch": "stitch/add-observer-mode-phase-1-jm1-86c064c1-5fc7-4888-af06-146d5bfe8c75",
-    "head_sha": "7505a1a24bb9741e1ef802106fb7d0f97508753e",
+    "head_sha": "aec331ee8c5a83bfc87ee9f70f6783ecec34337c",
     "input_hash": "spec:8452c7ef25c0",
     "mode": "spec",
     "spec": {
@@ -6776,9 +6776,9 @@
       ],
       "title": "独立赛事 OB 状态机低频后台识别与零污染契约"
     },
-    "stats": "22 文件 · +4224 / -19",
+    "stats": "36 文件 · +5908 / -71",
     "status": "ok",
-    "updated_at": "2026-12-24T17:34:51.917027+00:00"
+    "updated_at": "2026-12-24T17:54:10.623082+00:00"
   },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
