@@ -6421,6 +6421,66 @@
     "status": "ok",
     "updated_at": "2026-12-24T00:16:18.995267+00:00"
   },
+  "Evo-Apex/Evo#298": {
+    "asset_path": "evo-apex/evo/pr_298.png",
+    "branch": "feat/table-top-scrollbar",
+    "head_sha": "3ef72e87c3f0815c9ce34205d19fbe2dcb4c7dcc",
+    "input_hash": "spec:83efd977cf79",
+    "mode": "spec",
+    "spec": {
+      "after": "在每个横向溢出的表格容器前置同步吸顶滚动条，宽度足够时零占位隐藏，溢出时固定于顶部并自动隐藏重复底栏，支持双向同步与 PJAX 切页回收。",
+      "before": "战绩页与宽数据表固定最小宽度且单页展示二十行，窗口缩窄时右侧 RP 等列被裁切，原生横向滚动条落在整页底部视口之外，首屏难以察觉表格可横向滚动。",
+      "changes": [
+        "panel/static/table_scroll.js：通过 ResizeObserver 监听容器与表格宽度，动态插入前置顶部条并实现双向 scrollLeft 同步与切页清理。",
+        "panel/static/style_base.css：增加顶部吸顶滚动条与高对比度样式，顶部条激活时隐藏重复底部滚动条并保留无脚本回退。",
+        "panel/static/pjax_shell.js & base.html：常驻外置加载并挂接 PJAX 切页重绑钩子，保持脚本行数契约与既有断点约束不变。",
+        "tests/test_table_scroll.py：覆盖路由、静态缓存、WCAG 对比度计算与 Node 沙箱双向同步及切页回收验证。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "界面: 窄窗显滚"
+      ],
+      "kicker": "PANEL TABLE SCROLL",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "宽窗无溢出时顶部占位高度完全隐身",
+          "value": "0px"
+        },
+        {
+          "accent": false,
+          "label": "明暗双主题滑块对比度均超 3:1",
+          "value": "4.0-4.6:1"
+        },
+        {
+          "accent": false,
+          "label": "核心实现与沙箱单测按职责拆离",
+          "value": "2 commits"
+        }
+      ],
+      "module": "面板表格交互",
+      "note": "已在 1280x860 与 960x640 明暗主题及应用模式实测通过，无破坏性列改造。",
+      "specs": [
+        {
+          "key": "布局兼容",
+          "value": "不改行数与列结构"
+        },
+        {
+          "key": "吸顶位置",
+          "value": "浏览器 0px 应用 34px"
+        },
+        {
+          "key": "适用范围",
+          "value": "全站 table-wrap 宽表"
+        }
+      ],
+      "title": "窄窗口横向溢出表格增加吸顶顶部同步滚动条"
+    },
+    "stats": "5 文件 · +777 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-24T08:46:34.336313+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
