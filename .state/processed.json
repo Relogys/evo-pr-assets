@@ -11115,61 +11115,61 @@
   "Relogys/Evo#87": {
     "asset_path": "relogys/evo/pr_87.png",
     "branch": "stitch/add-observer-mode-phase-1-jm1-86c064c1-5fc7-4888-af06-146d5bfe8c75",
-    "head_sha": "54283b4b56b139fc5ea7de40c1243ae2e69a7181",
-    "input_hash": "spec:8452c7ef25c0",
+    "head_sha": "7505a1a24bb9741e1ef802106fb7d0f97508753e",
+    "input_hash": "spec:7c20eb5cd433",
     "mode": "spec",
     "spec": {
-      "after": "独立封装 OB 判定、连续帧开录、30 秒无帧切屏防抖、锁外 1 秒后台 OCR 与顶层 observer=true 的 sidecar 契约，零修改热点文件并为后续弱挂载与构建期裁剪奠定底座。",
-      "before": "原有主录制链路强依赖个人局开局结算过滤与战绩表关联，既会导致赛事 OB 录像被误判为靶场删除或切屏断录，又会串污染个人战绩，且核心录制与面板文件处于多 PR 高冲突热点区。",
+      "after": "完成第 1 波主链弱挂载与视角跳播条，并落地第 2 波运行态 ≥2.0s 节流及可 0 字节裁剪的设置页独立 OB 测试台（离线 MP4 回放 + 指定视频窗口瞬态实机联测），普通版零入侵。",
+      "before": "赛事 OB 专版缺少主链挂载、运行态写盘节流以及脱离 60 人自定义房的离线/实机验证手段，每帧高频刷盘且无法直接复用 MP4 或桌面视频窗口自测全链路。",
       "changes": [
-        "code/observer_mode.py：实现连续帧确认、成盒拒录、30 秒无帧防抖、锁外后台 OCR、区间合并与 sidecar 契约",
-        "config/observer.json：写入 1920x1080 基准 ROI、gray/inv_2x 回退阈值与可扩展收尾画面配置",
-        "config/templates/observer/README.md：约定无 PII 纯 UI 模板裁剪规范与待补繁中收尾模板清单",
-        "tests/test_observer_mode.py：新增 Red-on-base 契约测试与轻量导入校验，由 run_all 自动发现"
+        "code/observer_mode.py & code/live_collect.py：OB 主链早返回旁路、30s 切屏防抖与运行态 ≥2.0s 落盘节流",
+        "code/match_recording.py & code/obs_control.py & code/panel_recordings.py：OB 独立录屏会话、顶层 sidecar 与镜头视角跳播条",
+        "code/observer_testlab.py & code/game_window.py & code/wgc_capture.py：离线 MP4 锁外抽帧回放、可见窗口枚举与瞬态窗口目标极薄分流",
+        "code/panel_observer.py & code/panel_app.py & panel/templates/_settings_observer.html：弱挂载 OB 测试台蓝图与无 innerHTML 设置页局部模板"
       ],
       "checks": [
-        "契约单测: 7/7 通过",
-        "Red-on-base: 通过",
-        "CI 静态与 Ruff: 通过"
+        "契约单测: 17/17 通过",
+        "桌面面板渲染: 0 JS 报错",
+        "CI 静态与 Ruff: 全部通过"
       ],
-      "kicker": "OBSERVER MODE PHASE 1",
+      "kicker": "OBSERVER MODE WAVE 1 + 2",
       "metrics": [
         {
           "accent": true,
-          "label": "零触碰热点文件安全收敛阶段 1",
-          "value": "4 个新文件"
+          "label": "阶段 1 与第 1/2 波契约单测全绿",
+          "value": "17/17 通过"
         },
         {
           "accent": false,
-          "label": "切屏失焦无帧推进不断录超限收尾",
-          "value": "30s 防抖"
+          "label": "运行态状态不变免高频刷盘 变化即落盘",
+          "value": "≥2.0s 节流"
         },
         {
           "accent": false,
-          "label": "锁外后台 OCR 与 camera_views 区间合并",
-          "value": "≤1次/秒"
+          "label": "OB 录制与测试台零污染 SQLite matches",
+          "value": "0 写入"
         }
       ],
-      "module": "赛事 OB 独立底座",
-      "note": "本阶段不改动主循环与面板路由；完整 test_light.py 待带 cv2 的 Windows CI 复核。",
+      "module": "赛事 OB 与独立测试台",
+      "note": "未改动 tests/run_all.py；Win32 实机窗口枚举与全量 Windows 回归待 Windows CI 复核。",
       "specs": [
+        {
+          "key": "普通版裁剪",
+          "value": "弱挂载 + ignore missing 0 字节可裁"
+        },
         {
           "key": "顶层导入",
           "value": "零 cv2/numpy/OCR 重依赖"
         },
         {
-          "key": "并发安全",
-          "value": "OCR 推理严格在 Lock 外执行"
-        },
-        {
-          "key": "数据隔离",
-          "value": "零 SQLite 改动且剥离 account"
+          "key": "安全与数据库",
+          "value": "CSRF + 零 innerHTML / SCHEMA 12"
         }
       ],
-      "title": "独立赛事 OB 状态机低频后台识别与零污染契约"
+      "title": "赛事 OB 专版主链弱挂载、视角面板与设置页独立测试台"
     },
-    "stats": "4 文件 · +929 / -0",
+    "stats": "22 文件 · +4224 / -19",
     "status": "ok",
-    "updated_at": "2026-12-24T17:01:11.712416+00:00"
+    "updated_at": "2026-12-24T17:33:47.219173+00:00"
   }
 }
