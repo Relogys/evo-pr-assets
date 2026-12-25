@@ -11645,5 +11645,64 @@
     "stats": "3 文件 · +526 / -14",
     "status": "ok",
     "updated_at": "2026-12-25T18:17:44.841987+00:00"
+  },
+  "Relogys/Evo#97": {
+    "asset_path": "relogys/evo/pr_97.png",
+    "branch": "stitch/perf-account-store-owner-cache-jm0-0694b4e1-a4f3-4ccc-9eeb-26e68b6f5823",
+    "head_sha": "04312b21908ecfffde9e5a32c22d205966838efe",
+    "input_hash": "spec:80e6cdc4f761",
+    "mode": "spec",
+    "spec": {
+      "after": "以主库与 WAL 文件指纹做线程安全内存缓存并在 _write_db_owner 主动失效 锁内纯内存操作 读错绝不缓存 连续探测仅建连一次且保持多账户隔离语义",
+      "before": "已登录场景下每次面板请求与后台云同步轮询都会调用 _read_db_owner 每次新建只读 SQLite 连接并查 sqlite_master 与 evo_meta 2000 次耗时 1025ms",
+      "changes": [
+        "code/account_store.py：新增线程安全文件指纹缓存与代际防回填 覆盖主库与 WAL 状态并处理首读 0 字节 WAL 避免重复 miss",
+        "code/account_store.py：新增 _invalidate_owner_cache 并在 _write_db_owner 早退与 finally 路径主动失效缓存 确保写后立即可见",
+        "tests/test_account_store.py：补齐 2 项 Red-on-base 契约测试 覆盖连续探测单次建连 写路径失效 外部 WAL 更新 删库与读错恢复"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归与 Ruff: 通过",
+        "静检与防漏: 通过"
+      ],
+      "kicker": "ACCOUNT STORE PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "WAL 模式 2000 次归属探测实测提速 23.6 倍",
+          "value": "1025ms → 43.4ms"
+        },
+        {
+          "accent": false,
+          "label": "连续探测仅建连一次只读 SQLite 句柄",
+          "value": "10 次 → 1 次"
+        },
+        {
+          "accent": false,
+          "label": "锁库或读错不污染缓存 下次调用正常重试",
+          "value": "_READ_ERROR 不缓存"
+        }
+      ],
+      "module": "账户存储",
+      "note": "Linux 沙箱已实测 WAL 基准与 29 项账户存储测试 Windows 完整单测待 CI 复验",
+      "specs": [
+        {
+          "key": "缓存指纹",
+          "value": "主库与 WAL stat"
+        },
+        {
+          "key": "并发锁边界",
+          "value": "锁内纯内存无 IO"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件零新依赖"
+        }
+      ],
+      "title": "主库归属探测引入文件指纹缓存与写路径失效"
+    },
+    "stats": "2 文件 · +125 / -10",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:18:32.580902+00:00"
   }
 }
