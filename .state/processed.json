@@ -11407,5 +11407,65 @@
     "stats": "2 文件 · +116 / -6",
     "status": "ok",
     "updated_at": "2026-12-25T18:11:44.174315+00:00"
+  },
+  "Relogys/Evo#92": {
+    "asset_path": "relogys/evo/pr_92.png",
+    "branch": "stitch/fix/teammates-roi-scale-fallback-jm1-20506f92-ddc6-4597-829e-1231f12abe2b",
+    "head_sha": "4f58ed14222162c262f9d88ec3c6529341d1be9c",
+    "input_hash": "spec:999a1aee313e",
+    "mode": "spec",
+    "spec": {
+      "after": "解析器与运行时读数入口显式透传 layout.Mapping 基准变换，未传入时按多字段框宽中位数与 21 比 9 居中高度缩放回退，双场景水平偏移误差归零且保留既有 4K 拉伸契约",
+      "before": "derive_teammate_rois 仅用单字段 kda 框宽比推算水平缩放 sx，缺省 kda 时退化为整图宽度比，导致 1080p 微调 kda 框宽触发 177px 漂移、21 比 9 无 kda 校准偏移 243px",
+      "changes": [
+        "code/ui_calibration/teammates_roi.py：新增 base_transform 参数与 _horizontal_scale 多字段中位数及 21 比 9 高度缩放回退",
+        "code/ui_calibration/resolver.py：official_summary_boxes 与 with_derived_teammates 显式透传布局基准变换",
+        "code/teammates.py：read_teammates 复用 layout.Mapping 与 base_transform 解耦单字段框宽",
+        "tests/test_teammates.py：新增 1080p kda 调宽与 3440×1440 超宽屏缺省 kda 两项 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 通过",
+        "静态与 Ruff: 通过"
+      ],
+      "kicker": "UI CALIBRATION GEOMETRY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "1080p 单字段调宽 kda 时队友框水平误差",
+          "value": "±177px → 0px"
+        },
+        {
+          "accent": false,
+          "label": "3440×1440 超宽屏无 kda 校准偏移误差",
+          "value": "+243px → 0px"
+        },
+        {
+          "accent": false,
+          "label": "几何计算零阻塞零新增依赖不改纵轴",
+          "value": "O(1) 纯内存"
+        }
+      ],
+      "module": "校准与队友识别",
+      "note": "离线单测与静态检查全绿 本机缺 captures 跳过 2 组实图用例",
+      "specs": [
+        {
+          "key": "水平尺度来源",
+          "value": "优先透传布局基准 sx"
+        },
+        {
+          "key": "无变换回退",
+          "value": "多字段中位数与 21 比 9 居中"
+        },
+        {
+          "key": "兼容契约",
+          "value": "保留 4K 拉伸与左裁剪"
+        }
+      ],
+      "title": "透传布局基准变换消除队友卡片水平漂移"
+    },
+    "stats": "4 文件 · +96 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:12:39.512116+00:00"
   }
 }
