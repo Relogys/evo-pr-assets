@@ -11289,5 +11289,64 @@
     "stats": "2 文件 · +156 / -11",
     "status": "ok",
     "updated_at": "2026-12-25T18:10:09.998703+00:00"
+  },
+  "Relogys/Evo#90": {
+    "asset_path": "relogys/evo/pr_90.png",
+    "branch": "stitch/fix-aspect-vote-bypass-roi-override-jm1-cbd5e53e-6c53-4979-a60b-a9ca08640d47",
+    "head_sha": "6fed49a259a37b139e8bea39ff598466d3228cce",
+    "input_hash": "spec:4e45a85e1ee9",
+    "mode": "spec",
+    "spec": {
+      "after": "ScreenDetector.similarity 新增向后兼容关键字参数 official=False 并透传至 _region，AspectGuess._vote 经 _screen_similarity 以 official=True 按官方布局几何比对候选比例，兼顾双参替身且不吞内部异常",
+      "before": "实况采集通过 set_roi_overrides 注入画面固定像素框后，ScreenDetector.similarity 仍以 official=False 裁剪并跳过 layout.cut 比例映射，导致 AspectGuess._vote 对所有候选比例算出相同高分并恒判为 None",
+      "changes": [
+        "code/screens.py：为 ScreenDetector.similarity 增加 official=False 关键字参数并透传 _region，默认调用继续沿用校准像素框",
+        "code/game_aspect.py：新增 _screen_similarity 并在 AspectGuess._vote 中以 official=True 比对，安全兼容双参测试替身",
+        "tests/test_aspect.py：新增离线 Red-on-base 契约测试，覆盖校准覆写、官方区分度、投票命中与异常传播"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "定向离线单测: 通过",
+        "CI 静态检查: 全部通过"
+      ],
+      "kicker": "ASPECT DETECTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "启用校准覆写后的比例投票结果恢复准确命中",
+          "value": "None → 16:10"
+        },
+        {
+          "accent": false,
+          "label": "official=True 下错误比例与目标比例拉开明显分差",
+          "value": "0.120 vs 0.970"
+        },
+        {
+          "accent": false,
+          "label": "纯内存布尔参数透传 不拖慢 0.3s 实况主循环",
+          "value": "零额外 IO"
+        }
+      ],
+      "module": "画面比例与外观检测",
+      "note": "离线契约与静态检查全部通过，依赖本机 captures 的实拍重放按预期跳过",
+      "specs": [
+        {
+          "key": "默认兼容性",
+          "value": "official 默认 False"
+        },
+        {
+          "key": "替身回退",
+          "value": "仅捕获 official 签名错"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 3 文件零新依赖"
+        }
+      ],
+      "title": "比例投票绕过校准像素框覆写恢复比例区分度"
+    },
+    "stats": "3 文件 · +115 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:10:54.330784+00:00"
   }
 }
