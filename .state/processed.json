@@ -6957,6 +6957,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:31:40.853554+00:00"
   },
+  "Evo-Apex/Evo#311": {
+    "asset_path": "evo-apex/evo/pr_311.png",
+    "branch": "stitch/fix-launch-community-vote-delete-race-jm1-edeb3f88-a896-47a5-888f-321d0281cc6f",
+    "head_sha": "c5e7d33a9e850408d1882ebfd88d19a66dfb9b1f",
+    "input_hash": "spec:b269c6f4351d",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 readResponse 统一识别 403 与非 JSON 响应并输出中文提示 按条目 ID 锁定投票与删除在途态并保留本人禁用态 抄作业列表引入 loadSeq 序号守卫丢弃过期排序响应",
+      "before": "非官方与抄作业脚本直接对响应执行 r.json 未校验 r.ok 或 403 投票与删除无并发锁和异常捕获 口令失效或断网静默失败且连点重复提交 切换排序时旧响应会覆盖新列表",
+      "changes": [
+        "panel/templates/_tools_launch_tips_script.html：新增 readResponse 处理 403 与非 JSON 响应，补齐投票删除在途锁、忙碌态与失败恢复",
+        "panel/templates/_tools_launch_copy_script.html：同步升级响应校验与投票删除并发保护，在 load 中引入递增 loadSeq 守卫防排序乱序覆盖",
+        "tests/test_panel_tools.py：新增 2 项 Node DOM 沙箱 Red-on-base 契约测试，直接验证渲染后社区脚本的 403、并发锁与排序防竞态"
+      ],
+      "checks": [
+        "Red-on-base: 2 项通过",
+        "静态门禁: ruff 与 ci_checks 通过",
+        "Chrome 实测: 0 异常"
+      ],
+      "kicker": "LAUNCH COMMUNITY ROBUSTNESS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "工具页回归与 2 项 Red-on-base 契约全绿",
+          "value": "51/51 通过"
+        },
+        {
+          "accent": false,
+          "label": "投票与删除防连点且保留本人禁用态",
+          "value": "按 ID 在途锁"
+        },
+        {
+          "accent": false,
+          "label": "快速切换最热与最新杜绝旧响应覆盖",
+          "value": "loadSeq 守卫"
+        }
+      ],
+      "module": "启动项社区前端",
+      "note": "仅收敛于启动项社区两份脚本与单测 Linux 下跳过 Windows 目录联接用例",
+      "specs": [
+        {
+          "key": "响应校验",
+          "value": "区分 403 与断连中文提示"
+        },
+        {
+          "key": "并发保护",
+          "value": "按条目 ID 加锁与忙碌态"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改前端模板与契约测试"
+        }
+      ],
+      "title": "启动项社区页补齐投票删除在途锁与排序防竞态"
+    },
+    "stats": "3 文件 · +658 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:32:30.593864+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
