@@ -6898,6 +6898,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:30:50.679667+00:00"
   },
+  "Evo-Apex/Evo#310": {
+    "asset_path": "evo-apex/evo/pr_310.png",
+    "branch": "stitch/fix-messages-sqlite-cache-wal-jm0-056d332b-0b4b-4f73-9c61-3888674d00eb",
+    "head_sha": "27af958980a71d73c8050b4a10ade90d0b8d94e6",
+    "input_hash": "spec:f9ffe0e9ef3a",
+    "mode": "spec",
+    "spec": {
+      "after": "移除全局路径缓存并在每次连接初始化时统一设置等待超时、启用预写日志模式与幂等建表，初始化异常时立即关闭连接后再上抛，同时保持原有降级语义与空文件守卫。",
+      "before": "无锁全局集合仅按路径缓存建表状态，运行期删库或重建后跳过建表，后续读写因缺少表静默失败；默认使用删除日志模式，且初始化语句抛错时未关闭已打开的连接。",
+      "changes": [
+        "code/messages.py：移除无锁路径缓存集合，在连接初始化中执行超时与日志模式配置及幂等建表，异常路径先关闭连接再上抛。",
+        "code/messages.py：统一路径规范化并保持未读计数在数据库文件不存在时直接返回零，避免误创建空数据库文件。",
+        "tests/test_messages.py：新增同进程删库重建与预写日志及异常关闭连接两项契约测试，在基线分支复现失败后全部通过。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff 与静态检查: 通过",
+        "并发写入压测: 通过"
+      ],
+      "kicker": "STORAGE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "日志模式切换为预写日志支持并发读写",
+          "value": "delete → wal"
+        },
+        {
+          "accent": false,
+          "label": "连接初始化统一配置锁等待超时上限",
+          "value": "5000ms"
+        },
+        {
+          "accent": false,
+          "label": "初始化异常路径显式关闭已打开连接",
+          "value": "0 句柄泄漏"
+        }
+      ],
+      "module": "消息中心存储",
+      "note": "已在 Linux 沙箱完成存储契约与静态检查，Windows 完整面板套件由 CI 执行。",
+      "specs": [
+        {
+          "key": "建表策略",
+          "value": "无缓存幂等建表"
+        },
+        {
+          "key": "日志与锁",
+          "value": "WAL 与 5 秒超时"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件无新依赖"
+        }
+      ],
+      "title": "修复消息中心数据库建表缓存失效并启用WAL"
+    },
+    "stats": "2 文件 · +75 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:31:40.853554+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
