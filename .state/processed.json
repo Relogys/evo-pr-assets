@@ -11706,7 +11706,7 @@
   "Relogys/Evo#91": {
     "asset_path": "relogys/evo/pr_91.png",
     "branch": "stitch/fix-mate-name-sampling-and-fallback-jm0-4da9be46-c5fb-49dd-9c45-df1f3b8ef0d3",
-    "head_sha": "4a0cb683f7bce2883a5b650aec70637485fbcf14",
+    "head_sha": "897dd0a593ae4954368321f2acfd226797351252",
     "input_hash": "spec:18e63de70c5f",
     "mode": "spec",
     "spec": {
@@ -11758,9 +11758,9 @@
       ],
       "title": "分散队友名延迟采样并在读空时回退早期切片"
     },
-    "stats": "2 文件 · +116 / -6",
+    "stats": "3 文件 · +122 / -9",
     "status": "ok",
-    "updated_at": "2026-12-25T18:11:44.174315+00:00"
+    "updated_at": "2026-12-25T18:36:55.453818+00:00"
   },
   "Relogys/Evo#92": {
     "asset_path": "relogys/evo/pr_92.png",
