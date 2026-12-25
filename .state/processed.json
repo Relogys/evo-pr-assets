@@ -7016,6 +7016,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:32:30.593864+00:00"
   },
+  "Evo-Apex/Evo#312": {
+    "asset_path": "evo-apex/evo/pr_312.png",
+    "branch": "stitch/fix-feedback-qq-overwrite-and-races-jm1-7d49287a-4d8e-43a2-a234-898fe5d99321",
+    "head_sha": "55b82478dc5a2a758b386abdb952341400125c9a",
+    "input_hash": "spec:4ae85f03422f",
+    "mode": "spec",
+    "spec": {
+      "after": "群号与正则独立命名，单点 readJson 校验状态码并透传错误原因，loadSeq 丢弃过期响应且刷新失败保留既有列表，finish 即时确认并在四条发帖入口统一防重入。",
+      "before": "同作用域正则重声明覆盖群号常量导致报错显示正则，未校验 HTTP 状态码吞掉口令过期提示，发帖确认依赖重载且刷新失败清空列表，提交入口缺少防重入拦截。",
+      "changes": [
+        "panel/templates/feedback.html：拆分 FEEDBACK_GROUP 与 QQ_RE，新增单点 readJson 校验状态码并向 send 与 load 透传结构化错误原因。",
+        "panel/templates/feedback.html：维护 loadSeq 忽略乱序旧响应，刷新失败保留既有列表并轻提示，finish 关窗后立即确认并补齐四入口 busy 拦截。",
+        "tests/test_panel_busy_guards.py：在 feedback_guard_checks 中新增两项 Red-on-base 契约断言覆盖群号分离、状态码解析、序号保护与防重入。"
+      ],
+      "checks": [
+        "Red-on-base: 23/23 通过",
+        "回归测试: 38/38 通过",
+        "浏览器 E2E: 零 pageerror"
+      ],
+      "kicker": "FEEDBACK RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "Red-on-base 契约测试全通过",
+          "value": "21/23 → 23/23"
+        },
+        {
+          "accent": false,
+          "label": "test_feedback 回归与 E2E 零报错",
+          "value": "38/38 通过"
+        },
+        {
+          "accent": false,
+          "label": "表单重试与无日志路径统一加锁",
+          "value": "4 入口防重入"
+        }
+      ],
+      "module": "反馈页前端脚本",
+      "note": "仅修改反馈页前端脚本与契约测试，不改动后端接口契约与既有排序筛选及点赞锁行为",
+      "specs": [
+        {
+          "key": "响应解析",
+          "value": "单点 readJson 校验"
+        },
+        {
+          "key": "竞态防护",
+          "value": "loadSeq 序号与保留列表"
+        },
+        {
+          "key": "改动边界",
+          "value": "2 文件不改后端路由"
+        }
+      ],
+      "title": "反馈页修复群号覆盖提交确认丢失与请求竞态"
+    },
+    "stats": "2 文件 · +63 / -15",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:35:15.056205+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
