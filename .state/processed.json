@@ -11526,5 +11526,65 @@
     "stats": "2 文件 · +63 / -15",
     "status": "ok",
     "updated_at": "2026-12-25T18:15:02.312552+00:00"
+  },
+  "Relogys/Evo#94": {
+    "asset_path": "relogys/evo/pr_94.png",
+    "branch": "stitch/refactor-shared-background-refresh-jm0-8da407f0-f36d-4fbc-96d3-2f10c60c8edf",
+    "head_sha": "6581541f360ea130712fc9ebb7d9bc0b7c48ed9f",
+    "input_hash": "spec:a4c00935f305",
+    "mode": "spec",
+    "spec": {
+      "after": "在 single_flight 新增 BackgroundRefresh 状态机与 stat_key 辅助，原位复用调用方锁与状态字典，两处模块删除重复状态流转代码并完整保留既有测试钩子、公开接口与业务域规则。",
+      "before": "esports_data 与 scrims_data 各自维护约 75 行非阻塞 SWR 后台刷新状态机与文件缓存键校验，修复 done 事件等待或线程启动异常回滚竞态时被迫在两处同步双改，维护成本高且存在行为漂移风险。",
+      "changes": [
+        "code/single_flight.py：新增 BackgroundRefresh 状态机与 stat_key 辅助，集中管理单飞防重入、30 秒退避、完成等待与异常回滚",
+        "code/esports_data.py：接入 BackgroundRefresh 与 stat_key，删除重复刷新状态机并保留 RELAY_FRESH 与 refresh_state",
+        "code/scrims_data.py：按 kind 构造 _refreshers 复用状态机与 stat_key，保留 _flights 单飞委托、MAX_AGE 与 off 开关",
+        "tests/test_single_flight.py：新增 2 项 Red-on-base 契约测试覆盖并发单飞、退避与 force 穿透、工作异常及线程启动失败回滚"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态检查与 Ruff: 通过",
+        "SWR 行为验证: 通过"
+      ],
+      "kicker": "SHARED SWR REFRESH",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "电竞与训练赛模块净删重复状态机代码",
+          "value": "-94 行"
+        },
+        {
+          "accent": false,
+          "label": "单飞与后台刷新契约测试全部通过",
+          "value": "13/13 项"
+        },
+        {
+          "accent": false,
+          "label": "零新增依赖且原位保留全部测试钩子",
+          "value": "4 个文件"
+        }
+      ],
+      "module": "单飞与数据缓存",
+      "note": "Linux 沙盒已完成单飞契约与 SWR 行为验证，Windows 全量测试套件交由 CI 复核",
+      "specs": [
+        {
+          "key": "锁内约束",
+          "value": "仅纯内存字典读写无 IO"
+        },
+        {
+          "key": "测试钩子",
+          "value": "原位复用状态字典与锁引用"
+        },
+        {
+          "key": "退避策略",
+          "value": "失败 30 秒退避支持 force 穿透"
+        }
+      ],
+      "title": "单飞模块收敛后台刷新状态机消除双份重复维护"
+    },
+    "stats": "4 文件 · +178 / -119",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:16:54.041103+00:00"
   }
 }
