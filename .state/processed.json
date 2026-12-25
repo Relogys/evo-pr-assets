@@ -7075,6 +7075,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:35:15.056205+00:00"
   },
+  "Evo-Apex/Evo#315": {
+    "asset_path": "evo-apex/evo/pr_315.png",
+    "branch": "stitch/reuse-net-route-gunzip-capped-jm0-8e71dbf4-6881-4439-b1ca-0e18cbfc607f",
+    "head_sha": "7f4a22af0ed1dbec99f2ddb8bdb1b7c01a4c17b4",
+    "input_hash": "spec:bcbe53276414",
+    "mode": "spec",
+    "spec": {
+      "after": "live_status.py 删除重复函数体并直接从 net_route 导入重导出 gunzip_capped，全仓多段 gzip 有界解压收敛为单一实现，所有负 limit 统一抛出明确 ValueError 且保留模块导出契约",
+      "before": "live_status.py 重复定义了缺少负 limit 校验的 gunzip_capped，传入空字节与 limit=-1 时静默返回空字节，传入压缩流与 -1 或 -2 时抛出不一致错误，与 net_route 存在安全边界漂移",
+      "changes": [
+        "code/live_status.py：删除重复 gunzip_capped 定义并改为 from net_route import gunzip_capped 重导出，保留 import zlib 与现有调用链",
+        "tests/test_esports.py：在 query_checks 补充 2 条 Red-on-base 契约测试，覆盖函数对象收敛与 3 组负 limit 统一异常校验",
+        "全仓调用链兼容：douyin_enter、douyin_chat.read_push 与 test_douyin_chat 属性替换测试无需改动即可无缝复用单一实现"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 通过",
+        "Ruff与卫生检查: 通过"
+      ],
+      "kicker": "NETWORK & GZIP SAFETY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "全仓 gunzip_capped 实现单点收敛",
+          "value": "2 份 → 1 份"
+        },
+        {
+          "accent": false,
+          "label": "负 limit 场景统一拦截并报 limit 不能为负",
+          "value": "3/3 统一抛错"
+        },
+        {
+          "accent": false,
+          "label": "删除重复解压函数 零新增依赖零循环导入",
+          "value": "-9 行净精简"
+        }
+      ],
+      "module": "直播状态与网络解压",
+      "note": "仅改动 live_status 与 esports 单测，Windows 子进程用例由 CI 补跑",
+      "specs": [
+        {
+          "key": "收敛方式",
+          "value": "直接导入并重导出"
+        },
+        {
+          "key": "负值防护",
+          "value": "统一抛 ValueError"
+        },
+        {
+          "key": "依赖边界",
+          "value": "无循环依赖零新包"
+        }
+      ],
+      "title": "直播状态复用网络层有界解压收口负值校验"
+    },
+    "stats": "2 文件 · +15 / -24",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:36:14.027677+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
