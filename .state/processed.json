@@ -11171,5 +11171,64 @@
     "stats": "22 文件 · +4224 / -19",
     "status": "ok",
     "updated_at": "2026-12-24T17:33:47.219173+00:00"
+  },
+  "Relogys/Evo#88": {
+    "asset_path": "relogys/evo/pr_88.png",
+    "branch": "stitch/fix/xp-page-zero-rp-guard-jm0-a01bb4ee-d746-45e9-9a17-66a8d88f1794",
+    "head_sha": "71aed375bf63cbbc2a721efb051884fec99a7024",
+    "input_hash": "spec:6a828adac580",
+    "mode": "spec",
+    "spec": {
+      "after": "current_rank 在冒号归一化后直接复用 remaining_rp 判定零分中途帧 统一拦截简繁英单位与多零分隔符写法 确保 read_xp 稳定留空不污染段位与进度记录",
+      "before": "经验值页 current_rank 仅用单字符正则拦截 0 RP 中途帧 当出现中文排位点数单位或多零分隔符误读时绕过守卫 导致 read_xp 静默输出升段前旧段位与满格进度",
+      "changes": [
+        "code/xp_page.py：current_rank 开头兼容全角半角冒号前缀并改用 remaining_rp 等于 0 统一拦截升段动画中途帧",
+        "tests/test_xp_page.py：新增 7 类 0 分中途帧 Red-on-base 离线契约测试 同步锁死 current_rank 与 read_xp 行为",
+        "tests/test_xp_page.py：补充非零含零剩余分数与旧写法前缀回归断言 验证不误拦正常段位与进度反推"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff 静态检查: 通过",
+        "离线单测: 通过"
+      ],
+      "kicker": "XP PAGE RANK GUARD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "多语言单位与多零 0 RP 样本拦截通过率",
+          "value": "0/7 → 7/7"
+        },
+        {
+          "accent": false,
+          "label": "current_rank 与 remaining_rp 共用零分口径",
+          "value": "单点收敛"
+        },
+        {
+          "accent": false,
+          "label": "纯内存正则复用 不影响 0.3s 主循环",
+          "value": "0 额外 IO"
+        }
+      ],
+      "module": "经验值页识别",
+      "note": "本机 Linux 跑通离线契约测试与全部静态检查 截图集测试待 Windows CI 验证",
+      "specs": [
+        {
+          "key": "零分判定",
+          "value": "复用 remaining_rp 统一口径"
+        },
+        {
+          "key": "旧前缀兼容",
+          "value": "全角半角冒号后缀截取"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件零新增依赖"
+        }
+      ],
+      "title": "复用剩余分数解析统一升段动画零分守卫"
+    },
+    "stats": "2 文件 · +47 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:07:07.277583+00:00"
   }
 }
