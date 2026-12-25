@@ -11230,5 +11230,64 @@
     "stats": "2 文件 · +47 / -4",
     "status": "ok",
     "updated_at": "2026-12-25T18:07:07.277583+00:00"
+  },
+  "Relogys/Evo#89": {
+    "asset_path": "relogys/evo/pr_89.png",
+    "branch": "stitch/fix-summary-page-numeric-ocr-and-duration-jm0-70d18940-60a8-427a-a644-a00e3e97ad3d",
+    "head_sha": "8ebd26833d7abd48ee2caab4504d5919367f43b4",
+    "input_hash": "spec:ff4f417028af",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 _clean_field_text 将字母转数字收敛到独立数值词元并保留标点归一化，拒绝英文标签伪数字且正确提取 POSITION #12，同时在 parse duration 校验秒数小于 60，并保持 clean 对外兼容。",
+      "before": "field_value 解析前调用 clean 全局替换 O o l I 为数字，英文标签如 SQUAD KILLS 与 Damage Done 会误变成合法整数并凭高置信度压过真实数字，POSITION #12 误截为 0，且 12:83 未检秒数直接入库。",
+      "changes": [
+        "code/summary_page.py：新增 _clean_field_text 实现词元级字母转数字替换，并在 field_value 启用同时保持 clean 原签名兼容",
+        "code/summary_page.py：在 parse 的 duration 分支增加 int(m[2]) < 60 校验，拦截非法秒数进入 to_seconds 换算",
+        "tests/test_summary_page.py：新增离线契约测试覆盖英文标签拒绝、真实数字优先、合法误读保留与非法时长拦截"
+      ],
+      "checks": [
+        "Red-on-base: 4 项基线失败转通过",
+        "离线契约与回归: 8 项全部通过",
+        "静态规范: Ruff 与 CI 守卫通过"
+      ],
+      "kicker": "SUMMARY OCR ACCURACY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "英文 UI 标签不再误转为合法整数",
+          "value": "4 类标签 → None"
+        },
+        {
+          "accent": false,
+          "label": "英文前缀名次不再被 O 误截为 0",
+          "value": "POSITION #12 → 12"
+        },
+        {
+          "accent": false,
+          "label": "拒绝 12:83 等非法生存时间入库",
+          "value": "秒数 < 60 校验"
+        }
+      ],
+      "module": "总结页识别",
+      "note": "本机无私有 captures 截图，截图停留测试已如实标注跳过，离线契约与回归均已实测通过。",
+      "specs": [
+        {
+          "key": "清洗边界",
+          "value": "独立数值词元局部替换"
+        },
+        {
+          "key": "时长校验",
+          "value": "秒数严格小于 60"
+        },
+        {
+          "key": "改动范围",
+          "value": "纯内存零 IO 仅改 2 文件"
+        }
+      ],
+      "title": "总结页词元级数字清洗与生存时间秒数校验"
+    },
+    "stats": "2 文件 · +156 / -11",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:10:09.998703+00:00"
   }
 }
