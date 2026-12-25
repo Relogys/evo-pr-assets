@@ -11586,5 +11586,64 @@
     "stats": "4 文件 · +178 / -119",
     "status": "ok",
     "updated_at": "2026-12-25T18:16:54.041103+00:00"
+  },
+  "Relogys/Evo#95": {
+    "asset_path": "relogys/evo/pr_95.png",
+    "branch": "stitch/fix/phone-transfer-countdown-recovery-jm1-921d45a7-d8bd-4f9a-b90d-adf03702e411",
+    "head_sha": "3a4518c8f52d7b9fcf3108d5dd9e1829cad54933",
+    "input_hash": "spec:011c1c990083",
+    "mode": "spec",
+    "spec": {
+      "after": "单一格式化函数每秒更新中文倒计时 poll 容忍连续 2 次瞬时抖动并在成功时清零计数 send 统一拦截异常回落中文 重试始终刷新网卡并支持点击遮罩取消会话",
+      "before": "poll 每秒计算剩余秒数却未写回状态栏且首次抖动即销毁二维码 send 未校验响应类型直接解析 JSON 暴露英文底层报错 重试不刷新网卡且未绑定遮罩关闭",
+      "changes": [
+        "panel/static/phone_transfer.js：加固 send 响应解析与中文兜底 新增 formatWaiting 实时倒计时 poll 连续失败容错 重试刷新网卡与遮罩点击关闭",
+        "panel/templates/_phone_transfer.html：为传到手机弹窗补齐 aria-describedby 与说明段落 id 保持与全局弹窗无障碍属性一致",
+        "tests/test_phone_transfer.py：补充 2 组 Red-on-base node:vm 前端契约测试 覆盖倒计时 抖动恢复 中文错误 网卡刷新与遮罩取消"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "契约与回归测试: 4/4 通过",
+        "静态检查与面板实测: 通过"
+      ],
+      "kicker": "PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "轮询瞬时抖动保留二维码 满3次或超期再收口",
+          "value": "3次容错"
+        },
+        {
+          "accent": false,
+          "label": "start 与 poll 统一输出剩余分秒实时反馈",
+          "value": "1秒倒计时"
+        },
+        {
+          "accent": false,
+          "label": "网络中断与非JSON响应统一兜底中文提示",
+          "value": "0英文报错"
+        }
+      ],
+      "module": "设置页传到手机弹窗",
+      "note": "仅修改设置页传到手机前端弹窗与测试 未触碰后端传输协议与数据库",
+      "specs": [
+        {
+          "key": "轮询重试上限",
+          "value": "连续失败 3 次"
+        },
+        {
+          "key": "接口兼容性",
+          "value": "零后端接口改动"
+        },
+        {
+          "key": "改动边界",
+          "value": "严格收敛 3 个文件"
+        }
+      ],
+      "title": "补齐传到手机弹窗实时倒计时与轮询容错闭环"
+    },
+    "stats": "3 文件 · +526 / -14",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:17:44.841987+00:00"
   }
 }
