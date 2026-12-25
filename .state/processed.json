@@ -6960,7 +6960,7 @@
   "Evo-Apex/Evo#311": {
     "asset_path": "evo-apex/evo/pr_311.png",
     "branch": "stitch/fix-launch-community-vote-delete-race-jm1-edeb3f88-a896-47a5-888f-321d0281cc6f",
-    "head_sha": "c5e7d33a9e850408d1882ebfd88d19a66dfb9b1f",
+    "head_sha": "595a9fc0f62062b5ba570bbb23add515ba5fea41",
     "input_hash": "spec:b269c6f4351d",
     "mode": "spec",
     "spec": {
@@ -7012,9 +7012,9 @@
       ],
       "title": "启动项社区页补齐投票删除在途锁与排序防竞态"
     },
-    "stats": "3 文件 · +658 / -13",
+    "stats": "3 文件 · +660 / -13",
     "status": "ok",
-    "updated_at": "2026-12-25T18:32:30.593864+00:00"
+    "updated_at": "2026-12-25T18:51:02.027537+00:00"
   },
   "Evo-Apex/Evo#312": {
     "asset_path": "evo-apex/evo/pr_312.png",
