@@ -7134,6 +7134,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:36:14.027677+00:00"
   },
+  "Evo-Apex/Evo#316": {
+    "asset_path": "evo-apex/evo/pr_316.png",
+    "branch": "stitch/fix-mate-name-sampling-and-fallback-jm0-4da9be46-c5fb-49dd-9c45-df1f3b8ef0d3",
+    "head_sha": "897dd0a593ae4954368321f2acfd226797351252",
+    "input_hash": "spec:18e63de70c5f",
+    "mode": "spec",
+    "spec": {
+      "after": "为延迟切片引入 5 秒最小采样间隔并在传奇锁定后推迟冷却期探测 将 3 次采样分散到跨 10 秒窗口 局末主切片全空时自动回退 mate_early 并在交接后同步释放两份切片内存",
+      "before": "首次认出队友满 2 秒后 0.3 秒循环连续 3 帧在 0.6 秒内填满 mate_names 并永久停采 且局末仅判列表非空不判 OCR 结果 只要这 0.9 秒被短暂遮挡即整局丢队友名",
+      "changes": [
+        "code/in_match.py：新增 MATE_NAME_STEP=5.0 间隔采样并在传奇锁定冷却期推迟探测 避免 0.6 秒突发填满与空转",
+        "code/in_match.py：修复 _read_mates 在延迟切片全空时回退 mate_early 并在 _hand_over 同步清缓存",
+        "tests/test_in_match.py：新增 2 条 Red-on-base 契约测试覆盖短暂遮挡恢复与早期切片回退及缓存释放"
+      ],
+      "checks": [
+        "Red-on-base: 2/2 通过",
+        "单测回归: test_in_match 通过",
+        "静态检查: ruff/CI 全通过"
+      ],
+      "kicker": "IN-MATCH RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "3 块延迟队友名切片覆盖时间窗口",
+          "value": "0.6s → ~10s"
+        },
+        {
+          "accent": false,
+          "label": "单槽位整局 mate_legend 探测次数",
+          "value": "10 → 6 次"
+        },
+        {
+          "accent": false,
+          "label": "0.9 秒短时遮挡场景队友名找回率",
+          "value": "0/2 → 2/2"
+        }
+      ],
+      "module": "对局识别",
+      "note": "仅改 2 个文件 不动配置与库 缺少本地 captures 的截图用例已跳过",
+      "specs": [
+        {
+          "key": "采样间隔",
+          "value": "MATE_NAME_STEP = 5.0 秒"
+        },
+        {
+          "key": "回退边界",
+          "value": "主切片全空才读 mate_early"
+        },
+        {
+          "key": "性能红线",
+          "value": "0.3s 循环零 OCR 与零阻塞 IO"
+        }
+      ],
+      "title": "分散队友名延迟采样并在读空时回退早期切片"
+    },
+    "stats": "3 文件 · +122 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-25T18:50:15.816322+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
