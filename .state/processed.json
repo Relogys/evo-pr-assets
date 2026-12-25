@@ -6898,6 +6898,185 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:30:50.679667+00:00"
   },
+  "Evo-Apex/Evo#307": {
+    "asset_path": "evo-apex/evo/pr_307.png",
+    "branch": "stitch/fix-aspect-vote-bypass-roi-override-jm1-cbd5e53e-6c53-4979-a60b-a9ca08640d47",
+    "head_sha": "6fed49a259a37b139e8bea39ff598466d3228cce",
+    "input_hash": "spec:4e45a85e1ee9",
+    "mode": "spec",
+    "spec": {
+      "after": "ScreenDetector.similarity 新增向后兼容关键字参数 official=False 并透传至 _region，AspectGuess._vote 经 _screen_similarity 以 official=True 按官方布局几何比对候选比例，兼顾双参替身且不吞内部异常",
+      "before": "实况采集通过 set_roi_overrides 注入画面固定像素框后，ScreenDetector.similarity 仍以 official=False 裁剪并跳过 layout.cut 比例映射，导致 AspectGuess._vote 对所有候选比例算出相同高分并恒判为 None",
+      "changes": [
+        "code/screens.py：为 ScreenDetector.similarity 增加 official=False 关键字参数并透传 _region，默认调用继续沿用校准像素框",
+        "code/game_aspect.py：新增 _screen_similarity 并在 AspectGuess._vote 中以 official=True 比对，安全兼容双参测试替身",
+        "tests/test_aspect.py：新增离线 Red-on-base 契约测试，覆盖校准覆写、官方区分度、投票命中与异常传播"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "定向离线单测: 通过",
+        "CI 静态检查: 全部通过"
+      ],
+      "kicker": "ASPECT DETECTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "启用校准覆写后的比例投票结果恢复准确命中",
+          "value": "None → 16:10"
+        },
+        {
+          "accent": false,
+          "label": "official=True 下错误比例与目标比例拉开明显分差",
+          "value": "0.120 vs 0.970"
+        },
+        {
+          "accent": false,
+          "label": "纯内存布尔参数透传 不拖慢 0.3s 实况主循环",
+          "value": "零额外 IO"
+        }
+      ],
+      "module": "画面比例与外观检测",
+      "note": "离线契约与静态检查全部通过，依赖本机 captures 的实拍重放按预期跳过",
+      "specs": [
+        {
+          "key": "默认兼容性",
+          "value": "official 默认 False"
+        },
+        {
+          "key": "替身回退",
+          "value": "仅捕获 official 签名错"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 3 文件零新依赖"
+        }
+      ],
+      "title": "比例投票绕过校准像素框覆写恢复比例区分度"
+    },
+    "stats": "3 文件 · +115 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:45:07.574081+00:00"
+  },
+  "Evo-Apex/Evo#308": {
+    "asset_path": "evo-apex/evo/pr_308.png",
+    "branch": "stitch/fix/teammates-roi-scale-fallback-jm1-20506f92-ddc6-4597-829e-1231f12abe2b",
+    "head_sha": "4f58ed14222162c262f9d88ec3c6529341d1be9c",
+    "input_hash": "spec:999a1aee313e",
+    "mode": "spec",
+    "spec": {
+      "after": "解析器与运行时读数入口显式透传 layout.Mapping 基准变换，未传入时按多字段框宽中位数与 21 比 9 居中高度缩放回退，双场景水平偏移误差归零且保留既有 4K 拉伸契约",
+      "before": "derive_teammate_rois 仅用单字段 kda 框宽比推算水平缩放 sx，缺省 kda 时退化为整图宽度比，导致 1080p 微调 kda 框宽触发 177px 漂移、21 比 9 无 kda 校准偏移 243px",
+      "changes": [
+        "code/ui_calibration/teammates_roi.py：新增 base_transform 参数与 _horizontal_scale 多字段中位数及 21 比 9 高度缩放回退",
+        "code/ui_calibration/resolver.py：official_summary_boxes 与 with_derived_teammates 显式透传布局基准变换",
+        "code/teammates.py：read_teammates 复用 layout.Mapping 与 base_transform 解耦单字段框宽",
+        "tests/test_teammates.py：新增 1080p kda 调宽与 3440×1440 超宽屏缺省 kda 两项 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "单测回归: 通过",
+        "静态与 Ruff: 通过"
+      ],
+      "kicker": "UI CALIBRATION GEOMETRY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "1080p 单字段调宽 kda 时队友框水平误差",
+          "value": "±177px → 0px"
+        },
+        {
+          "accent": false,
+          "label": "3440×1440 超宽屏无 kda 校准偏移误差",
+          "value": "+243px → 0px"
+        },
+        {
+          "accent": false,
+          "label": "几何计算零阻塞零新增依赖不改纵轴",
+          "value": "O(1) 纯内存"
+        }
+      ],
+      "module": "校准与队友识别",
+      "note": "离线单测与静态检查全绿 本机缺 captures 跳过 2 组实图用例",
+      "specs": [
+        {
+          "key": "水平尺度来源",
+          "value": "优先透传布局基准 sx"
+        },
+        {
+          "key": "无变换回退",
+          "value": "多字段中位数与 21 比 9 居中"
+        },
+        {
+          "key": "兼容契约",
+          "value": "保留 4K 拉伸与左裁剪"
+        }
+      ],
+      "title": "透传布局基准变换消除队友卡片水平漂移"
+    },
+    "stats": "4 文件 · +96 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:45:12.751413+00:00"
+  },
+  "Evo-Apex/Evo#309": {
+    "asset_path": "evo-apex/evo/pr_309.png",
+    "branch": "stitch/refactor-shared-background-refresh-jm0-8da407f0-f36d-4fbc-96d3-2f10c60c8edf",
+    "head_sha": "6581541f360ea130712fc9ebb7d9bc0b7c48ed9f",
+    "input_hash": "spec:a4c00935f305",
+    "mode": "spec",
+    "spec": {
+      "after": "在 single_flight 新增 BackgroundRefresh 状态机与 stat_key 辅助，原位复用调用方锁与状态字典，两处模块删除重复状态流转代码并完整保留既有测试钩子、公开接口与业务域规则。",
+      "before": "esports_data 与 scrims_data 各自维护约 75 行非阻塞 SWR 后台刷新状态机与文件缓存键校验，修复 done 事件等待或线程启动异常回滚竞态时被迫在两处同步双改，维护成本高且存在行为漂移风险。",
+      "changes": [
+        "code/single_flight.py：新增 BackgroundRefresh 状态机与 stat_key 辅助，集中管理单飞防重入、30 秒退避、完成等待与异常回滚",
+        "code/esports_data.py：接入 BackgroundRefresh 与 stat_key，删除重复刷新状态机并保留 RELAY_FRESH 与 refresh_state",
+        "code/scrims_data.py：按 kind 构造 _refreshers 复用状态机与 stat_key，保留 _flights 单飞委托、MAX_AGE 与 off 开关",
+        "tests/test_single_flight.py：新增 2 项 Red-on-base 契约测试覆盖并发单飞、退避与 force 穿透、工作异常及线程启动失败回滚"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "静态检查与 Ruff: 通过",
+        "SWR 行为验证: 通过"
+      ],
+      "kicker": "SHARED SWR REFRESH",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "电竞与训练赛模块净删重复状态机代码",
+          "value": "-94 行"
+        },
+        {
+          "accent": false,
+          "label": "单飞与后台刷新契约测试全部通过",
+          "value": "13/13 项"
+        },
+        {
+          "accent": false,
+          "label": "零新增依赖且原位保留全部测试钩子",
+          "value": "4 个文件"
+        }
+      ],
+      "module": "单飞与数据缓存",
+      "note": "Linux 沙盒已完成单飞契约与 SWR 行为验证，Windows 全量测试套件交由 CI 复核",
+      "specs": [
+        {
+          "key": "锁内约束",
+          "value": "仅纯内存字典读写无 IO"
+        },
+        {
+          "key": "测试钩子",
+          "value": "原位复用状态字典与锁引用"
+        },
+        {
+          "key": "退避策略",
+          "value": "失败 30 秒退避支持 force 穿透"
+        }
+      ],
+      "title": "单飞模块收敛后台刷新状态机消除双份重复维护"
+    },
+    "stats": "4 文件 · +178 / -119",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:45:17.798275+00:00"
+  },
   "Evo-Apex/Evo#310": {
     "asset_path": "evo-apex/evo/pr_310.png",
     "branch": "stitch/fix-messages-sqlite-cache-wal-jm0-056d332b-0b4b-4f73-9c61-3888674d00eb",
@@ -7074,6 +7253,124 @@
     "stats": "2 文件 · +63 / -15",
     "status": "ok",
     "updated_at": "2026-12-25T18:35:15.056205+00:00"
+  },
+  "Evo-Apex/Evo#313": {
+    "asset_path": "evo-apex/evo/pr_313.png",
+    "branch": "stitch/fix/phone-transfer-countdown-recovery-jm1-921d45a7-d8bd-4f9a-b90d-adf03702e411",
+    "head_sha": "3a4518c8f52d7b9fcf3108d5dd9e1829cad54933",
+    "input_hash": "spec:011c1c990083",
+    "mode": "spec",
+    "spec": {
+      "after": "单一格式化函数每秒更新中文倒计时 poll 容忍连续 2 次瞬时抖动并在成功时清零计数 send 统一拦截异常回落中文 重试始终刷新网卡并支持点击遮罩取消会话",
+      "before": "poll 每秒计算剩余秒数却未写回状态栏且首次抖动即销毁二维码 send 未校验响应类型直接解析 JSON 暴露英文底层报错 重试不刷新网卡且未绑定遮罩关闭",
+      "changes": [
+        "panel/static/phone_transfer.js：加固 send 响应解析与中文兜底 新增 formatWaiting 实时倒计时 poll 连续失败容错 重试刷新网卡与遮罩点击关闭",
+        "panel/templates/_phone_transfer.html：为传到手机弹窗补齐 aria-describedby 与说明段落 id 保持与全局弹窗无障碍属性一致",
+        "tests/test_phone_transfer.py：补充 2 组 Red-on-base node:vm 前端契约测试 覆盖倒计时 抖动恢复 中文错误 网卡刷新与遮罩取消"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "契约与回归测试: 4/4 通过",
+        "静态检查与面板实测: 通过"
+      ],
+      "kicker": "PANEL RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "轮询瞬时抖动保留二维码 满3次或超期再收口",
+          "value": "3次容错"
+        },
+        {
+          "accent": false,
+          "label": "start 与 poll 统一输出剩余分秒实时反馈",
+          "value": "1秒倒计时"
+        },
+        {
+          "accent": false,
+          "label": "网络中断与非JSON响应统一兜底中文提示",
+          "value": "0英文报错"
+        }
+      ],
+      "module": "设置页传到手机弹窗",
+      "note": "仅修改设置页传到手机前端弹窗与测试 未触碰后端传输协议与数据库",
+      "specs": [
+        {
+          "key": "轮询重试上限",
+          "value": "连续失败 3 次"
+        },
+        {
+          "key": "接口兼容性",
+          "value": "零后端接口改动"
+        },
+        {
+          "key": "改动边界",
+          "value": "严格收敛 3 个文件"
+        }
+      ],
+      "title": "补齐传到手机弹窗实时倒计时与轮询容错闭环"
+    },
+    "stats": "3 文件 · +526 / -14",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:45:02.407657+00:00"
+  },
+  "Evo-Apex/Evo#314": {
+    "asset_path": "evo-apex/evo/pr_314.png",
+    "branch": "stitch/perf-account-store-owner-cache-jm0-0694b4e1-a4f3-4ccc-9eeb-26e68b6f5823",
+    "head_sha": "04312b21908ecfffde9e5a32c22d205966838efe",
+    "input_hash": "spec:80e6cdc4f761",
+    "mode": "spec",
+    "spec": {
+      "after": "以主库与 WAL 文件指纹做线程安全内存缓存并在 _write_db_owner 主动失效 锁内纯内存操作 读错绝不缓存 连续探测仅建连一次且保持多账户隔离语义",
+      "before": "已登录场景下每次面板请求与后台云同步轮询都会调用 _read_db_owner 每次新建只读 SQLite 连接并查 sqlite_master 与 evo_meta 2000 次耗时 1025ms",
+      "changes": [
+        "code/account_store.py：新增线程安全文件指纹缓存与代际防回填 覆盖主库与 WAL 状态并处理首读 0 字节 WAL 避免重复 miss",
+        "code/account_store.py：新增 _invalidate_owner_cache 并在 _write_db_owner 早退与 finally 路径主动失效缓存 确保写后立即可见",
+        "tests/test_account_store.py：补齐 2 项 Red-on-base 契约测试 覆盖连续探测单次建连 写路径失效 外部 WAL 更新 删库与读错恢复"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "回归与 Ruff: 通过",
+        "静检与防漏: 通过"
+      ],
+      "kicker": "ACCOUNT STORE PERFORMANCE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "WAL 模式 2000 次归属探测实测提速 23.6 倍",
+          "value": "1025ms → 43.4ms"
+        },
+        {
+          "accent": false,
+          "label": "连续探测仅建连一次只读 SQLite 句柄",
+          "value": "10 次 → 1 次"
+        },
+        {
+          "accent": false,
+          "label": "锁库或读错不污染缓存 下次调用正常重试",
+          "value": "_READ_ERROR 不缓存"
+        }
+      ],
+      "module": "账户存储",
+      "note": "Linux 沙箱已实测 WAL 基准与 29 项账户存储测试 Windows 完整单测待 CI 复验",
+      "specs": [
+        {
+          "key": "缓存指纹",
+          "value": "主库与 WAL stat"
+        },
+        {
+          "key": "并发锁边界",
+          "value": "锁内纯内存无 IO"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件零新依赖"
+        }
+      ],
+      "title": "主库归属探测引入文件指纹缓存与写路径失效"
+    },
+    "stats": "2 文件 · +125 / -10",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:44:57.408471+00:00"
   },
   "Evo-Apex/Evo#315": {
     "asset_path": "evo-apex/evo/pr_315.png",
@@ -12059,6 +12356,65 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:17:44.841987+00:00"
   },
+  "Relogys/Evo#96": {
+    "asset_path": "relogys/evo/pr_96.png",
+    "branch": "stitch/fix-launch-community-vote-delete-race-jm1-edeb3f88-a896-47a5-888f-321d0281cc6f",
+    "head_sha": "595a9fc0f62062b5ba570bbb23add515ba5fea41",
+    "input_hash": "spec:b269c6f4351d",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 readResponse 统一识别 403 与非 JSON 响应并输出中文提示 按条目 ID 锁定投票与删除在途态并保留本人禁用态 抄作业列表引入 loadSeq 序号守卫丢弃过期排序响应",
+      "before": "非官方与抄作业脚本直接对响应执行 r.json 未校验 r.ok 或 403 投票与删除无并发锁和异常捕获 口令失效或断网静默失败且连点重复提交 切换排序时旧响应会覆盖新列表",
+      "changes": [
+        "panel/templates/_tools_launch_tips_script.html：新增 readResponse 处理 403 与非 JSON 响应，补齐投票删除在途锁、忙碌态与失败恢复",
+        "panel/templates/_tools_launch_copy_script.html：同步升级响应校验与投票删除并发保护，在 load 中引入递增 loadSeq 守卫防排序乱序覆盖",
+        "tests/test_panel_tools.py：新增 2 项 Node DOM 沙箱 Red-on-base 契约测试，直接验证渲染后社区脚本的 403、并发锁与排序防竞态"
+      ],
+      "checks": [
+        "Red-on-base: 2 项通过",
+        "静态门禁: ruff 与 ci_checks 通过",
+        "Chrome 实测: 0 异常"
+      ],
+      "kicker": "LAUNCH COMMUNITY ROBUSTNESS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "工具页回归与 2 项 Red-on-base 契约全绿",
+          "value": "51/51 通过"
+        },
+        {
+          "accent": false,
+          "label": "投票与删除防连点且保留本人禁用态",
+          "value": "按 ID 在途锁"
+        },
+        {
+          "accent": false,
+          "label": "快速切换最热与最新杜绝旧响应覆盖",
+          "value": "loadSeq 守卫"
+        }
+      ],
+      "module": "启动项社区前端",
+      "note": "仅收敛于启动项社区两份脚本与单测 Linux 下跳过 Windows 目录联接用例",
+      "specs": [
+        {
+          "key": "响应校验",
+          "value": "区分 403 与断连中文提示"
+        },
+        {
+          "key": "并发保护",
+          "value": "按条目 ID 加锁与忙碌态"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改前端模板与契约测试"
+        }
+      ],
+      "title": "启动项社区页补齐投票删除在途锁与排序防竞态"
+    },
+    "stats": "3 文件 · +660 / -13",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:44:43.974923+00:00"
+  },
   "Relogys/Evo#97": {
     "asset_path": "relogys/evo/pr_97.png",
     "branch": "stitch/perf-account-store-owner-cache-jm0-0694b4e1-a4f3-4ccc-9eeb-26e68b6f5823",
@@ -12117,6 +12473,65 @@
     "stats": "2 文件 · +125 / -10",
     "status": "ok",
     "updated_at": "2026-12-25T18:18:32.580902+00:00"
+  },
+  "Relogys/Evo#98": {
+    "asset_path": "relogys/evo/pr_98.png",
+    "branch": "stitch/fix-messages-sqlite-cache-wal-jm0-056d332b-0b4b-4f73-9c61-3888674d00eb",
+    "head_sha": "27af958980a71d73c8050b4a10ade90d0b8d94e6",
+    "input_hash": "spec:f9ffe0e9ef3a",
+    "mode": "spec",
+    "spec": {
+      "after": "移除全局路径缓存并在每次连接初始化时统一设置等待超时、启用预写日志模式与幂等建表，初始化异常时立即关闭连接后再上抛，同时保持原有降级语义与空文件守卫。",
+      "before": "无锁全局集合仅按路径缓存建表状态，运行期删库或重建后跳过建表，后续读写因缺少表静默失败；默认使用删除日志模式，且初始化语句抛错时未关闭已打开的连接。",
+      "changes": [
+        "code/messages.py：移除无锁路径缓存集合，在连接初始化中执行超时与日志模式配置及幂等建表，异常路径先关闭连接再上抛。",
+        "code/messages.py：统一路径规范化并保持未读计数在数据库文件不存在时直接返回零，避免误创建空数据库文件。",
+        "tests/test_messages.py：新增同进程删库重建与预写日志及异常关闭连接两项契约测试，在基线分支复现失败后全部通过。"
+      ],
+      "checks": [
+        "Red-on-base: 通过",
+        "Ruff 与静态检查: 通过",
+        "并发写入压测: 通过"
+      ],
+      "kicker": "STORAGE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "日志模式切换为预写日志支持并发读写",
+          "value": "delete → wal"
+        },
+        {
+          "accent": false,
+          "label": "连接初始化统一配置锁等待超时上限",
+          "value": "5000ms"
+        },
+        {
+          "accent": false,
+          "label": "初始化异常路径显式关闭已打开连接",
+          "value": "0 句柄泄漏"
+        }
+      ],
+      "module": "消息中心存储",
+      "note": "已在 Linux 沙箱完成存储契约与静态检查，Windows 完整面板套件由 CI 执行。",
+      "specs": [
+        {
+          "key": "建表策略",
+          "value": "无缓存幂等建表"
+        },
+        {
+          "key": "日志与锁",
+          "value": "WAL 与 5 秒超时"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅改 2 文件无新依赖"
+        }
+      ],
+      "title": "修复消息中心数据库建表缓存失效并启用WAL"
+    },
+    "stats": "2 文件 · +75 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-25T20:44:51.678932+00:00"
   },
   "Relogys/Evo#99": {
     "asset_path": "relogys/evo/pr_99.png",
