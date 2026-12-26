@@ -296,6 +296,79 @@ class TestAutoPrInfographic(unittest.TestCase):
         with self.assertRaises(render_mod.InfographicError):
             render_mod.check_leaks([("title", "修复 M-061 坑位")])
 
+    def test_collect_target_prs_sweep_open_dedupes_and_catches_missed_prs(self) -> None:
+        calls: list[str] = []
+
+        def fake_req(method: str, url: str, token: str, payload=None):
+            calls.append(url)
+            if url.endswith("/pulls/322"):
+                return {"number": 322, "title": "PR4"}
+            if "/pulls?state=open" in url:
+                return [
+                    {"number": 322, "title": "PR4-summary"},
+                    {"number": 321, "title": "PR3"},
+                    {"number": 320, "title": "PR2"},
+                ]
+            raise AssertionError(url)
+
+        orig = auto_mod.github_request
+        try:
+            auto_mod.github_request = fake_req
+            # 单 PR 模式（不带 sweep_open）只抓目标 PR
+            only_one = auto_mod.collect_target_prs("Evo-Apex/Evo", "tok", pr_number=322, sweep_open=False)
+            self.assertEqual([p["number"] for p in only_one], [322])
+
+            # sweep_open 模式优先保留目标 PR 详情并顺带补扫漏网开放 PR 且去重
+            swept = auto_mod.collect_target_prs("Evo-Apex/Evo", "tok", pr_number=322, sweep_open=True)
+            self.assertEqual([p["number"] for p in swept], [322, 321, 320])
+            self.assertEqual(swept[0]["title"], "PR4")
+        finally:
+            auto_mod.github_request = orig
+
+    def test_extract_gemini_text_supports_interactions_and_candidates(self) -> None:
+        self.assertEqual(auto_mod._extract_gemini_text({"output_text": ' {"a": 1} '}), '{"a": 1}')
+        self.assertEqual(
+            auto_mod._extract_gemini_text({"outputs": [{"type": "thought", "summary": "x"}, {"type": "text", "text": '{"b":2}'}]}),
+            '{"b":2}',
+        )
+        self.assertEqual(
+            auto_mod._extract_gemini_text({"candidates": [{"content": {"parts": [{"text": '{"c":3}'}]}}]}),
+            '{"c":3}',
+        )
+
+    def test_call_gemini_rest_uses_urllib_with_store_false(self) -> None:
+        captured: dict[str, object] = {}
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self) -> bytes:
+                return json.dumps({"outputs": [{"type": "text", "text": '{"title":"测试标题"}'}]}).encode("utf-8")
+
+        def fake_urlopen(req, timeout=60):
+            captured["url"] = req.full_url
+            captured["key"] = req.get_header("X-goog-api-key")
+            captured["body"] = json.loads(req.data.decode("utf-8"))
+            captured["timeout"] = timeout
+            return _FakeResp()
+
+        orig_open = auto_mod.urllib.request.urlopen
+        try:
+            auto_mod.urllib.request.urlopen = fake_urlopen
+            res = auto_mod._call_gemini_rest("test-key", "gemini-3.5-flash-lite", "hi")
+        finally:
+            auto_mod.urllib.request.urlopen = orig_open
+
+        self.assertEqual(res, {"title": "测试标题"})
+        self.assertIn("/v1beta/interactions", str(captured["url"]))
+        self.assertEqual(captured["key"], "test-key")
+        self.assertFalse(captured["body"]["store"])  # type: ignore[index]
+        self.assertEqual(captured["body"]["model"], "gemini-3.5-flash-lite")  # type: ignore[index]
+
 
 if __name__ == "__main__":
     unittest.main()

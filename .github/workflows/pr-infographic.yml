@@ -37,17 +37,12 @@ jobs:
       - name: Checkout assets repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: "requirements.txt"
-
-      - name: Install Gemini SDK
-        run: python -m pip install -r requirements.txt
 
       - name: Scan PRs, render PNGs, push assets and patch PR bodies
         env:
@@ -60,10 +55,12 @@ jobs:
           INPUT_REPO: ${{ github.event.inputs.repo || github.event.client_payload.repo }}
           INPUT_PR: ${{ github.event.inputs.pr_number || github.event.client_payload.pr_number }}
           INPUT_FORCE: ${{ github.event.inputs.force || github.event.client_payload.force }}
+          EVENT_NAME: ${{ github.event_name }}
         shell: pwsh
         run: |
           $argsList = @("-X", "utf8", "scripts/auto_pr_infographic.py", "--push")
           if ($env:INPUT_REPO) { $argsList += @("--repo", $env:INPUT_REPO) }
           if ($env:INPUT_PR) { $argsList += @("--pr", $env:INPUT_PR) }
+          if ($env:EVENT_NAME -eq "repository_dispatch" -and $env:INPUT_PR) { $argsList += "--sweep-open" }
           if ($env:INPUT_FORCE -eq "true") { $argsList += "--force" }
           python @argsList

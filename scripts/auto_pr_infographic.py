@@ -112,12 +112,12 @@ SYSTEM_PROMPT = """你是 Evo 项目的工业风技术 PR 信息图文案提炼�
    - kicker：2 到 3 个大写英文技术短词，概括本次主题，如 "RECORDING RELIABILITY"、"CALIBRATION CENTER UI"。
    - title：14 到 22 个汉字，去掉开头模块前缀，禁止使用逗号句号顿号分号冒号斜杠等标点，可用空格分隔。
    - module：4 到 8 个字的模块标签，如 "录像与配置锁"、"采集链路"。
-   - before：65 到 95 个汉字（约 3 行饱满说明），写明触发路径、关键类/函数痛点与并发或边界后果。
-   - after：65 到 95 个汉字（约 3 行饱满说明），写明核心机制改造、状态收口策略与确定性保证。
+   - before：65 到 95 个汉字（约 3 行饱满说明），合理使用中文逗号与句号断句，写明触发路径、关键类/函数痛点与并发或边界后果。
+   - after：65 到 95 个汉字（约 3 行饱满说明），合理使用中文逗号与句号断句，写明核心机制改造、状态收口策略与确定性保证。
    - metrics：固定 3 条，撑满顶部三栏 KPI 横带（第 1 条 accent=true，其余 false）：
      value 为醒目短主值（如 "502ms → <10ms"、"fail-closed"、"单飞探测锁"），优先使用正文真实实测数字对比，无数字时提炼核心架构关键词（如 "按库隔离"、"后台单飞"），严禁编造数字；
      label 为 10 到 18 字具体副说明（如 "主循环 update 耗时 0.5s 阻塞不卡顿"）。
-   - changes：3 到 4 条，格式为 "文件或模块：具体函数与改造细节及防护效果"，每条 42 到 62 个汉字（自然排成 2 行，饱满不空洞）。
+   - changes：3 到 4 条，格式为 "文件或模块：具体函数与改造细节及防护效果"，每条 42 到 62 个汉字（合理使用逗号顿号断句，自然排成 2 行，饱满不空洞）。
    - specs：固定 3 条紧凑规格卡片，呈现在主要改动区底部（key 为 4 字中文规格名，value 为 6 到 12 字核心参数或边界，如 {"key": "配置锁策略", "value": "超时中止不写配置不启OBS"}、{"key": "并发探测", "value": "IO期间释锁同进程合并"}、{"key": "改动边界", "value": "零新增依赖不改库结构"}）。
    - checks：固定 3 条，格式为 "键: 值"：
      第 1 条：正文有独立审计、审查通过或人工复核时固定写 "独立审计: 通过"（若注明特定引擎如 Codex 审计则写对应引擎名），完全未提及则写 "静态检查: 见CI"；
@@ -418,6 +418,79 @@ def list_open_prs(repo_full_name: str, token: str) -> list[dict[str, Any]]:
     return res if isinstance(res, list) else []
 
 
+def _extract_gemini_text(resp: dict[str, Any]) -> str:
+    """兼容 Interactions API 与 generateContent REST 响应格式提取文本"""
+    if isinstance(resp.get("output_text"), str) and resp["output_text"].strip():
+        return resp["output_text"].strip()
+    outputs = resp.get("outputs")
+    if isinstance(outputs, list):
+        parts: list[str] = []
+        for item in outputs:
+            if isinstance(item, dict) and isinstance(item.get("text"), str):
+                parts.append(item["text"])
+        if parts:
+            return "".join(parts).strip()
+    candidates = resp.get("candidates")
+    if isinstance(candidates, list) and candidates:
+        content = (candidates[0] or {}).get("content") or {}
+        cparts = content.get("parts") or []
+        texts = [str(p.get("text") or "") for p in cparts if isinstance(p, dict) and p.get("text")]
+        if texts:
+            return "".join(texts).strip()
+    return ""
+
+
+def _call_gemini_rest(
+    api_key: str,
+    model: str,
+    user_input: str,
+    *,
+    timeout: int = 60,
+) -> dict[str, Any]:
+    """零第三方依赖直连 Gemini Interactions REST API 省去 Runner 每次 pip install google-genai"""
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    payload = {
+        "model": model,
+        "system_instruction": SYSTEM_PROMPT,
+        "input": user_input,
+        "store": False,
+        "generation_config": {"temperature": 0.2},
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": SPEC_SCHEMA,
+        },
+    }
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "x-goog-api-key": api_key,
+        "User-Agent": "evo-pr-assets-bot",
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace")[:300]
+        except OSError:
+            pass
+        raise InfographicError(f"Gemini REST HTTP {exc.code}: {err_body}") from exc
+    raw_text = _extract_gemini_text(body)
+    if not raw_text:
+        raise InfographicError("Gemini 返回结果为空")
+    parsed = json.loads(raw_text)
+    if not isinstance(parsed, dict):
+        raise InfographicError("Gemini 返回结果非 JSON 对象")
+    return parsed
+
+
 def extract_spec_with_gemini(
     api_key: str,
     model: str,
@@ -428,9 +501,6 @@ def extract_spec_with_gemini(
     *,
     previous_spec: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
     file_lines = [
         f"- {f.get('filename')} (+{f.get('additions', 0)}/-{f.get('deletions', 0)})"
         for f in files[:25]
@@ -456,24 +526,8 @@ def extract_spec_with_gemini(
     else:
         user_input = f"请根据以下 PR 数据提炼信息图 JSON：\n{pr_payload}"
 
-    # 此处有意为之 设 store=False 不在服务端留存 PR 数据
-    interaction = client.interactions.create(
-        model=model,
-        system_instruction=SYSTEM_PROMPT,
-        input=user_input,
-        store=False,
-        generation_config={"temperature": 0.2},
-        response_format={
-            "type": "text",
-            "mime_type": "application/json",
-            "schema": SPEC_SCHEMA,
-        },
-    )
-    raw_text = (interaction.output_text or "").strip()
-    parsed = json.loads(raw_text)
-    if not isinstance(parsed, dict):
-        raise InfographicError("Gemini 返回结果非 JSON 对象")
-    return parsed
+    # 此处有意为之 设 store=False 不在服务端留存 PR 数据；优先走纯标准库 REST，避免 Runner 每次冷装重型 SDK
+    return _call_gemini_rest(api_key, model, user_input)
 
 
 def finalize_spec_from_pr(spec: dict[str, Any], pr: dict[str, Any]) -> dict[str, Any]:
@@ -564,7 +618,7 @@ def commit_and_push_assets(
     last_err = ""
     for attempt in range(max_attempts):
         if attempt > 0:
-            ft = run_git(["fetch", "origin", "main"], cwd=repo_root)
+            ft = run_git(["fetch", "--depth=1", "origin", "main"], cwd=repo_root)
             if ft.returncode != 0:
                 raise RuntimeError(f"git fetch origin main failed: {ft.stderr}")
             rs = run_git(["reset", "--hard", "origin/main"], cwd=repo_root)
@@ -609,10 +663,46 @@ def commit_and_push_assets(
     raise RuntimeError(f"git push failed after {max_attempts} attempts: {last_err}")
 
 
+def collect_target_prs(
+    repo_name: str,
+    token: str,
+    *,
+    pr_number: int | None = None,
+    sweep_open: bool = False,
+) -> list[dict[str, Any]]:
+    """收集待处理 PR：支持单 PR 定向 + 顺带补扫同仓开放 PR，彻底消除 concurrency 队列上限 1 导致的连开丢单"""
+    prs: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    if pr_number:
+        try:
+            single_pr = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{pr_number}", token)
+            num = int(single_pr["number"])
+            prs.append(single_pr)
+            seen.add(num)
+        except urllib.error.HTTPError as exc:
+            print(f"[ERROR] 获取 {repo_name}#{pr_number} 失败: HTTP {exc.code}", file=sys.stderr)
+        if not sweep_open:
+            return prs
+    try:
+        for item in list_open_prs(repo_name, token):
+            num = int(item["number"])
+            if num not in seen:
+                prs.append(item)
+                seen.add(num)
+    except urllib.error.HTTPError as exc:
+        print(f"[ERROR] 拉取 {repo_name} PR 列表失败: HTTP {exc.code}", file=sys.stderr)
+    return prs
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="自动生成 Evo PR 信息图并回填 PR 正文")
     p.add_argument("--repo", action="append", default=[], help="指定扫描仓库 如 Relogys/Evo")
     p.add_argument("--pr", type=int, help="指定单个 PR 编号 需同时传 --repo")
+    p.add_argument(
+        "--sweep-open",
+        action="store_true",
+        help="搭配 --pr 使用：优先处理目标 PR 后顺带补扫同仓其余开放 PR，避免连开多 PR 被队列挤掉",
+    )
     p.add_argument("--force", action="store_true", help="忽略缓存与已贴图标记强制重渲染")
     p.add_argument("--push", action="store_true", help="提交并推送产物到资产仓后回填 PR 正文")
     p.add_argument("--dry-run", action="store_true", help="仅检查与打印计划 不落盘不调外部写接口")
@@ -640,19 +730,7 @@ def main() -> None:
     summary_tags: list[str] = []
 
     for repo_name in repos:
-        if args.pr:
-            try:
-                single_pr = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{args.pr}", token)
-                prs = [single_pr]
-            except urllib.error.HTTPError as exc:
-                print(f"[ERROR] 获取 {repo_name}#{args.pr} 失败: HTTP {exc.code}", file=sys.stderr)
-                continue
-        else:
-            try:
-                prs = list_open_prs(repo_name, token)
-            except urllib.error.HTTPError as exc:
-                print(f"[ERROR] 拉取 {repo_name} PR 列表失败: HTTP {exc.code}", file=sys.stderr)
-                continue
+        prs = collect_target_prs(repo_name, token, pr_number=args.pr, sweep_open=args.sweep_open)
 
         for pr_summary in prs:
             pr_num = int(pr_summary["number"])
