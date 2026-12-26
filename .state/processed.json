@@ -7670,6 +7670,66 @@
     "status": "ok",
     "updated_at": "2026-12-26T16:37:15.340149+00:00"
   },
+  "Evo-Apex/Evo#325": {
+    "asset_path": "evo-apex/evo/pr_325.png",
+    "branch": "feat/duo-vlan-stream",
+    "head_sha": "b14dc25a01af57198a950366197d66acffbf386e",
+    "input_hash": "spec:b93d7a09cbf2",
+    "mode": "spec",
+    "spec": {
+      "after": "换装单端口长连按需分段硬件转码与纯内存滑窗，实现双向零落盘秒开、四档自适应码率与令牌桶限速，并补齐跨时区对齐、双轨战况轴与大屏聚焦。",
+      "before": "旧版直连需访客同步上传整片落盘且每次请求重建连接，并发撞槽易掐断致错，UU 网卡易抢默认项，进度条缺少倒地与击杀锚点难以快速复盘。",
+      "changes": [
+        "code/recording_room_media.py：实现 1.6s+6.4s 分段硬件转码、15s 槽位排队与纯游戏轨防泄音校验",
+        "code/recording_duo_vlan_stream.py：实现令牌桶限速、32 MB 内存滑窗、双向点单推拉流与一键暂停",
+        "code/recording_duo_vlan_host.py：升级长连复连、503 并发排队、不关房换段、五级网卡与跨子网互通",
+        "panel/static/recording_stream.js：剥离 WebRTC 接入 MSE 边传边播、双轨战况事件轴与 80:20 聚焦大屏"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "安全: 双向零落盘"
+      ],
+      "kicker": "VLAN ADAPTIVE STREAM",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "420-2400 kbps 自适应边传边播拖动优先",
+          "value": "1.6s 首段"
+        },
+        {
+          "accent": false,
+          "label": "双端 32 MB 纯内存滑窗彻底删净 256 MB 整传",
+          "value": "双向零落盘"
+        },
+        {
+          "accent": false,
+          "label": "仅用内置滤镜加纯游戏轨校验防泄麦与音乐",
+          "value": "0 重编 FFmpeg"
+        }
+      ],
+      "module": "直连边传边播",
+      "note": "全量单测、轻量门禁与 4 图无头实拍通过，无硬编设备引导使用无损复盘包",
+      "specs": [
+        {
+          "key": "传输协议",
+          "value": "单端口 Keep-Alive TLS"
+        },
+        {
+          "key": "限速与暂停",
+          "value": "令牌桶与双方一键暂停"
+        },
+        {
+          "key": "复盘提效",
+          "value": "双轨事件轴加逐帧大屏"
+        }
+      ],
+      "title": "虚拟局域网直连升级双向零落盘边传边播与双轨战况轴"
+    },
+    "stats": "23 文件 · +3836 / -1614",
+    "status": "ok",
+    "updated_at": "2026-12-26T19:42:49.290070+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
