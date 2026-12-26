@@ -7490,6 +7490,66 @@
     "status": "ok",
     "updated_at": "2026-12-25T18:50:15.816322+00:00"
   },
+  "Evo-Apex/Evo#318": {
+    "asset_path": "evo-apex/evo/pr_318.png",
+    "branch": "fix/hud-crop-bounds",
+    "head_sha": "a21b4afbffe6443bc88f26ca67d7f1d5e045cdab",
+    "input_hash": "spec:2238f466806c",
+    "mode": "spec",
+    "spec": {
+      "after": "Snip 全链路钳制边界并在空切片时安全早退，图标匹配预留最小数字宽拒绝贴边假命中，击杀格与读数统一按区域右界收口；仅 HUD 局日志经 _num 将空值转横杠且保留零。",
+      "before": "击杀栏图标模板匹配贴近右界时数字区算出空切片，Snip 裁剪未做边界钳制直接送入 cv2.resize 抛出未捕获异常中断采集；仅 HUD 局日志未判空，会输出 7/None 裸文本。",
+      "changes": [
+        "code/hud.py：提取 MIN_DIGIT_WIDTH，Snip 全链路钳制边界与空裁片早退，图标与数字格按右界收口",
+        "code/post_match.py：新增 _num 空值格式化辅助，统一 _insert_hud_only 五项数值日志并保留 0",
+        "tests/test_in_match.py：新增击杀图标贴右界、近右界 7px 钳制与越界裁剪 Red-on-base 契约测试",
+        "tests/test_post_match.py：新增仅 HUD 入库日志 None 与 0 混合格式化 Red-on-base 契约测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 越界兜底"
+      ],
+      "kicker": "HUD CROP GUARD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "贴右界与越界裁剪均安全返回空数组",
+          "value": "0 崩溃"
+        },
+        {
+          "accent": false,
+          "label": "近右界数字裁片严格按区域右界钳制",
+          "value": "26px -> 7px"
+        },
+        {
+          "accent": false,
+          "label": "仅 HUD 局空值日志统一显示横杠保零",
+          "value": "7/None -> 7/-"
+        }
+      ],
+      "module": "对局识别与结算",
+      "note": "run_all --quick 通过 107 组，缺 captures 跳过 1 组",
+      "specs": [
+        {
+          "key": "边界守卫",
+          "value": "Snip 全链路钳制"
+        },
+        {
+          "key": "热循环开销",
+          "value": "单次轮廓零拷贝"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 文件不改库与配置"
+        }
+      ],
+      "title": "防护击杀栏右界越界崩溃并统一空值日志"
+    },
+    "stats": "4 文件 · +219 / -19",
+    "status": "ok",
+    "updated_at": "2026-12-26T09:02:05.645249+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
