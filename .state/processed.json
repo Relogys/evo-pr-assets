@@ -7610,6 +7610,66 @@
     "status": "ok",
     "updated_at": "2026-12-26T16:36:33.283087+00:00"
   },
+  "Evo-Apex/Evo#322": {
+    "asset_path": "evo-apex/evo/pr_322.png",
+    "branch": "feat/duo-vlan-direct",
+    "head_sha": "70586d6a7e9ab2433a17a05db0a6ce7587b06917",
+    "input_hash": "spec:e9d915d2fa21",
+    "mode": "spec",
+    "spec": {
+      "after": "基于虚拟局域网实现零公网服务器的单端口证书指纹钉扎加密直连拆分薄门面与三子模块加独立路由实现访客零落盘代理双向播控同步与切号全量撤销",
+      "before": "异地双视角复盘仅靠离线打包传输若引入公网信令中继又会带来服务成本与合规风险且单体网络代码极易膨胀为难维护的大文件并残留幽灵监听端口",
+      "changes": [
+        "code/recording_duo_vlan_net.py：严格筛选虚拟局域网网卡排除回环链路本地与公网地址并生成临时证书邀请码",
+        "code/recording_duo_vlan_host.py：实现单端口加密服务网段校验跨站拦截五次锁死与到期断连锁外清理机制",
+        "code/recording_duo_vlan_guest.py：实现发包前指纹校验零落盘分块流代理心跳租约与跨作用域幽灵端口回收",
+        "code/panel_duo_vlan.py：独立拆出直连路由联动全部账户切换与清库撤销守卫并同步补充隐私政策条款"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "安全: TLS指纹钉扎"
+      ],
+      "kicker": "VIRTUAL LAN DIRECT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "纯虚拟局域网单端口点对点加密直连",
+          "value": "0 公网中继"
+        },
+        {
+          "accent": false,
+          "label": "发包前校验证书摘要叠加五次错口令锁死",
+          "value": "TLS 指纹钉扎"
+        },
+        {
+          "accent": false,
+          "label": "拆分为薄门面与网卡房主访客三子模块",
+          "value": "1821 → 4模块"
+        }
+      ],
+      "module": "虚拟局域网直连",
+      "note": "全栈十九项直连单测与独立审计通过 建议测试版实机验证各虚拟网吞吐",
+      "specs": [
+        {
+          "key": "访客落盘",
+          "value": "零落盘Range代理"
+        },
+        {
+          "key": "超时回收",
+          "value": "15分钟TTL/15秒断连"
+        },
+        {
+          "key": "隐私合规",
+          "value": "已同步更新PRIVACY"
+        }
+      ],
+      "title": "新增虚拟局域网单端口加密直连复盘与模块化架构"
+    },
+    "stats": "18 文件 · +4526 / -26",
+    "status": "ok",
+    "updated_at": "2026-12-26T16:37:15.340149+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
