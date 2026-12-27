@@ -7673,7 +7673,7 @@
   "Evo-Apex/Evo#325": {
     "asset_path": "evo-apex/evo/pr_325.png",
     "branch": "feat/duo-vlan-stream",
-    "head_sha": "b14dc25a01af57198a950366197d66acffbf386e",
+    "head_sha": "c39ac863edafd0ac57c5f7e92b203597386ea25c",
     "input_hash": "spec:b93d7a09cbf2",
     "mode": "spec",
     "spec": {
@@ -7728,7 +7728,7 @@
     },
     "stats": "23 文件 · +3836 / -1614",
     "status": "ok",
-    "updated_at": "2026-12-26T19:42:49.290070+00:00"
+    "updated_at": "2026-12-27T04:14:56.111867+00:00"
   },
   "Evo-Apex/Evo#326": {
     "asset_path": "evo-apex/evo/pr_326.png",
