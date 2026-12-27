@@ -52,6 +52,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           ASSETS_REPO: ${{ github.repository }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'evo-pr-assets' }}
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL || 'https://evo-assets.akare.space' }}
           INPUT_REPO: ${{ github.event.inputs.repo || github.event.client_payload.repo }}
           INPUT_PR: ${{ github.event.inputs.pr_number || github.event.client_payload.pr_number }}
           INPUT_FORCE: ${{ github.event.inputs.force || github.event.client_payload.force }}

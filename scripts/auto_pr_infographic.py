@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -30,6 +31,8 @@ ALLOWED_AUTHORS = frozenset({"relogys", "google-labs-stitch[bot]"})
 # 此处有意为之 先扫 Fork 再扫主仓 同一轮内主仓可直接 0 Token 复用刚生成的 Fork 蓝图
 DEFAULT_REPOS = ["Relogys/Evo", "Evo-Apex/Evo"]
 DEFAULT_ASSETS_REPO = "Relogys/evo-pr-assets"
+DEFAULT_R2_BUCKET = "evo-pr-assets"
+DEFAULT_R2_PUBLIC_BASE_URL = "https://evo-assets.akare.space"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 PLACEHOLDER_RE = re.compile(r"<!--\s*PR_INFOGRAPHIC\s*-->")
@@ -663,6 +666,116 @@ def commit_and_push_assets(
     raise RuntimeError(f"git push failed after {max_attempts} attempts: {last_err}")
 
 
+def resolve_r2_config(env: dict[str, str] | None = None) -> dict[str, str] | None:
+    """读取 Cloudflare R2 公开图床上传配置 未配置完整时返回 None 并由调用方回退 raw.githubusercontent.com"""
+    src = os.environ if env is None else env
+    ak = str(src.get("R2_ACCESS_KEY_ID") or "").strip()
+    sk = str(src.get("R2_SECRET_ACCESS_KEY") or "").strip()
+    ep = str(src.get("R2_ENDPOINT") or "").strip().rstrip("/")
+    bucket = str(src.get("R2_BUCKET") or DEFAULT_R2_BUCKET).strip().strip("/")
+    pub_base = str(src.get("R2_PUBLIC_BASE_URL") or DEFAULT_R2_PUBLIC_BASE_URL).strip().rstrip("/")
+    if not (ak and sk and ep and bucket and pub_base):
+        return None
+    return {
+        "access_key_id": ak,
+        "secret_access_key": sk,
+        "endpoint": ep,
+        "bucket": bucket,
+        "public_base_url": pub_base,
+    }
+
+
+def build_r2_public_url(public_base_url: str, rel_key: str, raw_bytes: bytes) -> str:
+    """构造带内容短哈希的版本化公开图链 同时保障单 PR 单对象与 Cloudflare/GitHub camo 强刷新"""
+    ver = hashlib.sha256(raw_bytes).hexdigest()[:12]
+    clean_key = rel_key.lstrip("/")
+    return f"{public_base_url.rstrip('/')}/{clean_key}?v={ver}"
+
+
+def upload_bytes_to_r2(
+    raw_bytes: bytes,
+    rel_key: str,
+    *,
+    access_key_id: str,
+    secret_access_key: str,
+    endpoint: str,
+    bucket: str,
+    content_type: str = "image/png",
+    cache_control: str = "public, max-age=31536000, immutable",
+    timeout: int = 30,
+) -> None:
+    """零依赖 AWS SigV4 上传 PNG 到 Cloudflare R2 公开桶"""
+    parsed = urllib.parse.urlparse(endpoint.rstrip("/"))
+    if not parsed.scheme or not parsed.netloc:
+        raise ValueError(f"无效的 R2_ENDPOINT: {endpoint}")
+    host = parsed.netloc
+    base_ep = f"{parsed.scheme}://{host}"
+    clean_key = rel_key.lstrip("/")
+    canonical_uri = f"/{bucket.strip('/')}/{urllib.parse.quote(clean_key, safe='/-_.~')}"
+
+    now = datetime.now(timezone.utc)
+    amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+    date_stamp = now.strftime("%Y%m%d")
+    region = "auto"
+    service = "s3"
+    payload_hash = hashlib.sha256(raw_bytes).hexdigest()
+
+    sign_headers = {
+        "cache-control": cache_control,
+        "content-type": content_type,
+        "host": host,
+        "x-amz-content-sha256": payload_hash,
+        "x-amz-date": amz_date,
+    }
+    signed_keys = sorted(sign_headers.keys())
+    canonical_headers = "".join(f"{k}:{sign_headers[k]}\n" for k in signed_keys)
+    signed_headers = ";".join(signed_keys)
+    canonical_request = "\n".join([
+        "PUT",
+        canonical_uri,
+        "",
+        canonical_headers,
+        signed_headers,
+        payload_hash,
+    ])
+    credential_scope = f"{date_stamp}/{region}/{service}/aws4_request"
+    string_to_sign = "\n".join([
+        "AWS4-HMAC-SHA256",
+        amz_date,
+        credential_scope,
+        hashlib.sha256(canonical_request.encode("utf-8")).hexdigest(),
+    ])
+
+    def _hmac(key_bytes: bytes, msg: str) -> bytes:
+        return hmac.new(key_bytes, msg.encode("utf-8"), hashlib.sha256).digest()
+
+    k_date = _hmac(("AWS4" + secret_access_key).encode("utf-8"), date_stamp)
+    k_region = _hmac(k_date, region)
+    k_service = _hmac(k_region, service)
+    k_signing = _hmac(k_service, "aws4_request")
+    signature = hmac.new(k_signing, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+    auth = (
+        f"AWS4-HMAC-SHA256 Credential={access_key_id}/{credential_scope}, "
+        f"SignedHeaders={signed_headers}, Signature={signature}"
+    )
+
+    req = urllib.request.Request(
+        f"{base_ep}{canonical_uri}",
+        data=raw_bytes,
+        method="PUT",
+        headers={
+            "Authorization": auth,
+            "Content-Type": content_type,
+            "Cache-Control": cache_control,
+            "x-amz-content-sha256": payload_hash,
+            "x-amz-date": amz_date,
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if not (200 <= int(resp.status) < 300):
+            raise RuntimeError(f"R2 PUT returned unexpected status {resp.status}")
+
+
 def collect_target_prs(
     repo_name: str,
     token: str,
@@ -896,11 +1009,37 @@ def main() -> None:
         print("[ERROR] 缺少 PR_EDIT_TOKEN 无法回填 PR 正文", file=sys.stderr)
         sys.exit(1)
 
+    r2_cfg = resolve_r2_config()
     patch_errors = 0
     for job in rendered_jobs:
         repo_name = job["repo"]
         pr_num = job["pr"]
         img_url = f"https://raw.githubusercontent.com/{assets_repo}/{commit_sha}/{job['rel_png']}"
+        if r2_cfg:
+            png_path = REPO_ROOT / job["rel_png"]
+            if png_path.is_file():
+                raw_png = png_path.read_bytes()
+                r2_ok = False
+                last_r2_err: Exception | None = None
+                for _attempt in range(2):
+                    try:
+                        upload_bytes_to_r2(
+                            raw_png,
+                            job["rel_png"],
+                            access_key_id=r2_cfg["access_key_id"],
+                            secret_access_key=r2_cfg["secret_access_key"],
+                            endpoint=r2_cfg["endpoint"],
+                            bucket=r2_cfg["bucket"],
+                        )
+                        r2_ok = True
+                        break
+                    except Exception as exc:
+                        last_r2_err = exc
+                if r2_ok:
+                    img_url = build_r2_public_url(r2_cfg["public_base_url"], job["rel_png"], raw_png)
+                    print(f"[R2-UPLOADED] {job['key']} -> {img_url}")
+                else:
+                    print(f"[WARN] {job['key']} R2 上传失败，回退 raw 直链: {last_r2_err}", file=sys.stderr)
         try:
             # 回填前重新拉取最新 PR 正文 防止覆盖人工刚做的编辑
             latest_pr = github_request("GET", f"https://api.github.com/repos/{repo_name}/pulls/{pr_num}", token)

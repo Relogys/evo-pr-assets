@@ -369,6 +369,65 @@ class TestAutoPrInfographic(unittest.TestCase):
         self.assertFalse(captured["body"]["store"])  # type: ignore[index]
         self.assertEqual(captured["body"]["model"], "gemini-3.5-flash-lite")  # type: ignore[index]
 
+    def test_r2_url_and_sigv4_upload_headers(self) -> None:
+        self.assertIsNone(auto_mod.resolve_r2_config({}))
+        cfg = auto_mod.resolve_r2_config({
+            "R2_ACCESS_KEY_ID": "ak_test",
+            "R2_SECRET_ACCESS_KEY": "sk_test",
+            "R2_ENDPOINT": "https://acct123.r2.cloudflarestorage.com/",
+            "R2_BUCKET": "evo-pr-assets",
+            "R2_PUBLIC_BASE_URL": "https://evo-assets.akare.space/",
+        })
+        assert cfg is not None
+        sample = b"\x89PNG\r\n\x1a\nfake-png-bytes"
+        url = auto_mod.build_r2_public_url(cfg["public_base_url"], "evo-apex/evo/pr_326.png", sample)
+        self.assertTrue(url.startswith("https://evo-assets.akare.space/evo-apex/evo/pr_326.png?v="))
+        self.assertEqual(len(url.split("?v=", 1)[1]), 12)
+
+        captured: dict[str, object] = {}
+
+        class _FakeResp:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self) -> bytes:
+                return b""
+
+        def fake_urlopen(req, timeout=30):
+            captured["method"] = req.get_method()
+            captured["url"] = req.full_url
+            captured["auth"] = req.get_header("Authorization")
+            captured["ct"] = req.get_header("Content-type")
+            captured["cc"] = req.get_header("Cache-control")
+            captured["body"] = req.data
+            return _FakeResp()
+
+        orig_open = auto_mod.urllib.request.urlopen
+        try:
+            auto_mod.urllib.request.urlopen = fake_urlopen
+            auto_mod.upload_bytes_to_r2(
+                sample,
+                "evo-apex/evo/pr_326.png",
+                access_key_id=cfg["access_key_id"],
+                secret_access_key=cfg["secret_access_key"],
+                endpoint=cfg["endpoint"],
+                bucket=cfg["bucket"],
+            )
+        finally:
+            auto_mod.urllib.request.urlopen = orig_open
+
+        self.assertEqual(captured["method"], "PUT")
+        self.assertEqual(captured["url"], "https://acct123.r2.cloudflarestorage.com/evo-pr-assets/evo-apex/evo/pr_326.png")
+        self.assertIn("AWS4-HMAC-SHA256 Credential=ak_test/", str(captured["auth"]))
+        self.assertEqual(captured["ct"], "image/png")
+        self.assertIn("immutable", str(captured["cc"]))
+        self.assertEqual(captured["body"], sample)
+
 
 if __name__ == "__main__":
     unittest.main()
