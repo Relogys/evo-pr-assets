@@ -7733,7 +7733,7 @@
   "Evo-Apex/Evo#326": {
     "asset_path": "evo-apex/evo/pr_326.png",
     "branch": "stitch/fix-stale-watch-recovery-diagnostics-jm0-7d7f5ac8-4b69-4e48-977a-0b35fdf21c2a",
-    "head_sha": "62d08745c72164685b7c19a1c719009e40355b1f",
+    "head_sha": "6b449696504d9182fcc1e5752373f3b2b559c8c9",
     "input_hash": "spec:1bd615d05c33",
     "mode": "spec",
     "spec": {
@@ -7785,14 +7785,14 @@
       ],
       "title": "前台静帧冷却自愈闭环与失认现场诊断升级"
     },
-    "stats": "2 文件 · +198 / -22",
+    "stats": "2 文件 · +250 / -22",
     "status": "ok",
-    "updated_at": "2026-12-27T04:07:23.127976+00:00"
+    "updated_at": "2026-12-27T05:42:37.595306+00:00"
   },
   "Evo-Apex/Evo#327": {
     "asset_path": "evo-apex/evo/pr_327.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
-    "head_sha": "608a99efa9e64396d4996488005a7ab946648d84",
+    "head_sha": "12427809773b1367099716b7088947e5704af610",
     "input_hash": "spec:7031a2796c22",
     "mode": "spec",
     "spec": {
@@ -7845,9 +7845,9 @@
       ],
       "title": "补齐提权指引试录告警与窗口偏移诊断"
     },
-    "stats": "4 文件 · +312 / -11",
+    "stats": "4 文件 · +350 / -11",
     "status": "ok",
-    "updated_at": "2026-12-27T04:09:29.738774+00:00"
+    "updated_at": "2026-12-27T05:42:31.491749+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
