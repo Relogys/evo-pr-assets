@@ -7789,6 +7789,66 @@
     "status": "ok",
     "updated_at": "2026-12-27T04:07:23.127976+00:00"
   },
+  "Evo-Apex/Evo#327": {
+    "asset_path": "evo-apex/evo/pr_327.png",
+    "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
+    "head_sha": "608a99efa9e64396d4996488005a7ab946648d84",
+    "input_hash": "spec:7031a2796c22",
+    "mode": "spec",
+    "spec": {
+      "after": "在锁外只读识别游戏管理员兼容标记并输出取消指引，试录循环持续监测前台状态并在摘要与日志标注回退或失焦告警，窗口检测透出客户区偏移坐标并在全屏配置持续偏移时记低噪诊断。",
+      "before": "窗口采集无画面回退整屏时未检查游戏是否勾选管理员兼容标记，试录回退或失焦录到桌面仍无条件报成功，同分辨率窗口因标题栏偏移未对齐时日志打印自相矛盾文案且缺少全屏偏移诊断。",
+      "changes": [
+        "code/obs_engine.py：新增锁外只读 RUNASADMIN 检测与回退取消指引，试录循环监测前台失焦并标注回退与失焦提示",
+        "code/game_window.py：game_screen 透出 game_offset 偏移坐标，消除同分辨率没铺满矛盾文案并增补全屏偏移低噪诊断",
+        "tests/test_obs_engine.py：新增 _check_window 提权指引与 RecordingCheck 回退失焦标注 Red-on-base 契约测试",
+        "tests/test_game_window.py：新增同分辨率窗口偏移坐标与全屏持续偏移低噪诊断测试，回归验证无偏移既有断言"
+      ],
+      "checks": [
+        "静态规范: Ruff 与 Hygiene 全过",
+        "契约测试: Red-on-base 21/21 通过",
+        "红线审计: 只看不动零泄漏通过"
+      ],
+      "kicker": "RECORDING DIAGNOSTICS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "覆盖提权指引 试录回退失焦 与窗口偏移坐标",
+          "value": "3 处诊断补齐"
+        },
+        {
+          "accent": false,
+          "label": "注册表与前台检测全在锁外只读执行 不开游戏进程",
+          "value": "零锁内 IO"
+        },
+        {
+          "accent": false,
+          "label": "新增契约测试 Red-on-base 转绿 既有断言零破坏",
+          "value": "21/21 通过"
+        }
+      ],
+      "module": "录像与窗口检测",
+      "note": "静态规范与契约单测全绿 Win32 实窗与完整套件由 Windows CI 验证",
+      "specs": [
+        {
+          "key": "并发与权限",
+          "value": "锁外只读注册表 不开游戏进程"
+        },
+        {
+          "key": "防抖兼容",
+          "value": "保留全屏瞬态防误报与零偏移文案"
+        },
+        {
+          "key": "改动边界",
+          "value": "4 个文件零新增依赖不改库"
+        }
+      ],
+      "title": "补齐提权指引试录告警与窗口偏移诊断"
+    },
+    "stats": "4 文件 · +312 / -11",
+    "status": "ok",
+    "updated_at": "2026-12-27T04:09:29.738774+00:00"
+  },
   "Relogys/Evo#100": {
     "head_sha": "608a99efa9e64396d4996488005a7ab946648d84",
     "stats": "4 文件 · +312 / -11",
