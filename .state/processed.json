@@ -7730,6 +7730,65 @@
     "status": "ok",
     "updated_at": "2026-12-26T19:42:49.290070+00:00"
   },
+  "Evo-Apex/Evo#326": {
+    "asset_path": "evo-apex/evo/pr_326.png",
+    "branch": "stitch/fix-stale-watch-recovery-diagnostics-jm0-7d7f5ac8-4b69-4e48-977a-0b35fdf21c2a",
+    "head_sha": "62d08745c72164685b7c19a1c719009e40355b1f",
+    "input_hash": "spec:1bd615d05c33",
+    "mode": "spec",
+    "spec": {
+      "after": "StaleWatch 收口前台门控两级自愈（2 分钟重建截屏，冷却仍无新帧升级重启）并在切后台时清零计时防误触发；45 分钟失认告警附带脱敏窗口与帧活跃度快照及玩家排查指引。",
+      "before": "独占全屏高负载下 dxcam 局外静默返回旧图时 StaleWatch 只记告警不恢复，NoGameWatch 仅对局内生效导致整段漏记；45 分钟失认告警缺现场快照且打印开发者命令。",
+      "changes": [
+        "code/live_collect.py：StaleWatch 新增前台门控冷却状态机与 on_pause 清零逻辑，collect() 接入 reset 与 NeedRestart 恢复链路",
+        "code/live_collect.py：新增 _format_no_screen_snapshot 单次脱敏快照辅助函数，45 分钟失认告警移除开发者命令改为玩家引导",
+        "tests/test_capture.py：新增 stale_recovery_checks 与 no_screen_snapshot_checks 两组 Red-on-base 契约测试并接入主入口"
+      ],
+      "checks": [
+        "Red-on-base 契约: 8/8 通过",
+        "Ruff 与静态红线: 全部通过",
+        "Windows CI: 待流水线执行"
+      ],
+      "kicker": "CAPTURE RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "前台静帧两级冷却自愈 局外卡旧图自动脱困",
+          "value": "reset → restart"
+        },
+        {
+          "accent": false,
+          "label": "切后台与 mss 模式门控 不在后台静态画面重建",
+          "value": "0 误重置"
+        },
+        {
+          "accent": false,
+          "label": "截屏方式 帧活跃度 窗口铺满与显示模式脱敏输出",
+          "value": "4 维快照"
+        }
+      ],
+      "module": "截屏与采集",
+      "note": "仅改动 live_collect 与 test_capture，未触碰 wgc_capture 与 game_window",
+      "specs": [
+        {
+          "key": "自愈阈值",
+          "value": "前台 2 分钟 reset / 冷却 2 分钟 restart"
+        },
+        {
+          "key": "热路径开销",
+          "value": "快照仅 45 分钟触发一次 零阻塞"
+        },
+        {
+          "key": "改动边界",
+          "value": "严格收口 2 文件 零新依赖"
+        }
+      ],
+      "title": "前台静帧冷却自愈闭环与失认现场诊断升级"
+    },
+    "stats": "2 文件 · +198 / -22",
+    "status": "ok",
+    "updated_at": "2026-12-27T04:07:23.127976+00:00"
+  },
   "Relogys/Evo#100": {
     "head_sha": "608a99efa9e64396d4996488005a7ab946648d84",
     "stats": "4 文件 · +312 / -11",
