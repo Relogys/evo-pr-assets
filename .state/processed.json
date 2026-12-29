@@ -7849,6 +7849,185 @@
     "status": "ok",
     "updated_at": "2026-12-27T05:42:31.491749+00:00"
   },
+  "Evo-Apex/Evo#350": {
+    "asset_path": "evo-apex/evo/pr_350.png",
+    "branch": "feat/esports-watch-dual-layout",
+    "head_sha": "c77aeccc751f6bc068b9347f520947161b855047",
+    "input_hash": "spec:8dc67386e4fb",
+    "mode": "spec",
+    "spec": {
+      "after": "顶栏与全屏侧栏新增双屏三种排版切换和可拖拽分隔条，比例限幅 25%-75% 并持久化；放宽全屏与收起态高度限制，全程仅切容器样式变量，绝不断流不重载播放器。",
+      "before": "双屏同看原先仅支持固定五五左右分屏，缺少上下堆叠与一大一小主副布局，侧栏收起和全屏态又被锁死在 32:9 比例，宽屏与竖向对比观赛都难以吃满视口。",
+      "changes": [
+        "panel/templates/esports_watch.html：顶栏与全屏侧栏加双屏排版切换、分隔条交互、键盘微调及 localStorage 持久化",
+        "panel/static/style_watch.css：三列/三行网格配合 CSS 变量动态分配比例，放宽收起侧栏与全屏态 32:9 高度上限",
+        "tests/test_esports_watch.py：补齐模板与样式契约及 Node VM 双屏排版、主副互换不断流与拖拽释放清理回归测试"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "界面: 不断流"
+      ],
+      "kicker": "ESPORTS MULTIVIEW",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "双屏排版支持左右上下与一大一小",
+          "value": "1 -> 3 种"
+        },
+        {
+          "accent": false,
+          "label": "分隔条限幅拖拽并禁 iframe 吞事件",
+          "value": "25%-75%"
+        },
+        {
+          "accent": false,
+          "label": "切排版与换主副复用原播放器节点",
+          "value": "0 断流"
+        }
+      ],
+      "module": "电竞与看直播页",
+      "note": "仅改模板样式与前端测试，不含新依赖或数据库变更，未测真实桌面外挂播放器拖拽手感。",
+      "specs": [
+        {
+          "key": "排版模式",
+          "value": "左右上下一大一小"
+        },
+        {
+          "key": "防吞事件",
+          "value": "拖拽期禁 iframe"
+        },
+        {
+          "key": "改动边界",
+          "value": "仅前端零库变更"
+        }
+      ],
+      "title": "电竞多视角双屏支持自由排版与可拖拽分隔条"
+    },
+    "stats": "3 文件 · +349 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-29T01:00:50.616924+00:00"
+  },
+  "Evo-Apex/Evo#351": {
+    "asset_path": "evo-apex/evo/pr_351.png",
+    "branch": "feat/matches-recycle-bin-v14",
+    "head_sha": "9f572f448743578590ffdc2b4c6220b80e801608",
+    "input_hash": "spec:2dc88d3e45b6",
+    "mode": "spec",
+    "spec": {
+      "after": "新增右键点选与长按拖拽多选、两步确认批量软删除和三天独立回收站恢复；通过校准抵扣表在战绩对账、误读防护、补分补段位与云备份合并全链路保校准，并同步保护回收站截图。",
+      "before": "战绩页此前仅支持逐局进入详情永久删除，无法批量清理误记局且删除后无法恢复；删除排位局还会破坏两次大厅之间的总分对账，导致战绩页冒出多余校准行或误伤相邻局校准。",
+      "changes": [
+        "code/storage.py：升级数据库至 v14 并新增 deleted_matches 与 calibration_offsets 事务读写",
+        "code/calibration.py：全链路只读合并校准抵扣，防止删局后误删大厅读数或篡改相邻局 RP",
+        "code/panel_matches.py与matches.html：新增右键拖拽多选、两步弹窗删除与已删除视图恢复",
+        "code/screenshots.py与cloud_backup.py：三天期保护回收站截图，云备份合并不导回且复活自动消抵扣"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 3天回收"
+      ],
+      "kicker": "MATCHES RECYCLE BIN",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "独立回收站表隔离并保护独占截图",
+          "value": "3天恢复"
+        },
+        {
+          "accent": false,
+          "label": "保留队友合并表并追加回收站与抵扣",
+          "value": "v13 -> v14"
+        },
+        {
+          "accent": false,
+          "label": "覆盖多选恢复迁移校准与云备份合并",
+          "value": "37项回归"
+        }
+      ],
+      "module": "战绩页与本地存储",
+      "note": "经三轮独立红队审计闭环 9 项缺陷至零硬缺陷，37 项专项回归与静态门禁全绿。",
+      "specs": [
+        {
+          "key": "数据库迁移",
+          "value": "v13 升 v14 仅追加表"
+        },
+        {
+          "key": "校准一致性",
+          "value": "删后恢复到期零偏移"
+        },
+        {
+          "key": "截图与清理",
+          "value": "三天保护到期遍历全库"
+        }
+      ],
+      "title": "右键多选批量删除与三天回收站保校准"
+    },
+    "stats": "17 文件 · +1972 / -156",
+    "status": "ok",
+    "updated_at": "2026-12-29T01:01:02.531418+00:00"
+  },
+  "Evo-Apex/Evo#352": {
+    "asset_path": "evo-apex/evo/pr_352.png",
+    "branch": "fix/protect-unverified-highlights",
+    "head_sha": "fea146d0bd4b88ba7d3fc4abe7fe4b8ebcf384a0",
+    "input_hash": "spec:4471b35959b4",
+    "mode": "spec",
+    "spec": {
+      "after": "复用待读队列与重启缓存核对同局首份新总结、本人界面、计数质量与事件时间，先剪出有效片段再判删片，遇漏标、失明、计数异常或归属冲突一律保留原片供录像页快速剪辑。",
+      "before": "只录高光或整局按条件保留仅凭录像侧事件标记判断删片，若击杀栏漏标、读数跳变、整局未认出本人或未读出名次，即使同局总结已有击杀或夺冠仍会误删整局原片，高光无法找回。",
+      "changes": [
+        "code/highlights.py：核对事件列表与时间范围、同局总结计数及冠军名次三态，漏标或未知时先剪有效段并保留原片。",
+        "code/match_recording.py：复用待读队列与重启缓存追踪首份新总结，补齐直排新横幅与异常收尾的归属截断。",
+        "docs/录像.md：同步更新只录高光留片条件、无小图任务清理顺序与整局按条件保留的名次及计数核对口径。",
+        "tests/test_recorder.py：补齐直排、漏标、未见本人采到击杀栏、重启续读与无 ffmpeg 环境的契约回归。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "容错: 漏标保片"
+      ],
+      "kicker": "HIGHLIGHT PROTECTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "总结与时间轴各自比对门槛不相加",
+          "value": "独立核对"
+        },
+        {
+          "accent": false,
+          "label": "无小图待核对任务先判留片再控上限",
+          "value": "先留后清"
+        },
+        {
+          "accent": false,
+          "label": "复用待读队列不增局内识别与视频重扫",
+          "value": "零增 OCR"
+        }
+      ],
+      "module": "录像与高光筛选",
+      "note": "仅保护可核对异常局，无法恢复未录时段或已删文件，未做实机帧率压测。",
+      "specs": [
+        {
+          "key": "并发保护",
+          "value": "后台串行剪删不阻塞主循环"
+        },
+        {
+          "key": "计数口径",
+          "value": "总结与标记独立核对不相加"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改数据库表结构"
+        }
+      ],
+      "title": "清理前核对同局结算保护漏标高光原片"
+    },
+    "stats": "4 文件 · +525 / -90",
+    "status": "ok",
+    "updated_at": "2026-12-29T01:00:57.044576+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
