@@ -8225,7 +8225,7 @@
   "Relogys/Evo#102": {
     "asset_path": "relogys/evo/pr_102.png",
     "branch": "stitch/cloud-backup-delete-cleanup-jm1-311ef4a9-133a-4397-a098-3428eceb2175",
-    "head_sha": "01badecd4b2af1d615f732afa17ad71373817309",
+    "head_sha": "8a3fe1d3c888eb3ca32dad8a36d7253e41882a36",
     "input_hash": "spec:cf0789bb7091",
     "mode": "spec",
     "spec": {
@@ -8278,9 +8278,9 @@
       ],
       "title": "云备份支持单份删除与一键清理冗余"
     },
-    "stats": "7 文件 · +439 / -35",
+    "stats": "7 文件 · +441 / -35",
     "status": "ok",
-    "updated_at": "2026-12-29T04:20:53.352986+00:00"
+    "updated_at": "2026-12-29T04:32:53.994115+00:00"
   },
   "Relogys/Evo#103": {
     "asset_path": "relogys/evo/pr_103.png",
