@@ -8187,6 +8187,127 @@
     "status": "error",
     "updated_at": "2026-12-29T14:27:24.658546+00:00"
   },
+  "Evo-Apex/Evo#365": {
+    "asset_path": "evo-apex/evo/pr_365.png",
+    "branch": "stitch/fix-season-page-case-insensitive-jm1-f8ade888-f42c-465f-b8da-d39eda67a6b4",
+    "head_sha": "b0f17e23261498b5c228de4e6537a7fa635b34bb",
+    "input_hash": "spec:bef5eb42b262",
+    "mode": "spec",
+    "spec": {
+      "after": "三处文本匹配统一引入小写归一化与忽略大小写正则剔除，与仓库其余英文 OCR 模块保持一致；排位与全部 15 项字段在大小写偏移下稳定读出，同时保留普通赛季名原大小写与简繁体既有行为。",
+      "before": "英文赛季数据页在 label、_number 与 _by_line 三处均执行区分大小写精确比对，OCR 出现轻微大小写偏移时会把排位误判为全部、令 Top5s42 返回空值，并在单张数据卡上静默丢弃多项统计字段。",
+      "changes": [
+        "SeasonPage.label() 对 ranked 列表与捕获段统一小写比对，命中归入排位并保留普通赛季原大小写",
+        "SeasonPage._number() 改用 re.sub 忽略大小写按序剔除 not_numbers，兼顾粘连数值与纯标签拦截",
+        "SeasonPage._by_line() 预构建小写键映射，统一处理前缀粘连与精确标签查找且保持切片零错位",
+        "tests/test_season_stats.py 新增 2 条英文离线契约测试，先复现失败再验证全部 15 项字段通过校验"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 大小写容错"
+      ],
+      "metrics": [
+        {
+          "label": "归一化入口",
+          "value": "3 处"
+        },
+        {
+          "label": "完整字段恢复",
+          "value": "15/15"
+        },
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        }
+      ],
+      "specs": [
+        {
+          "label": "性能影响",
+          "value": "纯内存微秒级"
+        },
+        {
+          "label": "配置兼容",
+          "value": "无需改配置"
+        },
+        {
+          "label": "语言影响",
+          "value": "简繁体零回归"
+        }
+      ],
+      "title": "赛季数据页：统一 SeasonPage 三处文本匹配忽略大小写"
+    },
+    "stats": "2 文件 · +37 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-29T14:38:12.830260+00:00"
+  },
+  "Evo-Apex/Evo#366": {
+    "asset_path": "evo-apex/evo/pr_366.png",
+    "branch": "stitch/fix-lobby-player-name-authority-jm1-9cffcf9e-67b6-4d49-bced-c05285258100",
+    "head_sha": "fdbde9f8f40ef5f037245c784cf3be6ed7f05e99",
+    "input_hash": "spec:ce1c65715d5c",
+    "mode": "spec",
+    "spec": {
+      "after": "大厅玩家名经连续两帧一致防抖后独立上报，不再受段位识别状态阻塞；赛后状态机引入来源权威度分级与初始化缓存的历史规范名仲裁，自动纠偏并回修本会话未手改对局，同时阻断低权威误读反向覆盖。",
+      "before": "大厅仅在排位段位成对保存时才上报玩家名，非排位或段位识别失败会直接丢弃清晰大厅名；一旦总结页先写入一字符非前缀误读，后续高置信大厅正确名会因高相似度被永久拒收，引发整晚账号分裂。",
+      "changes": [
+        "LobbyWatcher 新增独立双帧玩家名防抖确认，在非排位或段位读空放弃前即刻通知 PostMatch 锚定账号。",
+        "PostMatch 引入大厅高于总结页高于对局中的权威度分级，相似区间内高权威来源可纠偏并回修本会话未手改记录。",
+        "PostMatch 启动时一次性缓存历史规范玩家名集合，同级或低级来源相似冲突时向历史已知账号自动纠偏。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 玩家名归属"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "7/7 通过"
+        },
+        {
+          "label": "热循环查库",
+          "value": "0 次"
+        }
+      ],
+      "specs": [
+        {
+          "label": "权威顺序",
+          "value": "大厅 > 总结页 > 对局中"
+        },
+        {
+          "label": "回修保护",
+          "value": "尊重手改 edited 与账号隔离"
+        },
+        {
+          "label": "兼容行为",
+          "value": "保留低相似换号与截短升级"
+        }
+      ],
+      "title": "大厅玩家名独立上报与来源权威度仲裁"
+    },
+    "stats": "3 文件 · +299 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-29T14:38:22.578914+00:00"
+  },
+  "Evo-Apex/Evo#367": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:799b624ee771",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:38:21.208032+00:00"
+  },
+  "Evo-Apex/Evo#368": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:5d777ff8b763",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:38:19.825509+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
