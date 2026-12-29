@@ -8162,6 +8162,66 @@
     "status": "ok",
     "updated_at": "2026-12-29T04:20:53.352986+00:00"
   },
+  "Relogys/Evo#103": {
+    "asset_path": "relogys/evo/pr_103.png",
+    "branch": "stitch/cloud-backup-resume-slot-replace-jm0-5cafde1f-40be-4cc5-ba0b-5dba7827fec1",
+    "head_sha": "7c451c47c3026cf67280b6e9a1a238039200a112",
+    "input_hash": "spec:21dd3e19b1ac",
+    "mode": "spec",
+    "spec": {
+      "after": "空库登录后异步探测最新非空备份并展示一键拉取引导条，未初始化空库自动跳过定时上传，临时电脑通过单点编排先事务合并校准再上传并在服务端先写后删原子清理旧主槽位",
+      "before": "空库登录账户页不会主动探测云端最新战绩，定时任务在无历史记录的 0 局空库下会直接上传碎片，临时电脑新增对局后也无法先合并再定向替换旧主槽位，导致多端备份列表碎片堆积",
+      "changes": [
+        "code/cloud_backup.py：新增未初始化空库自动备份跳过保护、backup_now 替换头参数与 sync_and_replace 单点编排",
+        "code/panel_account.py：改用纯内存状态锁统一互斥备份恢复合并，POST /account/backup 支持 merge_first 叠加替换收口",
+        "server/account/worker.js：保持会话设备强绑定，校验同账号替换头正则并扣减旧槽位配额，写入成功后原子清理旧键",
+        "panel/templates/account.html：零阻塞异步探测云端最新非空备份，分别呈现空库一键续传引导条与叠加更新主备份入口"
+      ],
+      "checks": [
+        "Red-on-base: 3套契约全过",
+        "CI静态检查: Ruff与隔离通过",
+        "桌面面板UI: Flask实测验证"
+      ],
+      "kicker": "CLOUD BACKUP FLOW",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "未初始化空库不传碎片 手动备份仍可用",
+          "value": "0局自动跳过"
+        },
+        {
+          "accent": false,
+          "label": "同账号前缀校验 写入失败旧槽位零损",
+          "value": "先写后删"
+        },
+        {
+          "accent": false,
+          "label": "备份恢复合并共享状态 锁外执行IO",
+          "value": "纯内存互斥"
+        }
+      ],
+      "module": "云备份与账户页",
+      "note": "覆盖客户端服务端与面板实测，未改库结构亦未触及OCR链路",
+      "specs": [
+        {
+          "key": "设备鉴权",
+          "value": "保持会话设备强绑定不变"
+        },
+        {
+          "key": "配额与隔离",
+          "value": "锁死当前账号前缀限1GB"
+        },
+        {
+          "key": "改动边界",
+          "value": "聚焦4核心文件零新依赖"
+        }
+      ],
+      "title": "空库一键续传引导与叠加覆盖主备份槽位"
+    },
+    "stats": "7 文件 · +509 / -21",
+    "status": "ok",
+    "updated_at": "2026-12-29T04:22:10.886805+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
