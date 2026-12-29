@@ -8163,6 +8163,66 @@
     "status": "ok",
     "updated_at": "2026-12-29T06:31:29.531706+00:00"
   },
+  "Evo-Apex/Evo#360": {
+    "asset_path": "evo-apex/evo/pr_360.png",
+    "branch": "stitch/fix-preserve-prev-registry-clues-jm1-a955ac4f-7c04-4b6b-a5ea-d2864d29e4e6",
+    "head_sha": "90e181a178574fe17cb853df7eef42a9e90dd985",
+    "input_hash": "spec:cd67ddbfc452",
+    "mode": "spec",
+    "spec": {
+      "after": "安装程序在 ssInstall 阶段先读取原 Run 与 InstallLocation，覆写后仅将指向异目录的旧路径暂存到卸载登记辅助值，old_data.candidates() 兜底读取即可在首次启动稳定发现并提示迁移旧战绩。",
+      "before": "安装程序默认勾选开机自启并在安装结束时直接覆写 Run 与 InstallLocation，未搬家的旧压缩包版首次启动扫描时所有注册表线索均指向新空目录而被跳过，随后写入新空库指路文件导致战绩分裂。",
+      "changes": [
+        "在 tools/evo.iss 的 ssInstall 阶段捕获原 Run 与 InstallLocation，在 ssPostInstall 仅异目录写入辅助键，防止同目录重装冲掉历史路径。",
+        "在 code/old_data.py 收敛卸载键读取辅助函数，于 candidates() 补充解析 EvoPrevAutostart 与 EvoPrevInstallLocation 并沿用既有校验。",
+        "在 tests/test_old_data.py 补齐覆写后兜底发现、旧 exe 已删、同目录忽略及 evo.iss 静态结构 4 项 Red-on-base 契约测试。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 线索保底"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增兜底线索",
+          "value": "2 项"
+        },
+        {
+          "label": "新增契约用例",
+          "value": "4 项"
+        }
+      ],
+      "specs": [
+        {
+          "label": "作用范围",
+          "value": "仅非 REGISTER_ONLY 安装流程"
+        },
+        {
+          "label": "异常降级",
+          "value": "注册表缺失或无权读取静默跳过"
+        },
+        {
+          "label": "既有契约",
+          "value": "保持目录校验、去重与不合并规则"
+        }
+      ],
+      "title": "安装前暂存异目录注册表线索，修复升级首次启动漏检旧战绩"
+    },
+    "stats": "3 文件 · +146 / -5",
+    "status": "ok",
+    "updated_at": "2026-12-29T11:54:37.354092+00:00"
+  },
+  "Evo-Apex/Evo#361": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:e4c195b76302",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T11:54:43.816594+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
