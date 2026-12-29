@@ -7864,6 +7864,65 @@
     "stats": "4 文件 · +525 / -90",
     "updated_at": "2026-12-29T01:01:46.866265+00:00"
   },
+  "Evo-Apex/Evo#353": {
+    "asset_path": "evo-apex/evo/pr_353.png",
+    "branch": "fix/ignore-repeated-match-frames-v2",
+    "head_sha": "a47ee9699dcd8e2182ee2119cb1f3f2b6d66656e",
+    "input_hash": "spec:f99e2f22d26e",
+    "mode": "spec",
+    "spec": {
+      "after": "仅允许新截到的非黑帧驱动本人与观战识别、传奇投票、复活确认、伪结算恢复及校准探测；每轮清零本轮命中标记，旧帧与切后台暂停无识别计时，无图或截屏异常照常安全推进已启动尾录。",
+      "before": "对局主循环在缓存旧帧与全黑帧上仍调用本人识别与状态更新，导致单张存活图被旧帧补票、观战后黑帧误判复活、伪淘汰后缓存帧提前自愈，且切后台或无新图会误计无识别时长、无图时尾录停滞。",
+      "changes": [
+        "code/live_collect.py：仅新非黑帧执行本人识别与状态推进，每轮清零命中并兼容 OBS 前台豁免与耗时统计",
+        "code/live_collect.py：切后台与旧帧暂停 NoGameWatch 计时，无图与截屏异常经隔离边界推进尾录",
+        "tests/test_live_collect.py：补齐五项缓存帧黑帧无图与截屏异常契约，同步更新对局全流程图规则"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 帧态守卫"
+      ],
+      "kicker": "LIVE CAPTURE GUARD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "本人投票复活与伪结算恢复门槛",
+          "value": "仅新非黑帧"
+        },
+        {
+          "accent": false,
+          "label": "切后台缓存旧帧不计无识别时长",
+          "value": "暂停累计"
+        },
+        {
+          "accent": false,
+          "label": "首帧无图与截屏抛错仍按时收尾",
+          "value": "无图推尾录"
+        }
+      ],
+      "module": "实战采集主循环",
+      "note": "单测与快速回归全绿，无截图素材的整局重放跳过，常规新帧路径不变。",
+      "specs": [
+        {
+          "key": "帧准入门槛",
+          "value": "fresh 且非黑帧"
+        },
+        {
+          "key": "静态页兼容",
+          "value": "保留停留与收尾"
+        },
+        {
+          "key": "尾录与计时",
+          "value": "隔离推进暂停计时"
+        }
+      ],
+      "title": "缓存帧与黑帧不再重复确认本人状态"
+    },
+    "stats": "3 文件 · +60 / -15",
+    "status": "ok",
+    "updated_at": "2026-12-29T02:10:46.118232+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
