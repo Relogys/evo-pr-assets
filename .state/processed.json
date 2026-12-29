@@ -8046,7 +8046,7 @@
   "Evo-Apex/Evo#356": {
     "asset_path": "evo-apex/evo/pr_356.png",
     "branch": "stitch/cloud-backup-resume-slot-replace-jm0-5cafde1f-40be-4cc5-ba0b-5dba7827fec1",
-    "head_sha": "7c451c47c3026cf67280b6e9a1a238039200a112",
+    "head_sha": "4262444d01f330835c5516a7857a59b21793dfab",
     "input_hash": "spec:21dd3e19b1ac",
     "mode": "spec",
     "spec": {
@@ -8099,9 +8099,9 @@
       ],
       "title": "空库一键续传引导与叠加覆盖主备份槽位"
     },
-    "stats": "7 文件 · +509 / -21",
+    "stats": "7 文件 · +483 / -15",
     "status": "ok",
-    "updated_at": "2026-12-29T04:24:25.404803+00:00"
+    "updated_at": "2026-12-29T05:54:10.590088+00:00"
   },
   "Evo-Apex/Evo#357": {
     "asset_path": "evo-apex/evo/pr_357.png",
