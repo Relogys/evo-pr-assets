@@ -8176,66 +8176,253 @@
     "updated_at": "2026-12-29T11:55:09.828945+00:00"
   },
   "Evo-Apex/Evo#362": {
+    "asset_path": "evo-apex/evo/pr_362.png",
+    "branch": "stitch/fix-summary-page-range-and-status-filter-jm0-47b64ae8-91a8-432b-9d32-4c2028f40670",
     "head_sha": "b80e41959d6a5ae25c4f8f660823716109900076",
+    "input_hash": "spec:885a15a9960c",
+    "mode": "spec",
+    "spec": {
+      "after": "_read_piece 优先在通过范围校验的候选中按置信度选取，无合法候选才回退标记超范围；summary_to_match 单点收口仅保留 ok 状态读数，同步拦截 matches 与 readings 的异常值写入。",
+      "before": "总结页 OCR 多行候选先按最高置信度选取再判范围，高置信度噪声会覆盖合法读数并标为超范围；且 summary_to_match 与 summary_readings 未校验状态即入库，导致异常值静默污染战绩表。",
+      "changes": [
+        "_read_piece 先筛出满足 in_range 的候选行再按置信度选取，避免高置信度相邻噪声覆盖真实名次，同时保留 low_score 原始值以兼容冠军横幅佐证。",
+        "summary_to_match 单点收口为仅在 status 为 ok 时保留数值，其余拒收状态与缺失 status 键统一映射为 None，并由复用的 summary_readings 同步拦截。",
+        "tests/test_summary_page.py 新增多行范围优先与拒收状态入库过滤两组离线契约测试，覆盖 Red-on-base 复现与核心及非核心字段边界。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 范围过滤"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "核心收口点",
+          "value": "2 处"
+        },
+        {
+          "label": "离线契约断言",
+          "value": "13 项全绿"
+        }
+      ],
+      "specs": [
+        "范围优先：in_range 候选先行，空集回退",
+        "状态过滤：仅 status == ok 入库，余者置 None",
+        "零额外开销：纯内存常量级判断，不增主循环 IO"
+      ],
+      "title": "总结页：优先选合法范围候选并按状态过滤入库字段"
+    },
     "stats": "2 文件 · +118 / -4",
-    "updated_at": "2026-12-29T14:27:23.531429+00:00"
+    "status": "ok",
+    "updated_at": "2026-12-29T16:28:47.563634+00:00"
   },
   "Evo-Apex/Evo#363": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:7eca48e345ef",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T14:27:24.658546+00:00"
+    "updated_at": "2026-12-29T16:28:39.493076+00:00"
   },
   "Evo-Apex/Evo#365": {
+    "asset_path": "evo-apex/evo/pr_365.png",
+    "branch": "stitch/fix-season-page-case-insensitive-jm1-f8ade888-f42c-465f-b8da-d39eda67a6b4",
     "head_sha": "b0f17e23261498b5c228de4e6537a7fa635b34bb",
+    "input_hash": "spec:bef5eb42b262",
+    "mode": "spec",
+    "spec": {
+      "after": "三处文本匹配统一引入小写归一化与忽略大小写正则剔除，与仓库其余英文 OCR 模块保持一致；排位与全部 15 项字段在大小写偏移下稳定读出，同时保留普通赛季名原大小写与简繁体既有行为。",
+      "before": "英文赛季数据页在 label、_number 与 _by_line 三处均执行区分大小写精确比对，OCR 出现轻微大小写偏移时会把排位误判为全部、令 Top5s42 返回空值，并在单张数据卡上静默丢弃多项统计字段。",
+      "changes": [
+        "SeasonPage.label() 对 ranked 列表与捕获段统一小写比对，命中归入排位并保留普通赛季原大小写",
+        "SeasonPage._number() 改用 re.sub 忽略大小写按序剔除 not_numbers，兼顾粘连数值与纯标签拦截",
+        "SeasonPage._by_line() 预构建小写键映射，统一处理前缀粘连与精确标签查找且保持切片零错位",
+        "tests/test_season_stats.py 新增 2 条英文离线契约测试，先复现失败再验证全部 15 项字段通过校验"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 大小写容错"
+      ],
+      "metrics": [
+        {
+          "label": "归一化入口",
+          "value": "3 处"
+        },
+        {
+          "label": "完整字段恢复",
+          "value": "15/15"
+        },
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        }
+      ],
+      "specs": [
+        {
+          "label": "性能影响",
+          "value": "纯内存微秒级"
+        },
+        {
+          "label": "配置兼容",
+          "value": "无需改配置"
+        },
+        {
+          "label": "语言影响",
+          "value": "简繁体零回归"
+        }
+      ],
+      "title": "赛季数据页：统一 SeasonPage 三处文本匹配忽略大小写"
+    },
     "stats": "2 文件 · +37 / -6",
-    "updated_at": "2026-12-29T14:38:57.287997+00:00"
+    "status": "ok",
+    "updated_at": "2026-12-29T16:28:23.542882+00:00"
   },
   "Evo-Apex/Evo#366": {
+    "asset_path": "evo-apex/evo/pr_366.png",
+    "branch": "stitch/fix-lobby-player-name-authority-jm1-9cffcf9e-67b6-4d49-bced-c05285258100",
     "head_sha": "fdbde9f8f40ef5f037245c784cf3be6ed7f05e99",
+    "input_hash": "spec:ce1c65715d5c",
+    "mode": "spec",
+    "spec": {
+      "after": "大厅玩家名经连续两帧一致防抖后独立上报，不再受段位识别状态阻塞；赛后状态机引入来源权威度分级与初始化缓存的历史规范名仲裁，自动纠偏并回修本会话未手改对局，同时阻断低权威误读反向覆盖。",
+      "before": "大厅仅在排位段位成对保存时才上报玩家名，非排位或段位识别失败会直接丢弃清晰大厅名；一旦总结页先写入一字符非前缀误读，后续高置信大厅正确名会因高相似度被永久拒收，引发整晚账号分裂。",
+      "changes": [
+        "LobbyWatcher 新增独立双帧玩家名防抖确认，在非排位或段位读空放弃前即刻通知 PostMatch 锚定账号。",
+        "PostMatch 引入大厅高于总结页高于对局中的权威度分级，相似区间内高权威来源可纠偏并回修本会话未手改记录。",
+        "PostMatch 启动时一次性缓存历史规范玩家名集合，同级或低级来源相似冲突时向历史已知账号自动纠偏。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 玩家名归属"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "7/7 通过"
+        },
+        {
+          "label": "热循环查库",
+          "value": "0 次"
+        }
+      ],
+      "specs": [
+        {
+          "label": "权威顺序",
+          "value": "大厅 > 总结页 > 对局中"
+        },
+        {
+          "label": "回修保护",
+          "value": "尊重手改 edited 与账号隔离"
+        },
+        {
+          "label": "兼容行为",
+          "value": "保留低相似换号与截短升级"
+        }
+      ],
+      "title": "大厅玩家名独立上报与来源权威度仲裁"
+    },
     "stats": "3 文件 · +299 / -7",
-    "updated_at": "2026-12-29T14:38:56.710965+00:00"
+    "status": "ok",
+    "updated_at": "2026-12-29T16:28:40.776355+00:00"
   },
   "Evo-Apex/Evo#367": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:799b624ee771",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T14:38:59.635321+00:00"
+    "updated_at": "2026-12-29T16:28:37.626148+00:00"
   },
   "Evo-Apex/Evo#368": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:5d777ff8b763",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T14:38:58.411410+00:00"
+    "updated_at": "2026-12-29T16:28:36.409212+00:00"
   },
   "Evo-Apex/Evo#370": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:cd3fe05afe1c",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T15:44:37.368438+00:00"
+    "updated_at": "2026-12-29T16:28:12.351142+00:00"
   },
   "Evo-Apex/Evo#371": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:30c7309b3291",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T15:44:36.108702+00:00"
+    "updated_at": "2026-12-29T16:28:22.256079+00:00"
   },
   "Evo-Apex/Evo#372": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:b59e7276effd",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T15:44:34.811172+00:00"
+    "updated_at": "2026-12-29T16:28:13.510313+00:00"
   },
   "Evo-Apex/Evo#373": {
+    "asset_path": "evo-apex/evo/pr_373.png",
+    "branch": "stitch/fix-phone-transfer-atomic-swap-jm0-dc15091c-83c4-488c-9403-ce6afbd15a94",
     "head_sha": "46db9cc9dfbef673125b70bf39021210b9b9f017",
+    "input_hash": "spec:c95b09529a39",
+    "mode": "spec",
+    "spec": {
+      "after": "所有阻塞 IO 与传输资源准备全部移至 _phone_lock 外执行，仅在读取或原子切换 _phone_session 时短暂持锁，并用单调代际号识别并发取消与覆盖，过期或被替换的传输实例统一在锁外关闭。",
+      "before": "phone_transfer_action 全程持有 _phone_lock 执行网卡探测、导出 CSV、创建临时 HTTPS 传输与生成二维码，并提前停止旧会话；导出慢时并发状态轮询与取消全部阻塞，且新启动失败会直接破坏原有可用传输。",
+      "changes": [
+        "将 phone_transfer.interfaces、write_csv、大小校验、Transfer 初始化与 svg 生成完整移出 _phone_lock，消除锁内阻塞 IO",
+        "新增 _phone_generation 代际号与 _phone_latest_session 追踪，原子切换 _phone_session 并拦截并发 cancel 后的过期回写",
+        "在锁内仅摘除会话引用，所有被替换、取消或过期的 Transfer.stop 统一放到锁外执行；新启动失败不再提前中断已有有效会话"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "性能: 锁外准备"
+      ],
+      "metrics": [
+        {
+          "label": "并发状态轮询耗时",
+          "note": "350ms 慢导出下由 351.5ms 降至 1.61ms",
+          "value": "1.61ms"
+        },
+        {
+          "label": "并发取消响应耗时",
+          "note": "导出期间取消立即返回并阻止旧传输滞留",
+          "value": "0.83ms"
+        },
+        {
+          "label": "改动文件范围",
+          "note": "仅改动 panel_data.py 与新增并发契约测试",
+          "value": "2 个"
+        }
+      ],
+      "specs": [
+        {
+          "label": "锁内边界",
+          "value": "仅纯内存读写与原子切换"
+        },
+        {
+          "label": "并发防滞留",
+          "value": "单调代际号校验 + 锁外 stop"
+        },
+        {
+          "label": "测试覆盖",
+          "value": "2 项 Red-on-base + 4 项回归"
+        }
+      ],
+      "title": "面板数据：手机传战绩锁外准备资源并原子切换会话引用"
+    },
     "stats": "2 文件 · +316 / -29",
-    "updated_at": "2026-12-29T15:44:33.576311+00:00"
+    "status": "ok",
+    "updated_at": "2026-12-29T16:28:14.751421+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
