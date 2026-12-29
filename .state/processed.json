@@ -8664,6 +8664,27 @@
     "status": "error",
     "updated_at": "2026-12-29T14:23:58.081623+00:00"
   },
+  "Relogys/Evo#114": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:799b624ee771",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:24:38.581962+00:00"
+  },
+  "Relogys/Evo#115": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:b59e7276effd",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:24:37.583737+00:00"
+  },
+  "Relogys/Evo#116": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:5d777ff8b763",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:24:36.591193+00:00"
+  },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
     "branch": "stitch/fix-calibration-workspace-lock-io-jm0-0c7f31e9-1365-462e-867b-5bb0b8fb7935",
