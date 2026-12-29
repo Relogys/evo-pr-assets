@@ -8345,7 +8345,7 @@
   "Relogys/Evo#103": {
     "asset_path": "relogys/evo/pr_103.png",
     "branch": "stitch/cloud-backup-resume-slot-replace-jm0-5cafde1f-40be-4cc5-ba0b-5dba7827fec1",
-    "head_sha": "7c451c47c3026cf67280b6e9a1a238039200a112",
+    "head_sha": "4262444d01f330835c5516a7857a59b21793dfab",
     "input_hash": "spec:21dd3e19b1ac",
     "mode": "spec",
     "spec": {
@@ -8398,9 +8398,9 @@
       ],
       "title": "空库一键续传引导与叠加覆盖主备份槽位"
     },
-    "stats": "7 文件 · +509 / -21",
+    "stats": "7 文件 · +483 / -15",
     "status": "ok",
-    "updated_at": "2026-12-29T04:22:10.886805+00:00"
+    "updated_at": "2026-12-29T05:53:37.820150+00:00"
   },
   "Relogys/Evo#104": {
     "asset_path": "relogys/evo/pr_104.png",
