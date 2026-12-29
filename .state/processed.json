@@ -8106,7 +8106,7 @@
   "Evo-Apex/Evo#357": {
     "asset_path": "evo-apex/evo/pr_357.png",
     "branch": "stitch/backup-account-cap-and-empty-guard-jm0-e3f963bb-baf3-4184-9216-681b9426a10f",
-    "head_sha": "22975fb21f714c238f58378702361c0d8d99b2a2",
+    "head_sha": "049c6da8d30e92f84936e15482a0e48dfc9c0e22",
     "input_hash": "spec:50f6747edfb4",
     "mode": "spec",
     "spec": {
@@ -8159,9 +8159,9 @@
       ],
       "title": "云备份账号级上限与客户端空库双重防护"
     },
-    "stats": "6 文件 · +202 / -10",
+    "stats": "6 文件 · +203 / -11",
     "status": "ok",
-    "updated_at": "2026-12-29T04:38:09.196983+00:00"
+    "updated_at": "2026-12-29T05:59:28.149210+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
