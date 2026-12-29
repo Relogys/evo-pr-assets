@@ -483,6 +483,32 @@ class TestAutoPrInfographic(unittest.TestCase):
         act, mode, _ = auto_mod.evaluate_pr_action(l0_pr, None, has_gemini_key=True)
         self.assertEqual((act, mode), ("skip", "no_placeholder"))
 
+    def test_blueprint_dict_checks_label_specs_and_missing_title_fallback(self) -> None:
+        spec_no_title = {
+            "before": "旧代码未校验对象格式导致渲染崩溃且丢失小卡标签。",
+            "after": "统一兼容对象与字符串格式并自动回退 PR 标题确保零炸缸。",
+            "metrics": [{"label": "改动文件", "value": "2 个"}],
+            "changes": ["render_infographic.py：兼容 checks 对象与 specs.label"],
+            "specs": [
+                {"label": "容差边界", "value": "SAME_ASPECT"},
+                {"label": "落盘精度", "value": "6 位小数"},
+            ],
+            "checks": [
+                {"label": "独立审计", "value": "通过"},
+                {"label": "Red-on-base", "value": "通过"},
+                {"label": "修复", "value": "跨比例隔离"},
+            ],
+        }
+        body = f"## 信息图\n<!-- PR_INFOGRAPHIC -->\n<!-- PR_INFOGRAPHIC_SPEC {json.dumps(spec_no_title, ensure_ascii=False)} -->"
+        pr = {"number": 369, "title": "校准：官方比例守卫", "state": "open", "user": {"login": "Relogys"}, "head": {"sha": "abc123"}, "body": body}
+        act, mode, info = auto_mod.evaluate_pr_action(pr, None, repo_full_name="Evo-Apex/Evo", has_gemini_key=False)
+        self.assertEqual((act, mode), ("render", "spec"))
+        self.assertEqual(info["spec"]["title"], "校准：官方比例守卫")
+        html_doc = render_mod.build_html(info["spec"])
+        self.assertIn("容差边界", html_doc)
+        self.assertIn("独立审计", html_doc)
+        self.assertIn("跨比例隔离", html_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

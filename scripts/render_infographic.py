@@ -781,8 +781,8 @@ def normalize_specs(raw_specs: list | None) -> list[tuple[str, str]]:
     out = []
     for item in raw_specs or []:
         if isinstance(item, dict):
-            k = str(item.get("key", "")).strip()
-            v = str(item.get("value", "")).strip()
+            k = str(item.get("key") or item.get("label") or item.get("name") or "").strip()
+            v = str(item.get("value") or item.get("text") or "").strip()
             if k or v:
                 out.append((k, v))
         elif isinstance(item, str) and item.strip():
@@ -795,14 +795,42 @@ def normalize_specs(raw_specs: list | None) -> list[tuple[str, str]]:
     return out
 
 
-def split_change_item(item: str) -> tuple[str | None, str]:
+def normalize_checks(raw_checks: list | None) -> list[tuple[str, str]]:
+    out = []
+    for item in raw_checks or []:
+        if isinstance(item, dict):
+            k = str(item.get("label") or item.get("key") or item.get("name") or "").strip()
+            v = str(item.get("value") or item.get("status") or item.get("text") or "").strip()
+            if k and v:
+                out.append((k, v))
+            elif k or v:
+                out.append(("", k or v))
+        elif isinstance(item, str) and item.strip():
+            sep = "：" if "：" in item else (":" if ":" in item else None)
+            if sep:
+                k, v = item.split(sep, 1)
+                out.append((k.strip(), v.strip()))
+            else:
+                out.append(("", item.strip()))
+    return out
+
+
+def split_change_item(item: object) -> tuple[str | None, str]:
+    if isinstance(item, dict):
+        head = str(item.get("chip") or item.get("label") or item.get("title") or item.get("key") or "").strip()
+        body = str(item.get("body") or item.get("text") or item.get("value") or item.get("desc") or "").strip()
+        if head and body and len(head) <= 38:
+            return head, body
+        text = f"{head}：{body}" if (head and body) else (body or head)
+        return None, text
+    text = str(item or "")
     for sep in ("：", ": "):
-        if sep in item:
-            head, body = item.split(sep, 1)
+        if sep in text:
+            head, body = text.split(sep, 1)
             head, body = head.strip(), body.strip()
             if head and body and len(head) <= 38:
                 return head, body
-    return None, item.strip()
+    return None, text.strip()
 
 
 def build_html(spec: dict) -> str:
@@ -876,16 +904,14 @@ def build_html(spec: dict) -> str:
         specs_html = f'<div class="specs-strip" style="--spec-cols:{len(specs)}">{"".join(spec_cells)}</div>'
 
     checks_items = []
-    for item in checks:
-        sep = "：" if "：" in item else (":" if ":" in item else None)
-        if sep:
-            k, v = item.split(sep, 1)
+    for k, v in normalize_checks(checks):
+        if k:
             checks_items.append(
-                f'<div class="chk-badge"><span class="chk-k">{rich(k.strip())}</span>'
-                f'<span class="chk-v">{rich(v.strip())}</span></div>'
+                f'<div class="chk-badge"><span class="chk-k">{rich(k)}</span>'
+                f'<span class="chk-v">{rich(v)}</span></div>'
             )
         else:
-            checks_items.append(f'<div class="chk-badge"><span class="chk-single">{rich(item.strip())}</span></div>')
+            checks_items.append(f'<div class="chk-badge"><span class="chk-single">{rich(v)}</span></div>')
 
     note_html = (
         f'<div class="checks-note"><span class="note-mark"></span><span>{rich(note)}</span></div>'
@@ -983,8 +1009,8 @@ def render_png(spec: dict, out: Path, keep: bool = False) -> str:
     ]
     for i, c in enumerate(spec.get("changes", []), 1):
         fields.append((f"change[{i}]", str(c)))
-    for i, c in enumerate(spec.get("checks", []), 1):
-        fields.append((f"check[{i}]", str(c)))
+    for i, (k, v) in enumerate(normalize_checks(spec.get("checks")), 1):
+        fields.append((f"check[{i}]", f"{k}: {v}" if k else v))
     for i, m in enumerate(normalize_metrics(spec.get("metrics")), 1):
         fields.append((f"metric[{i}].value", m["value"]))
         fields.append((f"metric[{i}].label", m["label"]))

@@ -151,7 +151,7 @@ def parse_start_meta(meta_str: str) -> dict[str, str]:
     return out
 
 
-def extract_blueprint_spec(body: str) -> tuple[bool, dict[str, Any] | None, str]:
+def extract_blueprint_spec(body: str, fallback_title: str = "") -> tuple[bool, dict[str, Any] | None, str]:
     """解析正文隐藏注释里的 PR_INFOGRAPHIC_SPEC 蓝图 返回 是否存在 蓝图字典 哈希"""
     m = BLUEPRINT_RE.search(body or "")
     if not m:
@@ -166,6 +166,9 @@ def extract_blueprint_spec(body: str) -> tuple[bool, dict[str, Any] | None, str]
         return True, None, ""
     if not isinstance(parsed, dict):
         return True, None, ""
+    if not str(parsed.get("title") or "").strip() and str(fallback_title or "").strip():
+        parsed = dict(parsed)
+        parsed["title"] = str(fallback_title).strip()
     for req_key in ("title", "before", "after", "changes", "checks"):
         if not parsed.get(req_key):
             return True, None, ""
@@ -292,7 +295,7 @@ def evaluate_pr_action(
     # 此处有意为之 Fork PR 正文连图带注释直接复制到主仓时 路径仍是 relogys/evo/pr_XX.png 必须识别错配并重标为主仓编号
     path_mismatch = bool(rendered_match and expected_path and rendered_path and rendered_path != expected_path)
 
-    has_bp_tag, bp_spec, bp_hash = extract_blueprint_spec(body)
+    has_bp_tag, bp_spec, bp_hash = extract_blueprint_spec(body, fallback_title=str(pr.get("title") or ""))
     state_entry = state_entry or {}
     saved_head_sha = str(state_entry.get("head_sha") or "").strip()
     saved_stats = str(state_entry.get("stats") or "").strip()
@@ -536,6 +539,8 @@ def extract_spec_with_gemini(
 def finalize_spec_from_pr(spec: dict[str, Any], pr: dict[str, Any]) -> dict[str, Any]:
     """用 GitHub PR 真实元数据补齐确定性字段 绝不依赖模型手填编号或 diff 统计"""
     out = dict(spec)
+    if not str(out.get("title") or "").strip() and str(pr.get("title") or "").strip():
+        out["title"] = str(pr.get("title")).strip()
     pr_number = int(pr["number"])
     out["badge"] = f"PR #{pr_number}"
     branch = str((pr.get("head") or {}).get("ref") or "").strip()
