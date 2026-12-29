@@ -8597,6 +8597,73 @@
     "stats": "2 文件 · +37 / -6",
     "updated_at": "2026-12-29T14:23:31.513034+00:00"
   },
+  "Relogys/Evo#111": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:cd3fe05afe1c",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:24:07.364724+00:00"
+  },
+  "Relogys/Evo#112": {
+    "asset_path": "relogys/evo/pr_112.png",
+    "branch": "stitch/fix-lobby-player-name-authority-jm1-9cffcf9e-67b6-4d49-bced-c05285258100",
+    "head_sha": "fdbde9f8f40ef5f037245c784cf3be6ed7f05e99",
+    "input_hash": "spec:ce1c65715d5c",
+    "mode": "spec",
+    "spec": {
+      "after": "大厅玩家名经连续两帧一致防抖后独立上报，不再受段位识别状态阻塞；赛后状态机引入来源权威度分级与初始化缓存的历史规范名仲裁，自动纠偏并回修本会话未手改对局，同时阻断低权威误读反向覆盖。",
+      "before": "大厅仅在排位段位成对保存时才上报玩家名，非排位或段位识别失败会直接丢弃清晰大厅名；一旦总结页先写入一字符非前缀误读，后续高置信大厅正确名会因高相似度被永久拒收，引发整晚账号分裂。",
+      "changes": [
+        "LobbyWatcher 新增独立双帧玩家名防抖确认，在非排位或段位读空放弃前即刻通知 PostMatch 锚定账号。",
+        "PostMatch 引入大厅高于总结页高于对局中的权威度分级，相似区间内高权威来源可纠偏并回修本会话未手改记录。",
+        "PostMatch 启动时一次性缓存历史规范玩家名集合，同级或低级来源相似冲突时向历史已知账号自动纠偏。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 玩家名归属"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "7/7 通过"
+        },
+        {
+          "label": "热循环查库",
+          "value": "0 次"
+        }
+      ],
+      "specs": [
+        {
+          "label": "权威顺序",
+          "value": "大厅 > 总结页 > 对局中"
+        },
+        {
+          "label": "回修保护",
+          "value": "尊重手改 edited 与账号隔离"
+        },
+        {
+          "label": "兼容行为",
+          "value": "保留低相似换号与截短升级"
+        }
+      ],
+      "title": "大厅玩家名独立上报与来源权威度仲裁"
+    },
+    "stats": "3 文件 · +299 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-29T14:24:00.300258+00:00"
+  },
+  "Relogys/Evo#113": {
+    "error": "'dict' object has no attribute 'strip'",
+    "input_hash": "spec:30c7309b3291",
+    "mode": "spec",
+    "status": "error",
+    "updated_at": "2026-12-29T14:23:58.081623+00:00"
+  },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
     "branch": "stitch/fix-calibration-workspace-lock-io-jm0-0c7f31e9-1365-462e-867b-5bb0b8fb7935",
