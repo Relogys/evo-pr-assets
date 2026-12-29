@@ -9246,6 +9246,60 @@
     "status": "ok",
     "updated_at": "2026-12-29T11:52:04.304289+00:00"
   },
+  "Relogys/Evo#107": {
+    "asset_path": "relogys/evo/pr_107.png",
+    "branch": "stitch/fix/match-start-zh-tw-normalization-jm0-a66c9c46-0722-45b3-8cb2-a15498c87a0e",
+    "head_sha": "3df2572fa50e6057885dafb172be66afdb14bedb",
+    "input_hash": "spec:9b1c2faa045f",
+    "mode": "spec",
+    "spec": {
+      "after": "引入基于 str.maketrans 的纯内存繁简归一化并统一接入模式、地图及后缀匹配。简繁混写与跨字形横幅均可稳定识别为标准模式与简体地图，同时保留原文语义与英文规则零影响。",
+      "before": "开局识别仅做去空白与小写化，繁体配置仅登记纯繁体键值。OCR 输出繁简混写时模式精确查找直接返回空值，短地图名相似度跌破 0.75 阈值，持续触发无效重试并造成元数据丢失。",
+      "changes": [
+        "在 code/match_start.py 预构建纯内存繁简映射表与 _normalize_match_text 函数，全程 O(n) 执行且零磁盘与网络阻塞。",
+        "在 closest_map 对输入文本、模式后缀与地图键统一归一化，跨字形与粘连模式名均可稳定还原简体标准地图名。",
+        "在 read_match_start 对模式键与横幅文本统一归一化并保留全半角括号兼容，维持精确匹配边界与 raw 原文输出。",
+        "在 config/lang/zh-TW.json 保留官方繁体主写法并补齐容错维护说明，新增 tests/test_match_start.py 离线契约测试。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 繁简归一"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增依赖",
+          "value": "0 项"
+        },
+        {
+          "label": "契约单测",
+          "value": "2 组通过"
+        }
+      ],
+      "specs": [
+        {
+          "label": "匹配策略",
+          "value": "纯内存繁简归一"
+        },
+        {
+          "label": "地图阈值",
+          "value": "保持 0.75 不变"
+        },
+        {
+          "label": "目标分支",
+          "value": "beta"
+        }
+      ],
+      "title": "开局识别：引入纯内存繁简归一化并补齐 zh-TW 容错"
+    },
+    "stats": "3 文件 · +167 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-29T17:40:15.622676+00:00"
+  },
   "Relogys/Evo#108": {
     "asset_path": "relogys/evo/pr_108.png",
     "branch": "stitch/fix-summary-page-range-and-status-filter-jm0-47b64ae8-91a8-432b-9d32-4c2028f40670",
@@ -9401,6 +9455,69 @@
     "head_sha": "46db9cc9dfbef673125b70bf39021210b9b9f017",
     "stats": "2 文件 · +316 / -29",
     "updated_at": "2026-12-29T14:25:41.944763+00:00"
+  },
+  "Relogys/Evo#118": {
+    "asset_path": "relogys/evo/pr_118.png",
+    "branch": "stitch/fix/official-aspect-guard-persist-jm0-abda2714-9148-411b-9741-19fcc11f130f",
+    "head_sha": "a94e4c89a31cc38a6f8334d2dcd019f9cbd5683b",
+    "input_hash": "spec:d86d29ac907f",
+    "mode": "spec",
+    "spec": {
+      "after": "单一边界函数补齐 fitted_aspect 容差校验，保存入口持久化官方 game_aspect，学习比例守卫隔离官方比例，历史旧配置无需迁移即刻受保护，跨官方比例切换误匹配率降为零。",
+      "before": "同分辨率切换官方比例时，保存入口会清空 game_aspect，匹配函数又未校验 fitted_aspect，导致旧 4:3 配置误覆盖 16:9 官方 ROI 并污染几何复用与面板就绪状态。",
+      "changes": [
+        "matches_profile_aspect 在 game_aspect 为空时校验有限正数 fitted_aspect，并清理 may_calibrate 中的重复回退逻辑。",
+        "tag_auto_profile 为有限正数官方比例落盘六位小数 game_aspect，保持既有 profile_id 命名与 pack 比例无关契约。",
+        "LiveCalibrationManager._use_learned_aspect 在遇到官方比例时直接返回当前比例，避免误写入 _learned_aspect。",
+        "补齐 2 条 Red-on-base 契约测试并同步对齐既有面板、大厅、HUD 与实时校准套件中的旧断言。"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "跨比例隔离"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "核心生产文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "2 条"
+        },
+        {
+          "label": "热路径阻塞 IO",
+          "value": "0 处"
+        }
+      ],
+      "specs": [
+        {
+          "label": "容差边界",
+          "value": "SAME_ASPECT"
+        },
+        {
+          "label": "落盘精度",
+          "value": "6 位小数"
+        },
+        {
+          "label": "兼容范围",
+          "value": "历史旧配置与 pack"
+        }
+      ],
+      "title": "校准：在比例匹配与保存入口补齐官方比例守卫与落盘"
+    },
+    "stats": "8 文件 · +102 / -27",
+    "status": "ok",
+    "updated_at": "2026-12-29T17:40:08.876777+00:00"
   },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
