@@ -8686,60 +8686,9 @@
     "updated_at": "2026-12-29T14:25:14.009585+00:00"
   },
   "Relogys/Evo#117": {
-    "asset_path": "relogys/evo/pr_117.png",
-    "branch": "stitch/fix-phone-transfer-atomic-swap-jm0-dc15091c-83c4-488c-9403-ce6afbd15a94",
     "head_sha": "46db9cc9dfbef673125b70bf39021210b9b9f017",
-    "input_hash": "spec:c95b09529a39",
-    "mode": "spec",
-    "spec": {
-      "after": "所有阻塞 IO 与传输资源准备全部移至 _phone_lock 外执行，仅在读取或原子切换 _phone_session 时短暂持锁，并用单调代际号识别并发取消与覆盖，过期或被替换的传输实例统一在锁外关闭。",
-      "before": "phone_transfer_action 全程持有 _phone_lock 执行网卡探测、导出 CSV、创建临时 HTTPS 传输与生成二维码，并提前停止旧会话；导出慢时并发状态轮询与取消全部阻塞，且新启动失败会直接破坏原有可用传输。",
-      "changes": [
-        "将 phone_transfer.interfaces、write_csv、大小校验、Transfer 初始化与 svg 生成完整移出 _phone_lock，消除锁内阻塞 IO",
-        "新增 _phone_generation 代际号与 _phone_latest_session 追踪，原子切换 _phone_session 并拦截并发 cancel 后的过期回写",
-        "在锁内仅摘除会话引用，所有被替换、取消或过期的 Transfer.stop 统一放到锁外执行；新启动失败不再提前中断已有有效会话"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "性能: 锁外准备"
-      ],
-      "metrics": [
-        {
-          "label": "并发状态轮询耗时",
-          "note": "350ms 慢导出下由 351.5ms 降至 1.61ms",
-          "value": "1.61ms"
-        },
-        {
-          "label": "并发取消响应耗时",
-          "note": "导出期间取消立即返回并阻止旧传输滞留",
-          "value": "0.83ms"
-        },
-        {
-          "label": "改动文件范围",
-          "note": "仅改动 panel_data.py 与新增并发契约测试",
-          "value": "2 个"
-        }
-      ],
-      "specs": [
-        {
-          "label": "锁内边界",
-          "value": "仅纯内存读写与原子切换"
-        },
-        {
-          "label": "并发防滞留",
-          "value": "单调代际号校验 + 锁外 stop"
-        },
-        {
-          "label": "测试覆盖",
-          "value": "2 项 Red-on-base + 4 项回归"
-        }
-      ],
-      "title": "面板数据：手机传战绩锁外准备资源并原子切换会话引用"
-    },
     "stats": "2 文件 · +316 / -29",
-    "status": "ok",
-    "updated_at": "2026-12-29T14:25:07.920081+00:00"
+    "updated_at": "2026-12-29T14:25:41.944763+00:00"
   },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
