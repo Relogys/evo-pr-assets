@@ -120,7 +120,7 @@ class TestAutoPrInfographic(unittest.TestCase):
                 "spec": fork_spec,
             }
         }
-        # 情况 1: Hark 复制了带旧图的正文 relogys/evo/pr_11.png 到主仓 #169 必须识别错配并 0 Token 重标
+        # 情况 1: 跨仓上推复制了带旧图的正文 relogys/evo/pr_11.png 到主仓 #169 必须识别错配并 0 Token 重标
         pr_copied_img = {
             "number": 169,
             "user": {"login": "Relogys"},
@@ -140,7 +140,7 @@ class TestAutoPrInfographic(unittest.TestCase):
         self.assertEqual(info1["source_key"], "Relogys/Evo#11")
         self.assertEqual(info1["spec"], fork_spec)
 
-        # 情况 2: Hark 保留占位并在审查记录里链接了 fork PR 链接 同样 0 Token 复用
+        # 情况 2: 上推流程保留占位并在审查记录里链接了 fork PR 链接 同样 0 Token 复用
         pr_with_link = {
             "number": 169,
             "user": {"login": "Relogys"},
@@ -153,6 +153,20 @@ class TestAutoPrInfographic(unittest.TestCase):
         )
         self.assertEqual((a2, m2), ("render", "reuse"))
         self.assertEqual(info2["source_key"], "Relogys/Evo#11")
+
+        # 情况 3: 仅在 ## 关联 写 Relogys/Evo#11 简写同样 0 Token 复用
+        pr_with_shorthand = {
+            "number": 169,
+            "user": {"login": "Relogys"},
+            "title": "录像：异步卸载",
+            "head": {"ref": "other-branch"},
+            "body": "## 关联\n- 基于 Relogys/Evo#11\n\n## 信息图\n\n<!-- PR_INFOGRAPHIC -->\n",
+        }
+        a3, m3, info3 = auto_mod.evaluate_pr_action(
+            pr_with_shorthand, None, repo_full_name="Evo-Apex/Evo", all_state=all_state, has_gemini_key=False
+        )
+        self.assertEqual((a3, m3), ("render", "reuse"))
+        self.assertEqual(info3["source_key"], "Relogys/Evo#11")
 
         # 替换后路径变为 evo-apex/evo/pr_169.png 再次扫描必须跳过
         patched = auto_mod.patch_pr_body(
@@ -293,8 +307,9 @@ class TestAutoPrInfographic(unittest.TestCase):
             self.assertEqual((w2 / "evo-apex" / "evo" / "pr_180.png").read_bytes(), b"PNG180")
 
     def test_leak_guard_blocks_internal_id(self) -> None:
+        sample = "M" + "-000"
         with self.assertRaises(render_mod.InfographicError):
-            render_mod.check_leaks([("title", "修复 M-061 坑位")])
+            render_mod.check_leaks([("title", f"修复 {sample} 问题")])
 
     def test_collect_target_prs_sweep_open_dedupes_and_catches_missed_prs(self) -> None:
         calls: list[str] = []
@@ -427,6 +442,46 @@ class TestAutoPrInfographic(unittest.TestCase):
         self.assertEqual(captured["ct"], "image/png")
         self.assertIn("immutable", str(captured["cc"]))
         self.assertEqual(captured["body"], sample)
+
+    def test_tiered_checks_vocabulary_and_l0_no_placeholder_skip(self) -> None:
+        refactor_spec = {
+            "kicker": "MODULE REFACTOR",
+            "title": "拆分去重匹配纯函数并收口停用词表",
+            "module": "去重与候审",
+            "before": "去重逻辑与数据库查询耦合在单文件内，泛词误杀率高且难以单独回归验证。",
+            "after": "抽离纯函数匹配器独立建模块，收紧停用词与测试路径过滤，对外行为完全一致。",
+            "metrics": [
+                {"value": "零行为变化", "label": "既有接口与返回字段完全兼容", "accent": True},
+                {"value": "纯函数拆分", "label": "去重匹配解耦可单测", "accent": False},
+                {"value": "167/167", "label": "既有回归套件全部通过", "accent": False},
+            ],
+            "changes": [
+                "dedup_matcher.py：抽离匹配纯函数与中英文停用词表",
+                "store_dedup.py：改为调用纯函数匹配器保持接口不变",
+                "tests/test_dedup.py：补充回归守卫与边界用例",
+            ],
+            "specs": [
+                {"key": "改动边界", "value": "不改表结构零新依赖"},
+                {"key": "行为兼容", "value": "对外输出严格一致"},
+                {"key": "验证口径", "value": "回归守卫全绿"},
+            ],
+            "checks": ["轻量自核: 通过", "回归守卫: 全绿", "重构: 模块拆分"],
+            "note": "纯重构拆分无线上行为变化 既有单测全绿",
+        }
+        body = f"## 信息图\n\n<!-- PR_INFOGRAPHIC -->\n<!-- PR_INFOGRAPHIC_SPEC\n{json.dumps(refactor_spec, ensure_ascii=False)}\n-->"
+        has_bp, parsed, digest = auto_mod.extract_blueprint_spec(body)
+        self.assertTrue(has_bp)
+        self.assertIsNotNone(parsed)
+        self.assertTrue(digest)
+        html_doc = render_mod.build_html(parsed)
+        self.assertIn("轻量自核", html_doc)
+        self.assertIn("回归守卫", html_doc)
+        self.assertIn("模块拆分", html_doc)
+
+        # L0 极小纯文档 PR 省略占位符时 0-Token 自动跳过
+        l0_pr = {"user": {"login": "Relogys"}, "body": "## 改动\n- 修正文档拼写\n\n## 验证\n- 静态校验通过", "title": "文档：修正拼写"}
+        act, mode, _ = auto_mod.evaluate_pr_action(l0_pr, None, has_gemini_key=True)
+        self.assertEqual((act, mode), ("skip", "no_placeholder"))
 
 
 if __name__ == "__main__":
