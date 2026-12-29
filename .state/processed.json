@@ -8593,58 +8593,9 @@
     "updated_at": "2026-12-16T08:12:44.858341+00:00"
   },
   "Relogys/Evo#110": {
-    "asset_path": "relogys/evo/pr_110.png",
-    "branch": "stitch/fix-season-page-case-insensitive-jm1-f8ade888-f42c-465f-b8da-d39eda67a6b4",
     "head_sha": "b0f17e23261498b5c228de4e6537a7fa635b34bb",
-    "input_hash": "spec:bef5eb42b262",
-    "mode": "spec",
-    "spec": {
-      "after": "三处文本匹配统一引入小写归一化与忽略大小写正则剔除，与仓库其余英文 OCR 模块保持一致；排位与全部 15 项字段在大小写偏移下稳定读出，同时保留普通赛季名原大小写与简繁体既有行为。",
-      "before": "英文赛季数据页在 label、_number 与 _by_line 三处均执行区分大小写精确比对，OCR 出现轻微大小写偏移时会把排位误判为全部、令 Top5s42 返回空值，并在单张数据卡上静默丢弃多项统计字段。",
-      "changes": [
-        "SeasonPage.label() 对 ranked 列表与捕获段统一小写比对，命中归入排位并保留普通赛季原大小写",
-        "SeasonPage._number() 改用 re.sub 忽略大小写按序剔除 not_numbers，兼顾粘连数值与纯标签拦截",
-        "SeasonPage._by_line() 预构建小写键映射，统一处理前缀粘连与精确标签查找且保持切片零错位",
-        "tests/test_season_stats.py 新增 2 条英文离线契约测试，先复现失败再验证全部 15 项字段通过校验"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "修复: 大小写容错"
-      ],
-      "metrics": [
-        {
-          "label": "归一化入口",
-          "value": "3 处"
-        },
-        {
-          "label": "完整字段恢复",
-          "value": "15/15"
-        },
-        {
-          "label": "改动文件",
-          "value": "2 个"
-        }
-      ],
-      "specs": [
-        {
-          "label": "性能影响",
-          "value": "纯内存微秒级"
-        },
-        {
-          "label": "配置兼容",
-          "value": "无需改配置"
-        },
-        {
-          "label": "语言影响",
-          "value": "简繁体零回归"
-        }
-      ],
-      "title": "赛季数据页：统一 SeasonPage 三处文本匹配忽略大小写"
-    },
     "stats": "2 文件 · +37 / -6",
-    "status": "ok",
-    "updated_at": "2026-12-29T14:22:59.629697+00:00"
+    "updated_at": "2026-12-29T14:23:31.513034+00:00"
   },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
