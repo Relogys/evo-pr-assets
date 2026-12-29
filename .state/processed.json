@@ -8176,55 +8176,16 @@
     "updated_at": "2026-12-29T11:55:09.828945+00:00"
   },
   "Evo-Apex/Evo#362": {
-    "asset_path": "evo-apex/evo/pr_362.png",
-    "branch": "stitch/fix-summary-page-range-and-status-filter-jm0-47b64ae8-91a8-432b-9d32-4c2028f40670",
     "head_sha": "b80e41959d6a5ae25c4f8f660823716109900076",
-    "input_hash": "spec:885a15a9960c",
-    "mode": "spec",
-    "spec": {
-      "after": "_read_piece 优先在通过范围校验的候选中按置信度选取，无合法候选才回退标记超范围；summary_to_match 单点收口仅保留 ok 状态读数，同步拦截 matches 与 readings 的异常值写入。",
-      "before": "总结页 OCR 多行候选先按最高置信度选取再判范围，高置信度噪声会覆盖合法读数并标为超范围；且 summary_to_match 与 summary_readings 未校验状态即入库，导致异常值静默污染战绩表。",
-      "changes": [
-        "_read_piece 先筛出满足 in_range 的候选行再按置信度选取，避免高置信度相邻噪声覆盖真实名次，同时保留 low_score 原始值以兼容冠军横幅佐证。",
-        "summary_to_match 单点收口为仅在 status 为 ok 时保留数值，其余拒收状态与缺失 status 键统一映射为 None，并由复用的 summary_readings 同步拦截。",
-        "tests/test_summary_page.py 新增多行范围优先与拒收状态入库过滤两组离线契约测试，覆盖 Red-on-base 复现与核心及非核心字段边界。"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "修复: 范围过滤"
-      ],
-      "metrics": [
-        {
-          "label": "改动文件",
-          "value": "2 个"
-        },
-        {
-          "label": "核心收口点",
-          "value": "2 处"
-        },
-        {
-          "label": "离线契约断言",
-          "value": "13 项全绿"
-        }
-      ],
-      "specs": [
-        "范围优先：in_range 候选先行，空集回退",
-        "状态过滤：仅 status == ok 入库，余者置 None",
-        "零额外开销：纯内存常量级判断，不增主循环 IO"
-      ],
-      "title": "总结页：优先选合法范围候选并按状态过滤入库字段"
-    },
     "stats": "2 文件 · +118 / -4",
-    "status": "ok",
-    "updated_at": "2026-12-29T14:26:50.782502+00:00"
+    "updated_at": "2026-12-29T14:27:23.531429+00:00"
   },
   "Evo-Apex/Evo#363": {
     "error": "'dict' object has no attribute 'strip'",
     "input_hash": "spec:7eca48e345ef",
     "mode": "spec",
     "status": "error",
-    "updated_at": "2026-12-29T14:26:49.403573+00:00"
+    "updated_at": "2026-12-29T14:27:24.658546+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
