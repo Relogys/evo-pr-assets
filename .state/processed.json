@@ -8217,14 +8217,127 @@
     },
     "stats": "2 文件 · +118 / -4",
     "status": "ok",
-    "updated_at": "2026-12-29T16:28:47.563634+00:00"
+    "updated_at": "2026-12-29T16:30:42.885044+00:00"
   },
   "Evo-Apex/Evo#363": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_363.png",
+    "branch": "stitch/fix-calibration-rp-safe-write-jm0-9abbc383-badb-4137-9d94-6b31f66e4969",
+    "head_sha": "a0dfc9e5462c2e1186a97214f381b480e807b941",
     "input_hash": "spec:7eca48e345ef",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:39.493076+00:00"
+    "spec": {
+      "after": "_check_rp 过滤空总分并复用 _missing_rp 拦截跨大段往返与大师等无小段；与 fix_rps 共用 _write_calibrated_rp 尊重手改；fix_misread_ranks 写入前跳过已手改段位。",
+      "before": "历史或当前大厅读数缺少总分时 _check_rp 直接相减抛出 TypeError；兜底补分绕过跨大段往返、无小段与手改护栏并调用 settle 抹除手改；fix_misread_ranks 也会覆写手改小段。",
+      "changes": [
+        {
+          "desc": "_check_rp 过滤 score 为空的旧读数并在当前 score 为空时安全跳过对账，_fill_last_rank 同步防御空大段。",
+          "title": "空总分防护"
+        },
+        {
+          "desc": "_missing_rp 增加中间跨大段往返校验，_check_rp 兜底分支复用同一入口统一拦截跨段与大师无小段。",
+          "title": "统一推算护栏"
+        },
+        {
+          "desc": "抽取 _write_calibrated_rp 供 fix_rps 与 _check_rp 共用，存在手改项时走 update_unedited 仅补 RP。",
+          "title": "共享安全落库"
+        },
+        {
+          "desc": "fix_misread_ranks 及遍历逻辑跳过已手改 rank_division 或 rank_tier 的局，不覆写也不写修正读数。",
+          "title": "手改段数保护"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 单口护栏"
+      ],
+      "metrics": [
+        {
+          "label": "修复缺陷",
+          "value": "5 项边界"
+        },
+        {
+          "label": "改动范围",
+          "value": "2 个文件"
+        },
+        {
+          "label": "新增阻塞IO",
+          "value": "0 处"
+        }
+      ],
+      "specs": [
+        {
+          "label": "核心入口",
+          "value": "_missing_rp / _write_calibrated_rp"
+        },
+        {
+          "label": "契约测试",
+          "value": "tests/test_calibration.py (2/2)"
+        },
+        {
+          "label": "静态检查",
+          "value": "ruff / code-no-tests / supply-chain"
+        }
+      ],
+      "title": "大厅校准单局 RP 推算与手改安全写入统一收口"
+    },
+    "stats": "2 文件 · +247 / -25",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:30:22.929564+00:00"
+  },
+  "Evo-Apex/Evo#364": {
+    "asset_path": "evo-apex/evo/pr_364.png",
+    "branch": "stitch/fix/match-start-zh-tw-normalization-jm0-a66c9c46-0722-45b3-8cb2-a15498c87a0e",
+    "head_sha": "3df2572fa50e6057885dafb172be66afdb14bedb",
+    "input_hash": "spec:9b1c2faa045f",
+    "mode": "spec",
+    "spec": {
+      "after": "引入基于 str.maketrans 的纯内存繁简归一化并统一接入模式、地图及后缀匹配。简繁混写与跨字形横幅均可稳定识别为标准模式与简体地图，同时保留原文语义与英文规则零影响。",
+      "before": "开局识别仅做去空白与小写化，繁体配置仅登记纯繁体键值。OCR 输出繁简混写时模式精确查找直接返回空值，短地图名相似度跌破 0.75 阈值，持续触发无效重试并造成元数据丢失。",
+      "changes": [
+        "在 code/match_start.py 预构建纯内存繁简映射表与 _normalize_match_text 函数，全程 O(n) 执行且零磁盘与网络阻塞。",
+        "在 closest_map 对输入文本、模式后缀与地图键统一归一化，跨字形与粘连模式名均可稳定还原简体标准地图名。",
+        "在 read_match_start 对模式键与横幅文本统一归一化并保留全半角括号兼容，维持精确匹配边界与 raw 原文输出。",
+        "在 config/lang/zh-TW.json 保留官方繁体主写法并补齐容错维护说明，新增 tests/test_match_start.py 离线契约测试。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 繁简归一"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增依赖",
+          "value": "0 项"
+        },
+        {
+          "label": "契约单测",
+          "value": "2 组通过"
+        }
+      ],
+      "specs": [
+        {
+          "label": "匹配策略",
+          "value": "纯内存繁简归一"
+        },
+        {
+          "label": "地图阈值",
+          "value": "保持 0.75 不变"
+        },
+        {
+          "label": "目标分支",
+          "value": "beta"
+        }
+      ],
+      "title": "开局识别：引入纯内存繁简归一化并补齐 zh-TW 容错"
+    },
+    "stats": "3 文件 · +167 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:30:35.332441+00:00"
   },
   "Evo-Apex/Evo#365": {
     "asset_path": "evo-apex/evo/pr_365.png",
@@ -8278,7 +8391,7 @@
     },
     "stats": "2 文件 · +37 / -6",
     "status": "ok",
-    "updated_at": "2026-12-29T16:28:23.542882+00:00"
+    "updated_at": "2026-12-29T16:30:03.783235+00:00"
   },
   "Evo-Apex/Evo#366": {
     "asset_path": "evo-apex/evo/pr_366.png",
@@ -8331,42 +8444,392 @@
     },
     "stats": "3 文件 · +299 / -7",
     "status": "ok",
-    "updated_at": "2026-12-29T16:28:40.776355+00:00"
+    "updated_at": "2026-12-29T16:30:29.020877+00:00"
   },
   "Evo-Apex/Evo#367": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_367.png",
+    "branch": "stitch/fix-reset-saw-start-on-aborted-match-jm0-adb570c3-49f1-468c-83de-fe14c025daa6",
+    "head_sha": "275cad12bedad0d6ba31758f7efbcc3ea2e2371c",
     "input_hash": "spec:799b624ee771",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:37.626148+00:00"
+    "spec": {
+      "after": "在 update() 的大厅与结算分支以及 stop() 末尾增加 not self.done 纯内存守卫，未进局离开开局阶段立即将 saw_start 归零，后续靶场会话被准确拦截，已进入 HUD 的正常结算与延迟交接链路完全不受影响。",
+      "before": "开局阶段识别到 match_start 后，InMatchWatcher 会将 saw_start 置为 True；若玩家取消匹配或掉线未见到 HUD 即返回大厅或结算页，该标记残留不清除，导致后续靶场退出大厅时绕过过滤并误记为正式对局。",
+      "changes": [
+        "update() 大厅与结算分支在完成结束判定与交接后，若 not self.done 则立即清零 saw_start",
+        "stop() 停止记录完成交接后同步在 not self.done 时清零 saw_start，保持局外状态一致性",
+        "tests/test_in_match.py 新增 2 组真实入口契约测试，覆盖开局中断靶场拦截与正常交接回归"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "靶场拦截"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增契约",
+          "value": "2 组"
+        },
+        {
+          "label": "热循环IO",
+          "value": "0 增加"
+        }
+      ],
+      "specs": [
+        {
+          "label": "目标分支",
+          "value": "beta"
+        },
+        {
+          "label": "改动级别",
+          "value": "Type A 缺陷修复"
+        },
+        {
+          "label": "性能影响",
+          "value": "纯内存布尔赋值"
+        }
+      ],
+      "title": "对局中：未进局离开开局阶段时重置 saw_start 标记"
+    },
+    "stats": "2 文件 · +123 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:30:15.638462+00:00"
   },
   "Evo-Apex/Evo#368": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_368.png",
+    "branch": "stitch/fix-read-name-custom-roi-left-range-jm1-74d80053-0186-47ef-aa97-92cc8c05f269",
+    "head_sha": "ef6733ca5253c4d7851e2779b0f9ce15f7696418",
     "input_hash": "spec:5d777ff8b763",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:36.409212+00:00"
+    "spec": {
+      "after": "Snip 记录纯内存标记 custom_roi，read_name 仅对默认基准框执行 left_range 过滤而放行自定义 pixel_roi，大厅自动拟合候选框探测仍保留 left 校验，校准验证与对局读取稳定读出队友名且不破坏默认杂字防护。",
+      "before": "Snip 使用校准 pixel_roi 时仍保留未校准 1920x1080 基准框坐标，read_name 继续按默认 left_range 校验左界，导致紧贴文字或偏移 HUD 的自定义队友名区域在校准验证与对局复读中静默返回 None，进而阻断赛后队友传奇匹配。",
+      "changes": [
+        {
+          "desc": "在 code/hud.py 的 Snip.__init__ 新增纯内存布尔属性 self.custom_roi 标记是否传入自定义 pixel_roi，不向对局循环引入任何开销。",
+          "title": "Snip 记录校准来源"
+        },
+        {
+          "desc": "仅在默认基准框路径执行 left_range 校验，兼容 Snip.__new__ 反序列化对象，同时保留置信度与长度约束。",
+          "title": "read_name 单点收口过滤"
+        },
+        {
+          "desc": "在 lobby_calibrate._name_candidate 官方候选框探测宽高比时保持 custom_roi 为 False，确保 4:3 等宽高比拟合准确不回退。",
+          "title": "大厅自动拟合保底"
+        },
+        {
+          "desc": "在 test_ui_calibration_hud.py 覆盖紧贴与偏移自定义 pixel_roi 及默认框左界拦截，在 beta 基线验证先红后绿。",
+          "title": "Red-on-base 契约护栏"
+        }
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "校准读名"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "生产改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "2 条"
+        },
+        {
+          "label": "回归套件通过",
+          "value": "3 组"
+        }
+      ],
+      "specs": [
+        {
+          "label": "作用范围",
+          "value": "HUD 读名 / 校准验证"
+        },
+        {
+          "label": "兼容性",
+          "value": "兼容 Snip.__new__"
+        },
+        {
+          "label": "性能影响",
+          "value": "0.3s 循环零新增 I/O"
+        }
+      ],
+      "title": "校准 pixel_roi 在 read_name 中跳过默认 left_range 拦截"
+    },
+    "stats": "3 文件 · +45 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:30:09.849591+00:00"
+  },
+  "Evo-Apex/Evo#369": {
+    "asset_path": "evo-apex/evo/pr_369.png",
+    "branch": "stitch/fix/official-aspect-guard-persist-jm0-abda2714-9148-411b-9741-19fcc11f130f",
+    "head_sha": "a94e4c89a31cc38a6f8334d2dcd019f9cbd5683b",
+    "input_hash": "spec:d86d29ac907f",
+    "mode": "spec",
+    "spec": {
+      "after": "单一边界函数补齐 fitted_aspect 容差校验，保存入口持久化官方 game_aspect，学习比例守卫隔离官方比例，历史旧配置无需迁移即刻受保护，跨官方比例切换误匹配率降为零。",
+      "before": "同分辨率切换官方比例时，保存入口会清空 game_aspect，匹配函数又未校验 fitted_aspect，导致旧 4:3 配置误覆盖 16:9 官方 ROI 并污染几何复用与面板就绪状态。",
+      "changes": [
+        "matches_profile_aspect 在 game_aspect 为空时校验有限正数 fitted_aspect，并清理 may_calibrate 中的重复回退逻辑。",
+        "tag_auto_profile 为有限正数官方比例落盘六位小数 game_aspect，保持既有 profile_id 命名与 pack 比例无关契约。",
+        "LiveCalibrationManager._use_learned_aspect 在遇到官方比例时直接返回当前比例，避免误写入 _learned_aspect。",
+        "补齐 2 条 Red-on-base 契约测试并同步对齐既有面板、大厅、HUD 与实时校准套件中的旧断言。"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "跨比例隔离"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "核心生产文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "2 条"
+        },
+        {
+          "label": "热路径阻塞 IO",
+          "value": "0 处"
+        }
+      ],
+      "specs": [
+        {
+          "label": "容差边界",
+          "value": "SAME_ASPECT"
+        },
+        {
+          "label": "落盘精度",
+          "value": "6 位小数"
+        },
+        {
+          "label": "兼容范围",
+          "value": "历史旧配置与 pack"
+        }
+      ],
+      "title": "校准：在比例匹配与保存入口补齐官方比例守卫与落盘"
+    },
+    "stats": "8 文件 · +102 / -27",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:29:57.610266+00:00"
   },
   "Evo-Apex/Evo#370": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_370.png",
+    "branch": "stitch/fix/lobby-player-name-authority-jm1-788e0904-722d-4e8d-9d92-36d14feffcba",
+    "head_sha": "3498e37b806ea6fcc1f754b95a3424f7fe45d311",
     "input_hash": "spec:cd3fe05afe1c",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:12.351142+00:00"
+    "spec": {
+      "after": "LobbyWatcher 在早退前独立执行玩家名两帧防抖上报，非排位与段位失败场景均能锚定大厅名；PostMatch 建立大厅>总结页>对局中三级权威，允许高权威相似读数覆盖并回改本轮未手改对局。",
+      "before": "LobbyWatcher 仅在排位段位成对保存后才上报大厅玩家名，非排位或段位失败直接丢弃；PostMatch 不区分来源权威度，总结页 1 字符误读先入为主后会因高相似度永久锁死大厅正确玩家名。",
+      "changes": [
+        "code/lobby.py：LobbyWatcher.update() 在 blank 早退前新增玩家名两帧防抖上报，_save() 防重复调用",
+        "code/post_match.py：新增 PLAYER_NAME_AUTHORITY 与 _player_name_source，同名确认时同步升级来源权威度",
+        "code/post_match.py：相似度达阈值且新来源权威严格更高时覆盖玩家名并回改本轮未手改对局，拦截低权威误读",
+        "tests/test_lobby_player_name.py：新增 8 项 Red-on-base 契约测试覆盖权威纠偏、反向拦截与无段位大厅上报"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "权威纠偏"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "新增契约用例",
+          "value": "8 项"
+        },
+        {
+          "label": "新增 DB 查询",
+          "value": "0 次"
+        }
+      ],
+      "specs": [
+        "权威分级：大厅(3) > 总结页(2) > 对局中(1)",
+        "大厅防抖：连续 2 帧 name_key 一致即独立上报",
+        "回改守卫：仅经 update_unedited 更新本轮未手改对局"
+      ],
+      "title": "大厅玩家名独立上报与来源权威度纠偏"
+    },
+    "stats": "3 文件 · +224 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:29:28.394409+00:00"
   },
   "Evo-Apex/Evo#371": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_371.png",
+    "branch": "stitch/fix-douyu-encryption-io-outside-lock-jm0-6c1c790c-ae7c-4a15-97c2-3c729cdc4a62",
+    "head_sha": "cec269b83829f341f70151443b990c59dce52b6c",
     "input_hash": "spec:30c7309b3291",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:22.256079+00:00"
+    "spec": {
+      "after": "_lock 仅覆盖内存缓存检查与结果回写，网络请求和回包校验全部移至锁外执行；同 did 回写前校验时间戳，防止慢返回旧响应覆盖更新缓存，并发读取与切房即时响应。",
+      "before": "watch_douyu.encryption() 在持有全局 _lock 时直接发起同步网络请求（默认超时 12 秒），慢网或上游抖动期间会阻塞所有并发缓存读取与其他设备号刷新，快速切房被迫等待。",
+      "changes": [
+        "收窄 code/watch_douyu.py 读锁范围：仅在 force=False 时加锁校验 _encryption 新鲜度，命中即返回副本。",
+        "将 get() 签名请求与 JSON 字段校验移至 _lock 之外，保持原有函数签名与全部 DouyuError 报错文案不变。",
+        "回写阶段重新加锁并判断同 did 是否已有 _at 更大的新条目，阻止旧响应回退缓存，并新增 2 项 Red-on-base 并发测试。"
+      ],
+      "checks": [
+        {
+          "key": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "key": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "key": "性能",
+          "value": "锁外IO"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "慢网下并发缓存读",
+          "sub": "改前被阻塞 350.9ms",
+          "value": "0.02ms"
+        },
+        {
+          "label": "IO 期间锁持有",
+          "sub": "get() 全程在锁外执行",
+          "value": "0 次"
+        },
+        {
+          "label": "Red-on-base 测试",
+          "sub": "基线必败 修复后全绿",
+          "value": "2 / 2"
+        }
+      ],
+      "specs": [
+        {
+          "label": "改动文件",
+          "value": "2 个（1 源码 + 1 单测）"
+        },
+        {
+          "label": "接口兼容",
+          "value": "签名与 DouyuError 不变"
+        },
+        {
+          "label": "并发防回退",
+          "value": "同 did 按 _at > now 保护"
+        }
+      ],
+      "title": "斗鱼签名请求移出互斥锁"
+    },
+    "stats": "2 文件 · +236 / -17",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:29:49.221743+00:00"
   },
   "Evo-Apex/Evo#372": {
-    "error": "'dict' object has no attribute 'strip'",
+    "asset_path": "evo-apex/evo/pr_372.png",
+    "branch": "stitch/fix-vlan-guest-response-body-limit-jm1-468a8b6b-f5e0-4a5e-a5bb-bce0c33c90e4",
+    "head_sha": "a005bf0d5bc85ae52b792348799af4305df9dfba",
     "input_hash": "spec:b59e7276effd",
     "mode": "spec",
-    "status": "error",
-    "updated_at": "2026-12-29T16:28:13.510313+00:00"
+    "spec": {
+      "after": "在 _request_raw 统一引入默认 64 KiB 的 max_bytes 上限校验，按接口区分 JSON 64 KiB 与分段 4 MiB，超限时立即中断接收、关闭连接且禁止复用连接二次重试。",
+      "before": "访客端 _request_raw 仅限制响应头 64 KiB，响应体两条分支均无上限：带 Content-Length 直接按长度全量缓存，无 Content-Length 则循环 recv 至 EOF，存在内存耗尽风险。",
+      "changes": [
+        "为 _request_raw 新增默认 64 KiB 的 max_bytes 参数，在 Content-Length 预检与分块接收时严格校验上限",
+        "为无 Content-Length 的 EOF 流式分支补充 leftover 预检与逐块累计拦截，超限立即抛出 VlanError 并断连",
+        "在复用连接重试逻辑增加 body_too_large 守卫，确保超限断连后不放回连接池且不重复发起二次请求",
+        "在 _request_json、推段确认与拉取房主分段全部 3 处调用点显式传入接口预算并补充 2 个契约测试"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "安全",
+          "value": "响应上限"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "JSON 响应上限",
+          "note": "MAX_JSON_BYTES 默认值",
+          "value": "64 KiB"
+        },
+        {
+          "label": "分段响应上限",
+          "note": "MAX_PART_BYTES 对齐房主",
+          "value": "4 MiB"
+        },
+        {
+          "label": "新增契约测试",
+          "note": "Red-on-base 覆盖双分支",
+          "value": "2 个"
+        }
+      ],
+      "specs": [
+        {
+          "label": "核心改动",
+          "value": "code/recording_duo_vlan_guest.py"
+        },
+        {
+          "label": "契约测试",
+          "value": "tests/test_recording_duo_vlan.py"
+        },
+        {
+          "label": "目标分支",
+          "value": "beta"
+        }
+      ],
+      "title": "直连复盘访客端响应体上限保护"
+    },
+    "stats": "2 文件 · +122 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-29T16:29:36.775318+00:00"
   },
   "Evo-Apex/Evo#373": {
     "asset_path": "evo-apex/evo/pr_373.png",
@@ -8422,7 +8885,7 @@
     },
     "stats": "2 文件 · +316 / -29",
     "status": "ok",
-    "updated_at": "2026-12-29T16:28:14.751421+00:00"
+    "updated_at": "2026-12-29T16:29:42.300174+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
