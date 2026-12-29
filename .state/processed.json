@@ -8282,6 +8282,66 @@
     "status": "ok",
     "updated_at": "2026-12-29T04:22:10.886805+00:00"
   },
+  "Relogys/Evo#104": {
+    "asset_path": "relogys/evo/pr_104.png",
+    "branch": "stitch/backup-account-cap-and-empty-guard-jm0-e3f963bb-baf3-4184-9216-681b9426a10f",
+    "head_sha": "22975fb21f714c238f58378702361c0d8d99b2a2",
+    "input_hash": "spec:50f6747edfb4",
+    "mode": "spec",
+    "spec": {
+      "after": "服务端实施单账号 15 份硬上限并优先淘汰 0 局空库且不计入待删配额，客户端自动备份静默跳过空库不压缩不上传，面板手动备份增加二次确认并由后端路由兜底拒绝未确认空库",
+      "before": "网吧还原卡清空本机数据后每次登录生成新设备编号，服务端仅按单设备留 7 份导致幽灵备份无限堆积，客户端自动与手动入口均未拦截 0 局空库，新机数分钟即传空库顶掉战绩",
+      "changes": [
+        "server/account/worker.js：新增单账号 15 份硬上限常量，putBackup 统一计算淘汰集并优先清理 0 局空库且排除待删配额",
+        "code/cloud_backup.py：backup_now 在快照统计后拦截 0 局自动备份，静默返回 skipped 不压缩不上传不写状态",
+        "panel/templates/account.html 与 code/panel_account.py：0 局手动备份弹出 window.evoConfirm 二次确认并由后端校验 confirm_empty",
+        "server/account/test.mjs 与 tests/test_cloud_backup.py：补齐多幽灵设备 15 份淘汰、空库静默跳过与后端兜底契约测试"
+      ],
+      "checks": [
+        "Red-on-base: 双端通过",
+        "服务端全量单测: 通过",
+        "面板 UI 实测: 通过"
+      ],
+      "kicker": "CLOUD BACKUP GUARD",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "单账号跨幽灵设备云端留存硬上限",
+          "value": "无上限 → 15 份"
+        },
+        {
+          "accent": false,
+          "label": "0 局空库自动备份静默跳过不写状态",
+          "value": "0 次压缩上传"
+        },
+        {
+          "accent": false,
+          "label": "面板弹窗确认加后端 400 兜底防误传",
+          "value": "前后端双拦截"
+        }
+      ],
+      "module": "云备份与账户页",
+      "note": "保持既有单设备 7 份、1 GB 配额与空闲指纹短路语义不变",
+      "specs": [
+        {
+          "key": "淘汰优先级",
+          "value": "先 0 局空库再按时间与键升序"
+        },
+        {
+          "key": "自动空库策略",
+          "value": "静默跳过不压缩不写状态"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新依赖兼容旧键与旧客户端"
+        }
+      ],
+      "title": "云备份账号级上限与客户端空库双重防护"
+    },
+    "stats": "6 文件 · +202 / -10",
+    "status": "ok",
+    "updated_at": "2026-12-29T04:23:52.506647+00:00"
+  },
   "Relogys/Evo#11": {
     "asset_path": "relogys/evo/pr_11.png",
     "input_hash": "gemini:817191f4f855e6e4",
