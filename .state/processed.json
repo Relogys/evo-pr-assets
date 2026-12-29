@@ -7923,6 +7923,66 @@
     "status": "ok",
     "updated_at": "2026-12-29T02:10:46.118232+00:00"
   },
+  "Evo-Apex/Evo#354": {
+    "asset_path": "evo-apex/evo/pr_354.png",
+    "branch": "feat/custom-algs-recording-v2",
+    "head_sha": "bce824767bdbba1975827cd90b1e4e994f595bdf",
+    "input_hash": "spec:0e047edf71f1",
+    "mode": "spec",
+    "spec": {
+      "after": "新增 custom 模式与三张繁体参照图，经 round_screen 统一分局和录像收尾，切片固化偏移并隔绝排位 RP 与轮换补图，守卫已确定比例不被覆盖，兼容新版数据页与回收站。",
+      "before": "繁体社区赛开局横幅显示地图与 ALGS，选传奇缩为小标题且右上角整体右移，旧逻辑无法归类自定义局且漏结算易丢局，旧页面校准拟合值还会把自动识别的 16:10 覆盖回 16:9。",
+      "changes": [
+        "live_collect.py：round_screen 统一选传奇与组队大厅收尾，守卫已确定比例不被覆盖",
+        "hud.py / in_match.py：自定义右上角固化 +80px 平移量且关闭零值推断，跳过普通校准",
+        "post_match.py / calibration.py：隔绝排位 RP 段位与轮换补图，漏结算留待核对并兼容回收站",
+        "match_recording.py / panel_*：接入自定义录像开关、旁注筛选与数据页，保留高光守卫"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "功能: 自定义局"
+      ],
+      "kicker": "CUSTOM ALGS SUPPORT",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "世界尽头、电力区域、风暴点全半角开局识别",
+          "value": "3 地图 ALGS"
+        },
+        {
+          "accent": false,
+          "label": "自定义右上角切片平移绑定，跨局延读零串味",
+          "value": "+80px 固化"
+        },
+        {
+          "accent": false,
+          "label": "已确定全屏或投票比例不再被旧页面拟合改写",
+          "value": "16:10 防覆盖"
+        }
+      ],
+      "module": "采集、录像与数据页",
+      "note": "零新增依赖且不改库结构，繁中 16:10 实拍以外待补简中英文与全赛实录。",
+      "specs": [
+        {
+          "key": "隐私边界",
+          "value": "组队大厅不留存名单图"
+        },
+        {
+          "key": "数据口径",
+          "value": "不计排位分不补轮换图"
+        },
+        {
+          "key": "底座改动",
+          "value": "零新增依赖不改库结构"
+        }
+      ],
+      "title": "自定义比赛录像战绩接入与自动比例校准守护"
+    },
+    "stats": "35 文件 · +598 / -131",
+    "status": "ok",
+    "updated_at": "2026-12-29T02:21:44.479768+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
