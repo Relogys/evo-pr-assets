@@ -8288,7 +8288,7 @@
   "Evo-Apex/Evo#364": {
     "asset_path": "evo-apex/evo/pr_364.png",
     "branch": "stitch/fix/match-start-zh-tw-normalization-jm0-a66c9c46-0722-45b3-8cb2-a15498c87a0e",
-    "head_sha": "3df2572fa50e6057885dafb172be66afdb14bedb",
+    "head_sha": "70dcbe0641d347fc064e5de14208b8082d0488e5",
     "input_hash": "spec:9b1c2faa045f",
     "mode": "spec",
     "spec": {
@@ -8337,7 +8337,7 @@
     },
     "stats": "3 文件 · +167 / -6",
     "status": "ok",
-    "updated_at": "2026-12-29T16:30:35.332441+00:00"
+    "updated_at": "2026-12-30T22:22:20.335377+00:00"
   },
   "Evo-Apex/Evo#365": {
     "asset_path": "evo-apex/evo/pr_365.png",
@@ -9298,7 +9298,7 @@
     },
     "stats": "3 文件 · +167 / -6",
     "status": "ok",
-    "updated_at": "2026-12-30T22:21:48.328372+00:00"
+    "updated_at": "2026-12-30T22:22:19.356701+00:00"
   },
   "Relogys/Evo#108": {
     "asset_path": "relogys/evo/pr_108.png",
@@ -9421,7 +9421,7 @@
     },
     "stats": "3 文件 · +269 / -35",
     "status": "ok",
-    "updated_at": "2026-12-30T22:21:42.768168+00:00"
+    "updated_at": "2026-12-30T22:22:13.979708+00:00"
   },
   "Relogys/Evo#113": {
     "error": "'dict' object has no attribute 'strip'",
