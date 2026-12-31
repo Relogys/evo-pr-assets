@@ -9959,7 +9959,7 @@
   "Relogys/Evo#121": {
     "asset_path": "relogys/evo/pr_121.png",
     "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
-    "head_sha": "f4bb44e7c8f640671f31a5cec7319179c20546eb",
+    "head_sha": "3a4a70920780d49b56c71ed281d2f8ad0b329683",
     "input_hash": "spec:4b3cb58c1df6",
     "mode": "spec",
     "spec": {
@@ -10006,9 +10006,9 @@
       ],
       "title": "SummaryWatcher 同局防重写入守卫"
     },
-    "stats": "2 文件 · +220 / -0",
+    "stats": "2 文件 · +251 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T05:57:50.031722+00:00"
+    "updated_at": "2026-12-31T07:11:01.955907+00:00"
   },
   "Relogys/Evo#122": {
     "asset_path": "relogys/evo/pr_122.png",
@@ -10125,7 +10125,7 @@
   "Relogys/Evo#125": {
     "asset_path": "relogys/evo/pr_125.png",
     "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
-    "head_sha": "959dae42c86696cbd3155e3a8c8281acd48a17db",
+    "head_sha": "3e8f6ffd1aa3c63f4e5e5063a91e2d9f9d41d0c7",
     "input_hash": "spec:d7ba0002b108",
     "mode": "spec",
     "spec": {
@@ -10182,7 +10182,7 @@
     },
     "stats": "4 文件 · +329 / -25",
     "status": "ok",
-    "updated_at": "2026-12-31T06:14:17.654186+00:00"
+    "updated_at": "2026-12-31T07:10:54.888171+00:00"
   },
   "Relogys/Evo#126": {
     "asset_path": "relogys/evo/pr_126.png",
@@ -10316,7 +10316,7 @@
   "Relogys/Evo#128": {
     "asset_path": "relogys/evo/pr_128.png",
     "branch": "stitch/account-delete-player-name-jm0-55db632f-fb4f-4562-9556-2b0dbc61bd52",
-    "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
+    "head_sha": "8c2f4c91ca4be660a39d2ff2b1bd1b1b798e287e",
     "input_hash": "spec:a700202e94fb",
     "mode": "spec",
     "spec": {
@@ -10375,9 +10375,9 @@
       ],
       "title": "账户页：支持单昵称归并改名或彻底删除并自动同步小程序"
     },
-    "stats": "4 文件 · +581 / -0",
+    "stats": "4 文件 · +618 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T05:51:53.960727+00:00"
+    "updated_at": "2026-12-31T07:10:55.106340+00:00"
   },
   "Relogys/Evo#129": {
     "asset_path": "relogys/evo/pr_129.png",
