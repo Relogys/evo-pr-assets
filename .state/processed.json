@@ -9633,102 +9633,14 @@
     "updated_at": "2026-12-16T08:24:06.219458+00:00"
   },
   "Relogys/Evo#120": {
-    "asset_path": "relogys/evo/pr_120.png",
-    "branch": "stitch/fix-match-sync-persist-permission-retry-jm1-2eb5669e-bf4c-49e4-9844-ff1019543bd0",
     "head_sha": "92b16b8c7645eb90a5184f486fd2fc45f62db56a",
-    "input_hash": "spec:4eca90d0aa69",
-    "mode": "spec",
-    "spec": {
-      "after": "复用 single_flight.save_json() 生成含进程号、线程号与随机串的唯一临时文件，对瞬时 PermissionError 有界重试 5 次并在失败路径自动清理临时文件，消除无谓退避与残留。",
-      "before": "match_sync.persist() 固定写入同名 .tmp 文件并裸调 os.replace，Windows 瞬时 PermissionError 直接中断同步并触发 15-300 秒指数退避，同时在磁盘残留临时文件。",
-      "changes": [
-        "code/match_sync.py：移除裸 os.replace 与固定 .tmp 写法，改为直接复用 single_flight.save_json 原子落盘。",
-        "容错边界：自动创建缺失父目录、显式 UTF-8 紧凑 JSON 写出，持续失败时清理临时文件并保留原始 PermissionError。",
-        "tests/test_account.py：基于真实 Sender.run() 入口新增 2 个 Red-on-base 契约测试覆盖重试恢复与失败清理。"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "容错: 重试清理"
-      ],
-      "metrics": [
-        {
-          "label": "改动范围",
-          "value": "2 个文件"
-        },
-        {
-          "label": "权限重试上限",
-          "value": "5 次 / 0.05s"
-        },
-        {
-          "label": "失败临时残留",
-          "value": "0 残留"
-        }
-      ],
-      "specs": [
-        "唯一临时名：PID + 线程 ID + 8 位随机串",
-        "落盘编码：显式 UTF-8 紧凑 JSON",
-        "异常语义：清理临时文件后保留原始 PermissionError"
-      ],
-      "title": "战绩同步状态文件原子落盘与权限重试加固"
-    },
     "stats": "2 文件 · +51 / -4",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:38:13.778048+00:00"
+    "updated_at": "2026-12-31T05:38:56.891291+00:00"
   },
   "Relogys/Evo#121": {
-    "asset_path": "relogys/evo/pr_121.png",
-    "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
     "head_sha": "3c1c23985fa7a6d778edaf2f8d9ad6a2df9f7d31",
-    "input_hash": "spec:4b3cb58c1df6",
-    "mode": "spec",
-    "spec": {
-      "after": "在同局未收尾且已完整入库的时间窗口内，新增 _same_round_duplicate 守卫：有效字段变少的残缺帧或锚点多数一致且至多单字段差异的抖动帧直接跳过，不重复建局也不覆盖原记录。",
-      "before": "同一对局完整入库后，若切页或回大厅瞬间再次闪现结算页且出现单字段 OCR 抖动或残缺帧，same_match 与补全路径均放行，导致重复写入第二条记录并提前 finish 真实对局。",
-      "changes": [
-        "在 code/live_collect.py 新增 _same_round_duplicate 辅助判定，识别同局窗口内的残缺闪现帧与单字段 OCR 抖动。",
-        "在 SummaryWatcher._record() 中接入同局防重守卫，命中后仅记日志并返回，避免重复入库与误触发 finish。",
-        "保持 _upgrade_if_same_page() 优先执行与跨局重置机制不变，确保残缺页补全、模式修正和新一局入库不受影响。",
-        "新增 tests/test_summary_dedup.py 覆盖单字段抖动、残缺闪现、残缺补全与回大厅开新局四类真实入口契约。"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "修复: 防重写入"
-      ],
-      "metrics": [
-        {
-          "label": "改动文件",
-          "value": "2 个"
-        },
-        {
-          "label": "新增单测",
-          "value": "4 项"
-        },
-        {
-          "label": "回归通过",
-          "value": "72 项"
-        }
-      ],
-      "specs": [
-        {
-          "label": "判重锚点",
-          "value": "名次/时长/KDA"
-        },
-        {
-          "label": "容忍上限",
-          "value": "至多 1 字段差异"
-        },
-        {
-          "label": "生效前提",
-          "value": "同局且已完整入库"
-        }
-      ],
-      "title": "SummaryWatcher 同局防重写入守卫"
-    },
     "stats": "2 文件 · +215 / -0",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:38:20.495018+00:00"
+    "updated_at": "2026-12-31T05:38:56.538459+00:00"
   },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
