@@ -8939,7 +8939,7 @@
     },
     "stats": "2 文件 · +250 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T07:47:03.621712+00:00"
+    "updated_at": "2026-12-31T07:47:56.300690+00:00"
   },
   "Evo-Apex/Evo#379": {
     "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
@@ -8947,22 +8947,22 @@
     "updated_at": "2026-12-31T05:41:56.457408+00:00"
   },
   "Evo-Apex/Evo#380": {
-    "head_sha": "92b16b8c7645eb90a5184f486fd2fc45f62db56a",
+    "head_sha": "51e90ad6050cbfe5e3deb290554908bb9afcc179",
     "stats": "2 文件 · +51 / -4",
-    "updated_at": "2026-12-31T05:41:56.015956+00:00"
+    "updated_at": "2026-12-31T07:47:55.846780+00:00"
   },
   "Evo-Apex/Evo#382": {
     "asset_path": "evo-apex/evo/pr_382.png",
     "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
-    "head_sha": "3e8f6ffd1aa3c63f4e5e5063a91e2d9f9d41d0c7",
-    "input_hash": "spec:d7ba0002b108",
+    "head_sha": "bfa42f85ea411973870d1604aac5ec16950e000f",
+    "input_hash": "spec:26a3e06185fa",
     "mode": "spec",
     "spec": {
-      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
+      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、直排新局、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
       "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
       "changes": [
         {
-          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
+          "desc": "结算页过尾帧先调用 stop_recording 停录，并在锁保护下将 rec.finish 延后至回大厅、直排新局、30 秒兜底或 close() 时启动。",
           "title": "赛后错峰触发转封装"
         },
         {
@@ -9009,9 +9009,9 @@
       ],
       "title": "赛后错峰转封装与低磁盘 I/O 优先级"
     },
-    "stats": "4 文件 · +329 / -25",
+    "stats": "4 文件 · +328 / -25",
     "status": "ok",
-    "updated_at": "2026-12-31T07:12:17.678383+00:00"
+    "updated_at": "2026-12-31T07:47:51.943074+00:00"
   },
   "Evo-Apex/Evo#383": {
     "head_sha": "ebe3be6001c2f446a364aabecbaa7477a4d55b10",
@@ -9026,7 +9026,7 @@
   "Evo-Apex/Evo#385": {
     "head_sha": "a06ceb62f85e2c8de8acda832414852ff0782a23",
     "stats": "3 文件 · +54 / -6",
-    "updated_at": "2026-12-31T07:46:57.226898+00:00"
+    "updated_at": "2026-12-31T07:48:04.171734+00:00"
   },
   "Evo-Apex/Evo#386": {
     "asset_path": "evo-apex/evo/pr_386.png",
@@ -9211,12 +9211,12 @@
     },
     "stats": "2 文件 · +610 / -31",
     "status": "ok",
-    "updated_at": "2026-12-31T07:46:58.065423+00:00"
+    "updated_at": "2026-12-31T07:48:00.317062+00:00"
   },
   "Evo-Apex/Evo#389": {
     "asset_path": "evo-apex/evo/pr_389.png",
     "branch": "stitch/fix/pack-hdr-lut-6-row-rewards-jm0-3b469a32-8a40-46a0-9f1e-8c2ccc488d42",
-    "head_sha": "9b8c2586efc12c95cf9cc5c993d6660ab59dc103",
+    "head_sha": "4d39c33ca97e76e7f3e172e98b64dc176c4f2aea",
     "input_hash": "spec:5169fc3d7478",
     "mode": "spec",
     "spec": {
@@ -9263,9 +9263,9 @@
       ],
       "title": "开箱识别：HDR 按需 LUT 归一化与 6 行奖励网格"
     },
-    "stats": "4 文件 · +217 / -14",
+    "stats": "4 文件 · +217 / -16",
     "status": "ok",
-    "updated_at": "2026-12-31T07:47:07.800314+00:00"
+    "updated_at": "2026-12-31T07:47:46.420992+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
