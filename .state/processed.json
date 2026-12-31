@@ -9375,6 +9375,65 @@
     "status": "ok",
     "updated_at": "2026-12-31T08:04:27.643775+00:00"
   },
+  "Evo-Apex/Evo#391": {
+    "asset_path": "evo-apex/evo/pr_391.png",
+    "branch": "fix/hud-aspect-legacy",
+    "head_sha": "67eaf32563389409fe3cee8c96e74d7c4e8254fe",
+    "input_hash": "spec:08f6f1380106",
+    "mode": "spec",
+    "spec": {
+      "after": "击杀行改为任一击杀助攻老板分图标命中即认定整行显示，高分正常读出且低分诚实留空不误记零；排位 RP 正则强制要求携带单位后缀，彻底拦截非排位杂数误报且排位读数零回归。",
+      "before": "击杀行仅检查骷髅或握手图标，仅命中老板分图标时整行被当成未显示直接弃读；排位 RP 正则末尾带可选后缀，非排位局或空白格读出的杂数会被高置信误写成 RP 分数。",
+      "changes": [
+        "code/hud.py：将右上角击杀行整行判显条件改为遍历三图标集合，消除仅命中老板分图标时整行被误判隐藏的问题。",
+        "config/hud.json：收紧排位 RP 正则去掉末尾可选问号并同步字段说明，强制数字后携带 RP 或排位单位标签。",
+        "tests/test_in_match.py：新增仅老板分图标高分读值与低分留空用例，并补齐非排位裸数字拒读的回归断言。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "功能单测: 通过",
+        "修复: 误报拦截"
+      ],
+      "kicker": "HUD OCR RELIABILITY",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "最小改动面零依赖变更",
+          "value": "3 文件 +46/-7"
+        },
+        {
+          "accent": false,
+          "label": "HUD 与全链路单测零回归",
+          "value": "10 组全绿"
+        },
+        {
+          "accent": false,
+          "label": "非排位裸数安全拒读",
+          "value": "后缀强校验"
+        }
+      ],
+      "module": "对局 HUD 识别",
+      "note": "仅覆盖 RapidOCR 右上角回退路径，十组核心回归测试与真实误差样本均通过验证",
+      "specs": [
+        {
+          "key": "整行判显",
+          "value": "击杀助攻老板分任一图标"
+        },
+        {
+          "key": "RP 匹配",
+          "value": "强制 RP 或排位后缀"
+        },
+        {
+          "key": "改动边界",
+          "value": "零改库零新增外部依赖"
+        }
+      ],
+      "title": "右上角老板分整行判显与非排位 RP 误报拦截"
+    },
+    "stats": "3 文件 · +46 / -7",
+    "status": "ok",
+    "updated_at": "2026-12-31T09:29:55.405062+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
