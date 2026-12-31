@@ -9163,7 +9163,7 @@
   "Evo-Apex/Evo#388": {
     "asset_path": "evo-apex/evo/pr_388.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "d3ce2577a68f2fd90764c5675f4d2758e471bff6",
+    "head_sha": "1ed0bae4539a65e24f15b884b31b67156f6d2b0b",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -9209,9 +9209,9 @@
       ],
       "title": "OBS 自动分割多分段无损拼接与提示"
     },
-    "stats": "2 文件 · +442 / -32",
+    "stats": "2 文件 · +612 / -31",
     "status": "ok",
-    "updated_at": "2026-12-31T07:12:22.661937+00:00"
+    "updated_at": "2026-12-31T07:14:36.324491+00:00"
   },
   "Evo-Apex/Evo#389": {
     "asset_path": "evo-apex/evo/pr_389.png",
