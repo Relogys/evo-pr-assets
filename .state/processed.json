@@ -9316,6 +9316,65 @@
     "status": "ok",
     "updated_at": "2026-12-31T07:47:46.420992+00:00"
   },
+  "Evo-Apex/Evo#390": {
+    "asset_path": "evo-apex/evo/pr_390.png",
+    "branch": "fix/beta-ci-lobby-postmatch-tests",
+    "head_sha": "ab1b9aa1e281e7b016795344ab29d15ac5776e57",
+    "input_hash": "spec:709fde45e524",
+    "mode": "spec",
+    "spec": {
+      "after": "逐处移除两份测试文件中共四处已废弃日志参数，使新增契约用例完全匹配现有构造函数签名，同时全仓检索确认无同类残留，不改动任何生产代码与现有断言口径。",
+      "before": "日志重构移除 LobbyWatcher 位置日志参数与 PostMatch 的 log 关键字参数后，紧随合入的两单新增用例仍沿用旧签名，文本无冲突合并导致主干五项测试报错阻断所有 PR 校验。",
+      "changes": [
+        "tests/test_lobby_player_name.py：移除第 188、219、255 行多余的 self.logs.append 位置参数，对齐 LobbyWatcher 新签名并保持原有断言不变。",
+        "tests/test_post_match.py：移除第 732 行多余的 log=lambda *_: None 关键字参数，对齐 PostMatch 新签名并保持删局重置契约断言不变。",
+        "全仓测试排查：检索 tests/ 下其余 LobbyWatcher、PostMatch 与 self.logs 调用点，确认均已兼容新接口且无同类残留。"
+      ],
+      "checks": [
+        "静态检查: 见CI",
+        "Red-on-base: 通过",
+        "修复: 签名对齐"
+      ],
+      "kicker": "TEST SIGNATURE FIX",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "两份测试文件合计恢复 28 项全绿",
+          "value": "5 错 → 0 错"
+        },
+        {
+          "accent": false,
+          "label": "仅删四处已废弃日志参数零生产改动",
+          "value": "+4 / -4"
+        },
+        {
+          "accent": false,
+          "label": "防止位置参数误绑 max_reads 与关键字报错",
+          "value": "签名对齐"
+        }
+      ],
+      "module": "测试套件",
+      "note": "未跑全量 171 组与整局重放，已通过改动相关的两组快速回归与三项静态检查。",
+      "specs": [
+        {
+          "key": "改动范围",
+          "value": "仅两份测试文件零生产代码"
+        },
+        {
+          "key": "断言口径",
+          "value": "原样保留全部契约断言不弱化"
+        },
+        {
+          "key": "兼容风险",
+          "value": "旧分支合入前需先对齐新签名"
+        }
+      ],
+      "title": "对齐重构后测试构造签名恢复主干绿灯"
+    },
+    "stats": "2 文件 · +4 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-31T08:04:27.643775+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
