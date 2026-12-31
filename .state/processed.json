@@ -9519,6 +9519,62 @@
     "status": "ok",
     "updated_at": "2026-12-29T17:40:08.876777+00:00"
   },
+  "Relogys/Evo#119": {
+    "asset_path": "relogys/evo/pr_119.png",
+    "branch": "stitch/fix-guard-xp-done-on-apply-reset-jm1-1dc76fb9-9a78-42b1-b702-85052e256a68",
+    "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
+    "input_hash": "spec:869169136234",
+    "mode": "spec",
+    "spec": {
+      "after": "_apply() 在删局重置后显式返回 False，正常落库后返回 True；_use_xp() 据此提前返回不再置位 xp_done，后续对局可正常结算 RP 与段位，且已删对局不会在 finish() 中复活。",
+      "before": "玩家在面板删除已入库对局后，该局经验值页触发 _apply() 调用 reset() 清空状态，但 _use_xp() 仍继续置位 xp_done=True，导致下一局 xp_pending() 返回 False 且 on_xp() 静默丢弃 RP 与段位。",
+      "changes": [
+        "PostMatch._apply() 在检测到当前 match_id 已被删除并执行 reset() 后显式返回 False，正常落库结算后返回 True。",
+        "PostMatch._use_xp() 无冲突分支按 _apply() 返回值守卫，重置时直接返回不写 xp_match_id 与 xp_done，保留冲突拆局逻辑。",
+        "tests/test_post_match.py 新增删局后经验值页重置契约测试，覆盖跨局落库 RP/段位与 finish() 不复活已删对局。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 阻断污染"
+      ],
+      "metrics": [
+        {
+          "detail": "post_match.py 与契约测试",
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "detail": "含删局重置 Red-on-base 回归",
+          "label": "契约测试",
+          "value": "17/17"
+        },
+        {
+          "detail": "ruff 与 CI 规范全通过",
+          "label": "静态检查",
+          "value": "4/4"
+        }
+      ],
+      "specs": [
+        {
+          "label": "目标分支",
+          "value": "beta"
+        },
+        {
+          "label": "核心入口",
+          "value": "PostMatch._apply / _use_xp"
+        },
+        {
+          "label": "验证方式",
+          "value": "Red-on-base + 回归套件"
+        }
+      ],
+      "title": "结算：删局重置后阻断 xp_done 状态污染"
+    },
+    "stats": "2 文件 · +95 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:37:26.323654+00:00"
+  },
   "Relogys/Evo#12": {
     "asset_path": "relogys/evo/pr_12.png",
     "branch": "stitch/fix-calibration-workspace-lock-io-jm0-0c7f31e9-1365-462e-867b-5bb0b8fb7935",
