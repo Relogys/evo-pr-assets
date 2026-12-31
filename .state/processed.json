@@ -9840,6 +9840,69 @@
     "status": "ok",
     "updated_at": "2026-12-31T05:45:00.172820+00:00"
   },
+  "Relogys/Evo#127": {
+    "asset_path": "relogys/evo/pr_127.png",
+    "branch": "stitch/fix-lobby-merge-calibrated-reads-jm0-71c199fb-b125-48a0-b9a7-ab16b49be1db",
+    "head_sha": "ebe3be6001c2f446a364aabecbaa7477a4d55b10",
+    "input_hash": "spec:e4c2e8277122",
+    "mode": "spec",
+    "spec": {
+      "after": "无总分时遍历全部候选读数并按段位完整度稳定择优，保证段位各字段同源不混拼，缺名时跨候选补全玩家名；同时维持总分快路径与校准成功统计口径完全不变。",
+      "before": "官方与校准区域均未读出总分时，LobbyWatcher._read 以首候选直接返回并丢弃后续校准读数，导致非排位大厅无法两帧锁名、排位残缺帧被误判空白并提前放弃整次识别。",
+      "changes": [
+        "保留有总分快路径与 orders 优先级，命中 score 时继续更新 calibrated 并立即返回不增加额外开销",
+        "无总分时按 tier 与 progress 完整度稳定择优，确保 tier、division、progress 与徽章字段严格同源",
+        "选中结果缺少玩家名时从其余候选补全首个非空 name，且不因残缺帧误置 calibrated 影响官方回退判断",
+        "在 test_lobby_player_name.py 补充非排位锁名、排位残缺帧续存与双向互补合并 3 组 Red-on-base 测试"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "合并读数"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "3 组"
+        },
+        {
+          "label": "回归通过率",
+          "value": "15 / 15"
+        }
+      ],
+      "specs": [
+        {
+          "label": "核心入口",
+          "value": "LobbyWatcher._read"
+        },
+        {
+          "label": "受影响模块",
+          "value": "code/lobby.py"
+        },
+        {
+          "label": "测试类型",
+          "value": "Type A 契约测试"
+        }
+      ],
+      "title": "大厅无总分读数合并保留段位与玩家名"
+    },
+    "stats": "2 文件 · +98 / -3",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:46:09.106590+00:00"
+  },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
     "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
