@@ -9951,14 +9951,71 @@
     "updated_at": "2026-12-31T05:44:16.422918+00:00"
   },
   "Relogys/Evo#125": {
-    "head_sha": "c67069a2f1cbc67573b9f53029a312cf7c677d7a",
-    "stats": "4 文件 · +327 / -25",
-    "updated_at": "2026-12-31T05:44:15.983019+00:00"
+    "asset_path": "relogys/evo/pr_125.png",
+    "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
+    "head_sha": "959dae42c86696cbd3155e3a8c8281acd48a17db",
+    "input_hash": "spec:d7ba0002b108",
+    "mode": "spec",
+    "spec": {
+      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
+      "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
+      "changes": [
+        {
+          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
+          "title": "赛后错峰触发转封装"
+        },
+        {
+          "desc": "在 process_info.throttle 中通过 NtSetInformationProcess 设置 ProcessIoPriority=1，仅作用于 Evo 子进程且异常静默降级。",
+          "title": "后台 ffmpeg 低磁盘 I/O 优先级"
+        },
+        {
+          "desc": "obs_control.remux 新增 faststart=True 参数，仅高光母片传 False 省去二次读写，整局录屏与高光成片保持 +faststart。",
+          "title": "高光临时母片跳过 +faststart"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "性能: 赛后错峰"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "4 个"
+        },
+        {
+          "label": "新增契约",
+          "value": "6 项全绿"
+        },
+        {
+          "label": "兜底超时",
+          "value": "30 秒"
+        }
+      ],
+      "specs": [
+        {
+          "label": "同盘串行锁",
+          "value": "_remux_slot 完整保留"
+        },
+        {
+          "label": "尾部 moov 兼容",
+          "value": "支持 32/64 位 mdat"
+        },
+        {
+          "label": "异常降级",
+          "value": "旧系统/无权静默回退"
+        }
+      ],
+      "title": "赛后错峰转封装与低磁盘 I/O 优先级"
+    },
+    "stats": "4 文件 · +329 / -25",
+    "status": "ok",
+    "updated_at": "2026-12-31T06:14:17.654186+00:00"
   },
   "Relogys/Evo#126": {
     "asset_path": "relogys/evo/pr_126.png",
     "branch": "stitch/post-game-session-report-popup-jm1-343ca8ae-47de-440f-b143-34e9d38e758e",
-    "head_sha": "6471298e2f7e618a504c65a39696c3d2519cf7cd",
+    "head_sha": "19f31f6302e4f3a0ad5a93ac5ccb7b2361155b15",
     "input_hash": "spec:57380f88d290",
     "mode": "spec",
     "spec": {
@@ -10017,9 +10074,9 @@
       ],
       "title": "退出游戏后自动弹出本次战报弹窗"
     },
-    "stats": "7 文件 · +577 / -2",
+    "stats": "7 文件 · +576 / -2",
     "status": "ok",
-    "updated_at": "2026-12-31T05:45:00.172820+00:00"
+    "updated_at": "2026-12-31T06:14:11.862244+00:00"
   },
   "Relogys/Evo#127": {
     "asset_path": "relogys/evo/pr_127.png",
