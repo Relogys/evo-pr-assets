@@ -8890,7 +8890,7 @@
   "Evo-Apex/Evo#378": {
     "asset_path": "evo-apex/evo/pr_378.png",
     "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
-    "head_sha": "3a4a70920780d49b56c71ed281d2f8ad0b329683",
+    "head_sha": "1918a7309dd79c2df0a3fb781a7beffd9ee922b2",
     "input_hash": "spec:4b3cb58c1df6",
     "mode": "spec",
     "spec": {
@@ -8937,9 +8937,9 @@
       ],
       "title": "SummaryWatcher 同局防重写入守卫"
     },
-    "stats": "2 文件 · +251 / -0",
+    "stats": "2 文件 · +250 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T07:12:09.546186+00:00"
+    "updated_at": "2026-12-31T07:47:03.621712+00:00"
   },
   "Evo-Apex/Evo#379": {
     "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
@@ -9024,9 +9024,9 @@
     "updated_at": "2026-12-31T05:57:11.965827+00:00"
   },
   "Evo-Apex/Evo#385": {
-    "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
+    "head_sha": "a06ceb62f85e2c8de8acda832414852ff0782a23",
     "stats": "3 文件 · +54 / -6",
-    "updated_at": "2026-12-31T05:57:12.462057+00:00"
+    "updated_at": "2026-12-31T07:46:57.226898+00:00"
   },
   "Evo-Apex/Evo#386": {
     "asset_path": "evo-apex/evo/pr_386.png",
@@ -9163,7 +9163,7 @@
   "Evo-Apex/Evo#388": {
     "asset_path": "evo-apex/evo/pr_388.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "1ed0bae4539a65e24f15b884b31b67156f6d2b0b",
+    "head_sha": "f4f16680b1fb6a3d2093d935ad10be49604e8e16",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -9209,14 +9209,14 @@
       ],
       "title": "OBS 自动分割多分段无损拼接与提示"
     },
-    "stats": "2 文件 · +612 / -31",
+    "stats": "2 文件 · +610 / -31",
     "status": "ok",
-    "updated_at": "2026-12-31T07:14:36.324491+00:00"
+    "updated_at": "2026-12-31T07:46:58.065423+00:00"
   },
   "Evo-Apex/Evo#389": {
     "asset_path": "evo-apex/evo/pr_389.png",
     "branch": "stitch/fix/pack-hdr-lut-6-row-rewards-jm0-3b469a32-8a40-46a0-9f1e-8c2ccc488d42",
-    "head_sha": "0e0b5ab9d8a97a8c8c87e7a33a10d3a101da1bfd",
+    "head_sha": "9b8c2586efc12c95cf9cc5c993d6660ab59dc103",
     "input_hash": "spec:5169fc3d7478",
     "mode": "spec",
     "spec": {
@@ -9263,9 +9263,9 @@
       ],
       "title": "开箱识别：HDR 按需 LUT 归一化与 6 行奖励网格"
     },
-    "stats": "4 文件 · +194 / -14",
+    "stats": "4 文件 · +217 / -14",
     "status": "ok",
-    "updated_at": "2026-12-31T07:13:25.764593+00:00"
+    "updated_at": "2026-12-31T07:47:07.800314+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
