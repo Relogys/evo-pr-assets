@@ -10981,7 +10981,7 @@
     "asset_path": "relogys/evo/pr_134.png",
     "branch": "stitch/fix-webview2-nav-retry-fallback-jm1-069d15ae-bf16-4c3b-8aab-23c931afb95f",
     "head_sha": "26a076707e5f0f6a2c5d1a5c81cb245865226fc3",
-    "input_hash": "spec:98e37a19ba4b",
+    "input_hash": "spec:fe015ce09e4d",
     "mode": "spec",
     "spec": {
       "after": "本机导航失败立即输出 EVO_LOGW 并后台 0.5 秒探活端口，自动执行最多 2 次短退避重载；耗尽后渲染深色无边框兜底页，内嵌拖动标题栏、最小化关闭与安全本机恢复按钮。",
@@ -11005,7 +11005,7 @@
         }
       ],
       "checks": [
-        "轻量自核: 通过",
+        "独立审计: 通过",
         "Red-on-base: 通过",
         "容错: 闭环兜底"
       ],
@@ -11044,7 +11044,7 @@
     },
     "stats": "3 文件 · +543 / -8",
     "status": "ok",
-    "updated_at": "2026-12-31T15:58:51.941713+00:00"
+    "updated_at": "2026-12-31T16:14:41.415820+00:00"
   },
   "Relogys/Evo#14": {
     "asset_path": "relogys/evo/pr_14.png",
