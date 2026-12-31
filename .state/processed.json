@@ -9152,6 +9152,60 @@
     "status": "ok",
     "updated_at": "2026-12-31T05:57:01.741373+00:00"
   },
+  "Evo-Apex/Evo#389": {
+    "asset_path": "evo-apex/evo/pr_389.png",
+    "branch": "stitch/fix/pack-hdr-lut-6-row-rewards-jm0-3b469a32-8a40-46a0-9f1e-8c2ccc488d42",
+    "head_sha": "53bde0600026761802a98c730397795a31a82730",
+    "input_hash": "spec:5169fc3d7478",
+    "mode": "spec",
+    "spec": {
+      "after": "开箱入口按降采样直方图门控按需执行预计算非线性 LUT 归一化，SDR 与暗场帧零拷贝透传；奖励网格扩展至 6 行并逐行跟踪行距，十连开稳定入库。",
+      "before": "未映射 HDR 画面黑位抬升至 45～60、纯白封顶 179，导致白字标题、彩色箱型与长按橙边门控同时失效，十连开 6 行奖励也超出原 3 行扫描范围而误裁货币区。",
+      "changes": [
+        "在 pack_ocr.py 新增降采样直方图门控与缓存 256 级非线性 LUT，仅处理黑位抬升且白点封顶帧。",
+        "在 pack_vision.py 的 read 与 find_button 入口统一归一化，不放宽 packs.json 既有 SDR 阈值。",
+        "在 pack_rewards.py 将 GRID_SEARCH 扩至 0.80 并将 reward_grid 扩至 6 行，逐行校准行距防偏移。",
+        "在 test_pack_vision.py 新增 Red-on-base HDR 四重门控、SDR 零拷贝与 6 行奖励网格契约单测。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 十连识别"
+      ],
+      "metrics": [
+        {
+          "label": "SDR 门控耗时",
+          "value": "0.13 ms"
+        },
+        {
+          "label": "HDR LUT 耗时",
+          "value": "2.89 ms"
+        },
+        {
+          "label": "奖励网格上限",
+          "value": "6 行 30 格"
+        }
+      ],
+      "specs": [
+        {
+          "label": "修改范围",
+          "value": "4 个开箱视觉与测试文件"
+        },
+        {
+          "label": "SDR 兼容性",
+          "value": "100% 零拷贝原样透传"
+        },
+        {
+          "label": "LUT 曲线",
+          "value": "黑位扣除 + gamma 0.40"
+        }
+      ],
+      "title": "开箱识别：HDR 按需 LUT 归一化与 6 行奖励网格"
+    },
+    "stats": "4 文件 · +172 / -14",
+    "status": "ok",
+    "updated_at": "2026-12-31T07:08:03.398309+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
