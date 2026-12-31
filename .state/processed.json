@@ -9642,6 +9642,60 @@
     "stats": "2 文件 · +215 / -0",
     "updated_at": "2026-12-31T05:38:56.538459+00:00"
   },
+  "Relogys/Evo#122": {
+    "asset_path": "relogys/evo/pr_122.png",
+    "branch": "stitch/fix-filter-suspended-calibration-profiles-jm1-2177ea71-1ba2-4a62-9dd5-8fb251f1d33c",
+    "head_sha": "53f695a811550115c196f367f807ab1a871ddd4a",
+    "input_hash": "spec:6c07ff155752",
+    "mode": "spec",
+    "spec": {
+      "after": "build_calibration_status 复用内存态 CalibrationHealth 跳过已达停用阈值的配置，准确回退未就绪与向导待完成状态，同时在纯停用页场景下继续抑制无效的排位赛循环提示。",
+      "before": "本机校准配置连续失败达停用阈值后，RoiResolver 已跳过该配置，但 build_calibration_status 仍将其计入就绪态并自动关闭向导，导致面板误报已适配且无法重新启动向导。",
+      "changes": [
+        "在 state.py 导入 FAILURE_THRESHOLD 并新增 suspended_pages，跳过已达停用阈值的配置避免计入 sizes 与 local_core。",
+        "复用 build_calibration_status 已加载的 CalibrationHealth 实例做纯内存查表比对，不增加磁盘与网络开销。",
+        "将 needs_ranked_calibration 改为检查是否存在非停用缺失核心页，兼顾纯停用页不循环提示与其他缺失页正常提醒。",
+        "在 test_ui_calibration_official_first.py 新增 A 类 Red-on-base 契约测试，覆盖向导保持、同页共存与重存恢复。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 口径对齐"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增 IO",
+          "value": "0 次"
+        },
+        {
+          "label": "回归通过",
+          "value": "79 项"
+        }
+      ],
+      "specs": [
+        {
+          "label": "停用阈值",
+          "value": "FAILURE_THRESHOLD = 3"
+        },
+        {
+          "label": "影响入口",
+          "value": "onboarding / start-auto / live_auto"
+        },
+        {
+          "label": "恢复机制",
+          "value": "重存配置内容哈希变更自动归零"
+        }
+      ],
+      "title": "校准状态过滤已停用配置"
+    },
+    "stats": "2 文件 · +80 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:39:43.334893+00:00"
+  },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
     "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
