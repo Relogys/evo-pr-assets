@@ -8887,6 +8887,160 @@
     "status": "ok",
     "updated_at": "2026-12-29T16:29:42.300174+00:00"
   },
+  "Evo-Apex/Evo#378": {
+    "asset_path": "evo-apex/evo/pr_378.png",
+    "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
+    "head_sha": "3c1c23985fa7a6d778edaf2f8d9ad6a2df9f7d31",
+    "input_hash": "spec:4b3cb58c1df6",
+    "mode": "spec",
+    "spec": {
+      "after": "在同局未收尾且已完整入库的时间窗口内，新增 _same_round_duplicate 守卫：有效字段变少的残缺帧或锚点多数一致且至多单字段差异的抖动帧直接跳过，不重复建局也不覆盖原记录。",
+      "before": "同一对局完整入库后，若切页或回大厅瞬间再次闪现结算页且出现单字段 OCR 抖动或残缺帧，same_match 与补全路径均放行，导致重复写入第二条记录并提前 finish 真实对局。",
+      "changes": [
+        "在 code/live_collect.py 新增 _same_round_duplicate 辅助判定，识别同局窗口内的残缺闪现帧与单字段 OCR 抖动。",
+        "在 SummaryWatcher._record() 中接入同局防重守卫，命中后仅记日志并返回，避免重复入库与误触发 finish。",
+        "保持 _upgrade_if_same_page() 优先执行与跨局重置机制不变，确保残缺页补全、模式修正和新一局入库不受影响。",
+        "新增 tests/test_summary_dedup.py 覆盖单字段抖动、残缺闪现、残缺补全与回大厅开新局四类真实入口契约。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 防重写入"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增单测",
+          "value": "4 项"
+        },
+        {
+          "label": "回归通过",
+          "value": "72 项"
+        }
+      ],
+      "specs": [
+        {
+          "label": "判重锚点",
+          "value": "名次/时长/KDA"
+        },
+        {
+          "label": "容忍上限",
+          "value": "至多 1 字段差异"
+        },
+        {
+          "label": "生效前提",
+          "value": "同局且已完整入库"
+        }
+      ],
+      "title": "SummaryWatcher 同局防重写入守卫"
+    },
+    "stats": "2 文件 · +215 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:41:00.259645+00:00"
+  },
+  "Evo-Apex/Evo#379": {
+    "asset_path": "evo-apex/evo/pr_379.png",
+    "branch": "stitch/fix-guard-xp-done-on-apply-reset-jm1-1dc76fb9-9a78-42b1-b702-85052e256a68",
+    "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
+    "input_hash": "spec:869169136234",
+    "mode": "spec",
+    "spec": {
+      "after": "_apply() 在删局重置后显式返回 False，正常落库后返回 True；_use_xp() 据此提前返回不再置位 xp_done，后续对局可正常结算 RP 与段位，且已删对局不会在 finish() 中复活。",
+      "before": "玩家在面板删除已入库对局后，该局经验值页触发 _apply() 调用 reset() 清空状态，但 _use_xp() 仍继续置位 xp_done=True，导致下一局 xp_pending() 返回 False 且 on_xp() 静默丢弃 RP 与段位。",
+      "changes": [
+        "PostMatch._apply() 在检测到当前 match_id 已被删除并执行 reset() 后显式返回 False，正常落库结算后返回 True。",
+        "PostMatch._use_xp() 无冲突分支按 _apply() 返回值守卫，重置时直接返回不写 xp_match_id 与 xp_done，保留冲突拆局逻辑。",
+        "tests/test_post_match.py 新增删局后经验值页重置契约测试，覆盖跨局落库 RP/段位与 finish() 不复活已删对局。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 阻断污染"
+      ],
+      "metrics": [
+        {
+          "detail": "post_match.py 与契约测试",
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "detail": "含删局重置 Red-on-base 回归",
+          "label": "契约测试",
+          "value": "17/17"
+        },
+        {
+          "detail": "ruff 与 CI 规范全通过",
+          "label": "静态检查",
+          "value": "4/4"
+        }
+      ],
+      "specs": [
+        {
+          "label": "目标分支",
+          "value": "beta"
+        },
+        {
+          "label": "核心入口",
+          "value": "PostMatch._apply / _use_xp"
+        },
+        {
+          "label": "验证方式",
+          "value": "Red-on-base + 回归套件"
+        }
+      ],
+      "title": "结算：删局重置后阻断 xp_done 状态污染"
+    },
+    "stats": "2 文件 · +95 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:41:18.154392+00:00"
+  },
+  "Evo-Apex/Evo#380": {
+    "asset_path": "evo-apex/evo/pr_380.png",
+    "branch": "stitch/fix-match-sync-persist-permission-retry-jm1-2eb5669e-bf4c-49e4-9844-ff1019543bd0",
+    "head_sha": "92b16b8c7645eb90a5184f486fd2fc45f62db56a",
+    "input_hash": "spec:4eca90d0aa69",
+    "mode": "spec",
+    "spec": {
+      "after": "复用 single_flight.save_json() 生成含进程号、线程号与随机串的唯一临时文件，对瞬时 PermissionError 有界重试 5 次并在失败路径自动清理临时文件，消除无谓退避与残留。",
+      "before": "match_sync.persist() 固定写入同名 .tmp 文件并裸调 os.replace，Windows 瞬时 PermissionError 直接中断同步并触发 15-300 秒指数退避，同时在磁盘残留临时文件。",
+      "changes": [
+        "code/match_sync.py：移除裸 os.replace 与固定 .tmp 写法，改为直接复用 single_flight.save_json 原子落盘。",
+        "容错边界：自动创建缺失父目录、显式 UTF-8 紧凑 JSON 写出，持续失败时清理临时文件并保留原始 PermissionError。",
+        "tests/test_account.py：基于真实 Sender.run() 入口新增 2 个 Red-on-base 契约测试覆盖重试恢复与失败清理。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 重试清理"
+      ],
+      "metrics": [
+        {
+          "label": "改动范围",
+          "value": "2 个文件"
+        },
+        {
+          "label": "权限重试上限",
+          "value": "5 次 / 0.05s"
+        },
+        {
+          "label": "失败临时残留",
+          "value": "0 残留"
+        }
+      ],
+      "specs": [
+        "唯一临时名：PID + 线程 ID + 8 位随机串",
+        "落盘编码：显式 UTF-8 紧凑 JSON",
+        "异常语义：清理临时文件后保留原始 PermissionError"
+      ],
+      "title": "战绩同步状态文件原子落盘与权限重试加固"
+    },
+    "stats": "2 文件 · +51 / -4",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:41:12.799671+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
