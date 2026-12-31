@@ -10126,14 +10126,14 @@
     "asset_path": "relogys/evo/pr_125.png",
     "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
     "head_sha": "3e8f6ffd1aa3c63f4e5e5063a91e2d9f9d41d0c7",
-    "input_hash": "spec:d7ba0002b108",
+    "input_hash": "spec:26a3e06185fa",
     "mode": "spec",
     "spec": {
-      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
+      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、直排新局、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
       "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
       "changes": [
         {
-          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
+          "desc": "结算页过尾帧先调用 stop_recording 停录，并在锁保护下将 rec.finish 延后至回大厅、直排新局、30 秒兜底或 close() 时启动。",
           "title": "赛后错峰触发转封装"
         },
         {
@@ -10182,7 +10182,7 @@
     },
     "stats": "4 文件 · +329 / -25",
     "status": "ok",
-    "updated_at": "2026-12-31T07:10:54.888171+00:00"
+    "updated_at": "2026-12-31T07:11:35.580852+00:00"
   },
   "Relogys/Evo#126": {
     "asset_path": "relogys/evo/pr_126.png",
