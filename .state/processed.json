@@ -9696,6 +9696,59 @@
     "status": "ok",
     "updated_at": "2026-12-31T05:39:43.334893+00:00"
   },
+  "Relogys/Evo#123": {
+    "asset_path": "relogys/evo/pr_123.png",
+    "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
+    "head_sha": "d4258d162db437f368c943adce54d8f5c9fd79a8",
+    "input_hash": "spec:d249c159b07f",
+    "mode": "spec",
+    "spec": {
+      "after": "ObsRecording 全程按序去重收集并消费全部录制分段，多分段走安全校验与 UTF-8 ffconcat 无损拼接转封装并清理全部源分段，设置页检测到 SplitFile 开启时自动温和提示。",
+      "before": "OBS 开启自动分割文件后，对局触发 RecordFileChanged 切分多文件，旧代码仅处理 StopRecord 返回的单个路径，导致长对局录像被截断且其余分段滞留磁盘，设置页也无提示。",
+      "changes": [
+        "ObsRecording 新增 _segments 与 _drain_file_changed，在 start、poll 与 _stop 按序去重收集并消费 RecordFileChanged",
+        "新增 concat_remux 与 _is_safe_file，多分段安全校验后生成 UTF-8 ffconcat 列表无损拼接，写 parts 并清理全部分段",
+        "ObsClient 新增 split_file_enabled 兼容 AdvOut 与 SimpleOutput，describe 检测到自动分割开启时附带设置页提示"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 分段拼接"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增回归用例",
+          "value": "9 项"
+        },
+        {
+          "label": "单段路径改动",
+          "value": "0 侵入"
+        }
+      ],
+      "specs": [
+        {
+          "label": "拼接命令",
+          "value": "concat -c copy"
+        },
+        {
+          "label": "路径校验",
+          "value": "拒符号链接/重解析点"
+        },
+        {
+          "label": "单段兼容",
+          "value": "沿用既有 remux"
+        }
+      ],
+      "title": "OBS 自动分割多分段无损拼接与提示"
+    },
+    "stats": "2 文件 · +442 / -32",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:40:26.735648+00:00"
+  },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
     "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
