@@ -10128,7 +10128,7 @@
   "Relogys/Evo#123": {
     "asset_path": "relogys/evo/pr_123.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "d3ce2577a68f2fd90764c5675f4d2758e471bff6",
+    "head_sha": "1ed0bae4539a65e24f15b884b31b67156f6d2b0b",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -10174,9 +10174,9 @@
       ],
       "title": "OBS 自动分割多分段无损拼接与提示"
     },
-    "stats": "2 文件 · +442 / -32",
+    "stats": "2 文件 · +612 / -31",
     "status": "ok",
-    "updated_at": "2026-12-31T07:09:25.021925+00:00"
+    "updated_at": "2026-12-31T07:15:08.537169+00:00"
   },
   "Relogys/Evo#124": {
     "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
