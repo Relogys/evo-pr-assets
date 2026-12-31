@@ -9785,9 +9785,58 @@
     "updated_at": "2026-12-31T05:38:56.891291+00:00"
   },
   "Relogys/Evo#121": {
-    "head_sha": "3c1c23985fa7a6d778edaf2f8d9ad6a2df9f7d31",
-    "stats": "2 文件 · +215 / -0",
-    "updated_at": "2026-12-31T05:38:56.538459+00:00"
+    "asset_path": "relogys/evo/pr_121.png",
+    "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
+    "head_sha": "f4bb44e7c8f640671f31a5cec7319179c20546eb",
+    "input_hash": "spec:4b3cb58c1df6",
+    "mode": "spec",
+    "spec": {
+      "after": "在同局未收尾且已完整入库的时间窗口内，新增 _same_round_duplicate 守卫：有效字段变少的残缺帧或锚点多数一致且至多单字段差异的抖动帧直接跳过，不重复建局也不覆盖原记录。",
+      "before": "同一对局完整入库后，若切页或回大厅瞬间再次闪现结算页且出现单字段 OCR 抖动或残缺帧，same_match 与补全路径均放行，导致重复写入第二条记录并提前 finish 真实对局。",
+      "changes": [
+        "在 code/live_collect.py 新增 _same_round_duplicate 辅助判定，识别同局窗口内的残缺闪现帧与单字段 OCR 抖动。",
+        "在 SummaryWatcher._record() 中接入同局防重守卫，命中后仅记日志并返回，避免重复入库与误触发 finish。",
+        "保持 _upgrade_if_same_page() 优先执行与跨局重置机制不变，确保残缺页补全、模式修正和新一局入库不受影响。",
+        "新增 tests/test_summary_dedup.py 覆盖单字段抖动、残缺闪现、残缺补全与回大厅开新局四类真实入口契约。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 防重写入"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "2 个"
+        },
+        {
+          "label": "新增单测",
+          "value": "4 项"
+        },
+        {
+          "label": "回归通过",
+          "value": "72 项"
+        }
+      ],
+      "specs": [
+        {
+          "label": "判重锚点",
+          "value": "名次/时长/KDA"
+        },
+        {
+          "label": "容忍上限",
+          "value": "至多 1 字段差异"
+        },
+        {
+          "label": "生效前提",
+          "value": "同局且已完整入库"
+        }
+      ],
+      "title": "SummaryWatcher 同局防重写入守卫"
+    },
+    "stats": "2 文件 · +220 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:57:50.031722+00:00"
   },
   "Relogys/Evo#122": {
     "asset_path": "relogys/evo/pr_122.png",
