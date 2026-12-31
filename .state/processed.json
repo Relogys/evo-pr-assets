@@ -10855,6 +10855,62 @@
     "status": "ok",
     "updated_at": "2026-12-31T07:09:19.380294+00:00"
   },
+  "Relogys/Evo#132": {
+    "asset_path": "relogys/evo/pr_132.png",
+    "branch": "stitch/fix-xp-page-entry-fee-misread-jm0-8e016cd0-51ba-44a4-b807-7abfa16f7228",
+    "head_sha": "aacb0a5bf94b1329d44fd8d163d6136a2c2445c6",
+    "input_hash": "spec:2e1031348995",
+    "mode": "spec",
+    "spec": {
+      "after": "read_xp() 在确认四格 RP 闭环、名次合法、定级分非负且反推入场费落于 [-150, 0] 区间后，放行单格 entry_fee 误读，零改动图像链路即可恢复经验值页落库，其余异常仍严格拒收。",
+      "before": "Win11 HDR 排位对局中，顶部 rp_shown 与三项合计虽已四格闭环，但单格 entry_fee 误读（如 -65 读成 -85）仍会触发阻塞 problem，导致 PostMatch._use_xp() 整页丢弃 RP、名次与段位进度。",
+      "changes": [
+        "在 read_xp() 新增四格闭环判定 rp_closed，确认顶部 rp_shown 严格等于战斗、奖励与定级三项合计之和。",
+        "定级合计与明细不符时计算反推入场费，仅在四格闭环、名次合法且反推入场费处于 [-150, 0] 时免除阻塞报错。",
+        "在 tests/test_xp_page.py 新增 Red-on-base 契约测试，覆盖 HDR 误读放行、边界值及未闭环与越界拒收。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 闭环放行"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "note": "xp_page + 单测",
+          "value": "2 个"
+        },
+        {
+          "label": "反推区间",
+          "note": "合法非正入场费",
+          "value": "[-150, 0]"
+        },
+        {
+          "label": "图像链路",
+          "note": "SDR 路径无回归",
+          "value": "零改动"
+        }
+      ],
+      "specs": [
+        {
+          "label": "闭环门控",
+          "value": "四格严格相等"
+        },
+        {
+          "label": "越界策略",
+          "value": "正值或低于 -150 拒收"
+        },
+        {
+          "label": "测试覆盖",
+          "value": "test_xp_page 6/6"
+        }
+      ],
+      "title": "经验值页四格闭环容错入场费误读"
+    },
+    "stats": "2 文件 · +80 / -1",
+    "status": "ok",
+    "updated_at": "2026-12-31T15:57:00.909391+00:00"
+  },
   "Relogys/Evo#14": {
     "asset_path": "relogys/evo/pr_14.png",
     "branch": "stitch/fix-hub-api-read-capped-bytes-jm0-0d5ffd8e-19db-413f-8753-0c0d4e28a9b7",
