@@ -8890,7 +8890,7 @@
   "Evo-Apex/Evo#378": {
     "asset_path": "evo-apex/evo/pr_378.png",
     "branch": "stitch/fix-summary-watcher-same-round-dedup-jm0-41aeb439-75c2-4571-b850-a94678cb0bfa",
-    "head_sha": "f4bb44e7c8f640671f31a5cec7319179c20546eb",
+    "head_sha": "3a4a70920780d49b56c71ed281d2f8ad0b329683",
     "input_hash": "spec:4b3cb58c1df6",
     "mode": "spec",
     "spec": {
@@ -8937,9 +8937,9 @@
       ],
       "title": "SummaryWatcher 同局防重写入守卫"
     },
-    "stats": "2 文件 · +220 / -0",
+    "stats": "2 文件 · +251 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T05:57:07.229809+00:00"
+    "updated_at": "2026-12-31T07:12:09.546186+00:00"
   },
   "Evo-Apex/Evo#379": {
     "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
@@ -8954,7 +8954,7 @@
   "Evo-Apex/Evo#382": {
     "asset_path": "evo-apex/evo/pr_382.png",
     "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
-    "head_sha": "959dae42c86696cbd3155e3a8c8281acd48a17db",
+    "head_sha": "3e8f6ffd1aa3c63f4e5e5063a91e2d9f9d41d0c7",
     "input_hash": "spec:d7ba0002b108",
     "mode": "spec",
     "spec": {
@@ -9011,7 +9011,7 @@
     },
     "stats": "4 文件 · +329 / -25",
     "status": "ok",
-    "updated_at": "2026-12-31T06:14:57.482970+00:00"
+    "updated_at": "2026-12-31T07:12:17.678383+00:00"
   },
   "Evo-Apex/Evo#383": {
     "head_sha": "ebe3be6001c2f446a364aabecbaa7477a4d55b10",
@@ -9095,14 +9095,75 @@
     "updated_at": "2026-12-31T06:14:51.573793+00:00"
   },
   "Evo-Apex/Evo#387": {
-    "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
-    "stats": "4 文件 · +581 / -0",
-    "updated_at": "2026-12-31T05:57:13.461325+00:00"
+    "asset_path": "evo-apex/evo/pr_387.png",
+    "branch": "stitch/account-delete-player-name-jm0-55db632f-fb4f-4562-9556-2b0dbc61bd52",
+    "head_sha": "8c2f4c91ca4be660a39d2ff2b1bd1b1b798e287e",
+    "input_hash": "spec:a700202e94fb",
+    "mode": "spec",
+    "spec": {
+      "after": "多昵称账号的每个昵称行新增删除入口与双模式确认弹窗，玩家可一键将错名对局归并改名至主昵称或连同记录彻底删除，提交后自动失效云同步指纹并将最新列表与变更推送到小程序。",
+      "before": "当 OCR 偶发将玩家昵称识别为相近错拼并记录少量对局时，账户页仅支持整账号删除（需至少两个账号）或迁移归属，误识别错名无法从账号下单独移除且会长期同步至微信小程序。",
+      "changes": [
+        "数据层新增 remove_player_name 原子事务函数，校验账号归属并拒绝删空最后唯一昵称，彻底删除前自动备份数据库",
+        "面板路由新增 POST /accounts/delete-name，受 CSRF 口令保护并复用安全截图清理逻辑，操作后返回中文提示",
+        "账户页模板在账号昵称数不少于两个时渲染删除按钮与双模式确认弹窗，单昵称账号不展示以保持界面简洁",
+        "变更提交后自动失效账号缓存与 cloud_sync 空闲指纹，由 pending 自动生成账号更新、对局改名或 deleted 同步清单"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "功能单测",
+          "value": "通过"
+        },
+        {
+          "label": "功能",
+          "value": "单名清理"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "清理模式",
+          "sub": "归并改名 / 彻底删除",
+          "value": "2 种"
+        },
+        {
+          "label": "改动文件",
+          "sub": "数据层/路由/模板/测试",
+          "value": "4 个"
+        },
+        {
+          "label": "边界防护",
+          "sub": "单名/跨号/CSRF/自动备份",
+          "value": "4 重"
+        }
+      ],
+      "specs": [
+        {
+          "label": "数据安全",
+          "value": "事务原子提交 + 删前自动备份"
+        },
+        {
+          "label": "同步衔接",
+          "value": "零改动小程序服务端自动差分同步"
+        },
+        {
+          "label": "验证覆盖",
+          "value": "功能单测 + 关联回归 + 面板实机截图"
+        }
+      ],
+      "title": "账户页：支持单昵称归并改名或彻底删除并自动同步小程序"
+    },
+    "stats": "4 文件 · +618 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-31T07:12:18.179758+00:00"
   },
   "Evo-Apex/Evo#388": {
     "asset_path": "evo-apex/evo/pr_388.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "d4258d162db437f368c943adce54d8f5c9fd79a8",
+    "head_sha": "d3ce2577a68f2fd90764c5675f4d2758e471bff6",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -9150,7 +9211,7 @@
     },
     "stats": "2 文件 · +442 / -32",
     "status": "ok",
-    "updated_at": "2026-12-31T05:57:01.741373+00:00"
+    "updated_at": "2026-12-31T07:12:22.661937+00:00"
   },
   "Evo-Apex/Evo#389": {
     "asset_path": "evo-apex/evo/pr_389.png",
