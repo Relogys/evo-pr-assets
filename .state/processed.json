@@ -9903,6 +9903,72 @@
     "status": "ok",
     "updated_at": "2026-12-31T05:46:09.106590+00:00"
   },
+  "Relogys/Evo#128": {
+    "asset_path": "relogys/evo/pr_128.png",
+    "branch": "stitch/account-delete-player-name-jm0-55db632f-fb4f-4562-9556-2b0dbc61bd52",
+    "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
+    "input_hash": "spec:a700202e94fb",
+    "mode": "spec",
+    "spec": {
+      "after": "多昵称账号的每个昵称行新增删除入口与双模式确认弹窗，玩家可一键将错名对局归并改名至主昵称或连同记录彻底删除，提交后自动失效云同步指纹并将最新列表与变更推送到小程序。",
+      "before": "当 OCR 偶发将玩家昵称识别为相近错拼并记录少量对局时，账户页仅支持整账号删除（需至少两个账号）或迁移归属，误识别错名无法从账号下单独移除且会长期同步至微信小程序。",
+      "changes": [
+        "数据层新增 remove_player_name 原子事务函数，校验账号归属并拒绝删空最后唯一昵称，彻底删除前自动备份数据库",
+        "面板路由新增 POST /accounts/delete-name，受 CSRF 口令保护并复用安全截图清理逻辑，操作后返回中文提示",
+        "账户页模板在账号昵称数不少于两个时渲染删除按钮与双模式确认弹窗，单昵称账号不展示以保持界面简洁",
+        "变更提交后自动失效账号缓存与 cloud_sync 空闲指纹，由 pending 自动生成账号更新、对局改名或 deleted 同步清单"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "功能单测",
+          "value": "通过"
+        },
+        {
+          "label": "功能",
+          "value": "单名清理"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "清理模式",
+          "sub": "归并改名 / 彻底删除",
+          "value": "2 种"
+        },
+        {
+          "label": "改动文件",
+          "sub": "数据层/路由/模板/测试",
+          "value": "4 个"
+        },
+        {
+          "label": "边界防护",
+          "sub": "单名/跨号/CSRF/自动备份",
+          "value": "4 重"
+        }
+      ],
+      "specs": [
+        {
+          "label": "数据安全",
+          "value": "事务原子提交 + 删前自动备份"
+        },
+        {
+          "label": "同步衔接",
+          "value": "零改动小程序服务端自动差分同步"
+        },
+        {
+          "label": "验证覆盖",
+          "value": "功能单测 + 关联回归 + 面板实机截图"
+        }
+      ],
+      "title": "账户页：支持单昵称归并改名或彻底删除并自动同步小程序"
+    },
+    "stats": "4 文件 · +581 / -0",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:51:53.960727+00:00"
+  },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
     "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
