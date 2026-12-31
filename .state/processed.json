@@ -9434,6 +9434,65 @@
     "status": "ok",
     "updated_at": "2026-12-31T09:29:55.405062+00:00"
   },
+  "Evo-Apex/Evo#392": {
+    "asset_path": "evo-apex/evo/pr_392.png",
+    "branch": "fix/aspect-16x11-guess",
+    "head_sha": "fb8662f168fc779efef83e9f31eedb3a32484570",
+    "input_hash": "spec:21347488874e",
+    "mode": "spec",
+    "spec": {
+      "after": "新增独立额外投票集合并入默认候选列表，无配置文件时凭画面投票即可稳认 16比11 并持久化记忆；同时完全不改官方适配比例集合，校准体系七组契约保持原语义零回归。",
+      "before": "自动比例投票默认候选仅含四种常见比例，玩家使用 16比11 拉伸画面且缺少视频配置文件时容易被误投为 16比10，导致经验值结算页整体裁偏错行与击杀助攻名次漏读。",
+      "changes": [
+        "code/game_aspect.py：新增独立额外投票常量并仅注入默认候选列表，既支持 16比11 自动对齐又保持官方比例集合不变。",
+        "tests/test_aspect.py：补齐无视频配置文件投票认出 16比11 写入缓存与非官方比例语义守卫，并保留自定义比例去重验证。",
+        "ui_calibration 契约兼容：不改动官方适配比例集合定义，七组校准单测零修改全量通过且多比例真图投票零回归。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "功能单测: 通过",
+        "修复: 比例对齐"
+      ],
+      "kicker": "ASPECT RATIO DETECTION",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "最小改动面零耦合变更",
+          "value": "2 文件 +35/-6"
+        },
+        {
+          "accent": false,
+          "label": "含七组校准契约零回归",
+          "value": "12 组全绿"
+        },
+        {
+          "accent": false,
+          "label": "经验页三例全字段命中",
+          "value": "7/9 救回"
+        }
+      ],
+      "module": "画面比例识别",
+      "note": "十二组比例与校准核心单测及六十六张真图多比例投票验证全部零回归",
+      "specs": [
+        {
+          "key": "候选注入",
+          "value": "独立常量仅进自动投票"
+        },
+        {
+          "key": "官方语义",
+          "value": "非官方适配判定不变"
+        },
+        {
+          "key": "改动边界",
+          "value": "零改库零改设置页枚举"
+        }
+      ],
+      "title": "自动比例投票补入 16比11 候选并保持非官方语义"
+    },
+    "stats": "2 文件 · +35 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-31T09:33:18.580866+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
