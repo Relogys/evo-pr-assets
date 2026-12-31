@@ -8952,9 +8952,66 @@
     "updated_at": "2026-12-31T05:41:56.015956+00:00"
   },
   "Evo-Apex/Evo#382": {
-    "head_sha": "c67069a2f1cbc67573b9f53029a312cf7c677d7a",
-    "stats": "4 文件 · +327 / -25",
-    "updated_at": "2026-12-31T05:57:14.001138+00:00"
+    "asset_path": "evo-apex/evo/pr_382.png",
+    "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
+    "head_sha": "959dae42c86696cbd3155e3a8c8281acd48a17db",
+    "input_hash": "spec:d7ba0002b108",
+    "mode": "spec",
+    "spec": {
+      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
+      "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
+      "changes": [
+        {
+          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
+          "title": "赛后错峰触发转封装"
+        },
+        {
+          "desc": "在 process_info.throttle 中通过 NtSetInformationProcess 设置 ProcessIoPriority=1，仅作用于 Evo 子进程且异常静默降级。",
+          "title": "后台 ffmpeg 低磁盘 I/O 优先级"
+        },
+        {
+          "desc": "obs_control.remux 新增 faststart=True 参数，仅高光母片传 False 省去二次读写，整局录屏与高光成片保持 +faststart。",
+          "title": "高光临时母片跳过 +faststart"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "性能: 赛后错峰"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "4 个"
+        },
+        {
+          "label": "新增契约",
+          "value": "6 项全绿"
+        },
+        {
+          "label": "兜底超时",
+          "value": "30 秒"
+        }
+      ],
+      "specs": [
+        {
+          "label": "同盘串行锁",
+          "value": "_remux_slot 完整保留"
+        },
+        {
+          "label": "尾部 moov 兼容",
+          "value": "支持 32/64 位 mdat"
+        },
+        {
+          "label": "异常降级",
+          "value": "旧系统/无权静默回退"
+        }
+      ],
+      "title": "赛后错峰转封装与低磁盘 I/O 优先级"
+    },
+    "stats": "4 文件 · +329 / -25",
+    "status": "ok",
+    "updated_at": "2026-12-31T06:14:57.482970+00:00"
   },
   "Evo-Apex/Evo#383": {
     "head_sha": "ebe3be6001c2f446a364aabecbaa7477a4d55b10",
@@ -8972,9 +9029,70 @@
     "updated_at": "2026-12-31T05:57:12.462057+00:00"
   },
   "Evo-Apex/Evo#386": {
-    "head_sha": "6471298e2f7e618a504c65a39696c3d2519cf7cd",
-    "stats": "7 文件 · +577 / -2",
-    "updated_at": "2026-12-31T05:57:12.952787+00:00"
+    "asset_path": "evo-apex/evo/pr_386.png",
+    "branch": "stitch/post-game-session-report-popup-jm1-343ca8ae-47de-440f-b143-34e9d38e758e",
+    "head_sha": "19f31f6302e4f3a0ad5a93ac5ccb7b2361155b15",
+    "input_hash": "spec:57380f88d290",
+    "mode": "spec",
+    "spec": {
+      "after": "游戏正常退出并落库后，自动以只读 SQLite 聚合本轮有效对局并拉起或置前面板弹出原生本次战报卡片，集中展示场次、击杀、伤害、吃鸡、平均排名与单局最高，支持开关记忆。",
+      "before": "玩家结束一轮游玩退出游戏后，Evo 仅完成最后对局入库并保持静默，没有本次游玩会话的聚合汇总与自动弹窗，玩家需要手动打开面板进入总览或战绩页逐局核算本轮战绩。",
+      "changes": [
+        "新增 code/session_report.py 收敛本轮对局聚合、只读 SQLite 触发、纯内存锁一次性待展示状态及自动弹出开关读写。",
+        "在 code/evo_app.py 接入极小会话起止钩子，游戏启动记录起始时间，退出落库后有有效局则拉起或置前面板窗口。",
+        "在 code/panel_app.py 注入模板变量并注册 pending 与带 CSRF 校验的 dismiss 接口，支持新开与已开窗口即时展示。",
+        "新增原生 dialog 战报卡片并复用深浅色主题变量，全程 textContent 更新无内联脚本轮询，补齐契约单测与界面截图验证。"
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "功能单测",
+          "value": "通过"
+        },
+        {
+          "label": "功能",
+          "value": "本次战报"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "核心新模块",
+          "note": "session_report 独立收敛",
+          "value": "1 个"
+        },
+        {
+          "label": "聚合指标",
+          "note": "复用 in_stats 过滤规则",
+          "value": "10 项"
+        },
+        {
+          "label": "功能单测",
+          "note": "正向边界与 CSRF 全覆盖",
+          "value": "3 组全绿"
+        }
+      ],
+      "specs": [
+        {
+          "label": "并发隔离",
+          "value": "纯内存锁，SQLite 与配置读写均在锁外"
+        },
+        {
+          "label": "安全校验",
+          "value": "POST 关闭接口复用全局 CSRF token"
+        },
+        {
+          "label": "交互方式",
+          "value": "原生 dialog 卡片，focus 按需拉取无轮询"
+        }
+      ],
+      "title": "退出游戏后自动弹出本次战报弹窗"
+    },
+    "stats": "7 文件 · +576 / -2",
+    "status": "ok",
+    "updated_at": "2026-12-31T06:14:51.573793+00:00"
   },
   "Evo-Apex/Evo#387": {
     "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
