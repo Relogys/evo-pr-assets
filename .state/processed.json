@@ -9024,9 +9024,58 @@
     "updated_at": "2026-12-31T05:57:11.965827+00:00"
   },
   "Evo-Apex/Evo#385": {
+    "asset_path": "evo-apex/evo/pr_385.png",
+    "branch": "stitch/fix/pack-ocr-cache-pixel-share-jm1-1005fbfa-e3a0-4fd3-ae15-76a1c7eb7349",
     "head_sha": "a06ceb62f85e2c8de8acda832414852ff0782a23",
+    "input_hash": "spec:3914205349dc",
+    "mode": "spec",
+    "spec": {
+      "after": "改为在未填充的缩放灰度图上统计像素差大于 cache_level=40 的显著变化占比并与 cache_share=0.001 比较，单数字变化可靠失效缓存，静止与低幅噪点帧直接返回并跳过补边与 OCR。",
+      "before": "LineReader._recognize 先为裁图补齐占总面积超 53% 的全黑边框，再用整图平均绝对差小于 1.0 命中缓存，单数字变化被黑边稀释导致误命中并返回过期开箱数量与剩余文本。",
+      "changes": [
+        "config/packs.json 将 line_reader 的 cache_diff 替换为 cache_level=40 与 cache_share=0.001，对齐 config/summary.json 的 unchanged 规则。",
+        "code/pack_ocr.py 在 cv2.resize 后先转未填充灰度图执行显著变化像素占比判重，命中直接返回并跳过 cv2.copyMakeBorder 与 OCR 调用。",
+        "未命中缓存时再对缩放彩色图补黑边送入 self.engine(prepared)，保持 OCR 输入尺寸与填充边框接口不变，并缓存未填充灰度图。",
+        "tests/test_pack_vision.py 补充 LineReader.read() 真实入口 Red-on-base 测试，覆盖单数字变化、静止与低幅噪点及宽度变化。"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "Red-on-base: 通过",
+        "修复: 缓存误命中"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "显著像素阈值",
+          "value": "40 / 0.1%"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "3 项"
+        }
+      ],
+      "specs": [
+        {
+          "key": "判重对象",
+          "value": "未填充缩放灰度图"
+        },
+        {
+          "key": "配置键",
+          "value": "cache_level=40 cache_share=0.001"
+        },
+        {
+          "key": "影响链路",
+          "value": "remaining / open-button / upgrade"
+        }
+      ],
+      "title": "开箱单行 OCR 未填充灰度图显著像素占比判重"
+    },
     "stats": "3 文件 · +54 / -6",
-    "updated_at": "2026-12-31T07:48:04.171734+00:00"
+    "status": "ok",
+    "updated_at": "2026-12-31T07:57:55.500584+00:00"
   },
   "Evo-Apex/Evo#386": {
     "asset_path": "evo-apex/evo/pr_386.png",
