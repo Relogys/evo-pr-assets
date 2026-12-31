@@ -10859,7 +10859,7 @@
     "asset_path": "relogys/evo/pr_132.png",
     "branch": "stitch/fix-xp-page-entry-fee-misread-jm0-8e016cd0-51ba-44a4-b807-7abfa16f7228",
     "head_sha": "aacb0a5bf94b1329d44fd8d163d6136a2c2445c6",
-    "input_hash": "spec:2e1031348995",
+    "input_hash": "spec:df3074cf39a4",
     "mode": "spec",
     "spec": {
       "after": "read_xp() 在确认四格 RP 闭环、名次合法、定级分非负且反推入场费落于 [-150, 0] 区间后，放行单格 entry_fee 误读，零改动图像链路即可恢复经验值页落库，其余异常仍严格拒收。",
@@ -10870,7 +10870,7 @@
         "在 tests/test_xp_page.py 新增 Red-on-base 契约测试，覆盖 HDR 误读放行、边界值及未闭环与越界拒收。"
       ],
       "checks": [
-        "轻量自核: 通过",
+        "独立审计: 通过",
         "Red-on-base: 通过",
         "容错: 闭环放行"
       ],
@@ -10909,7 +10909,7 @@
     },
     "stats": "2 文件 · +80 / -1",
     "status": "ok",
-    "updated_at": "2026-12-31T15:57:00.909391+00:00"
+    "updated_at": "2026-12-31T16:00:06.224407+00:00"
   },
   "Relogys/Evo#133": {
     "asset_path": "relogys/evo/pr_133.png",
