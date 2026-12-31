@@ -9764,6 +9764,113 @@
     "status": "ok",
     "updated_at": "2026-12-31T05:40:26.735648+00:00"
   },
+  "Relogys/Evo#124": {
+    "asset_path": "relogys/evo/pr_124.png",
+    "branch": "stitch/fix/pack-ocr-cache-pixel-share-jm1-1005fbfa-e3a0-4fd3-ae15-76a1c7eb7349",
+    "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
+    "input_hash": "spec:e06081e3ecaa",
+    "mode": "spec",
+    "spec": {
+      "after": "改为在未填充的缩放灰度图上统计像素差大于 cache_level=40 的显著变化占比并与 cache_share=0.001 比较，单数字变化可靠失效缓存，静止与低幅噪点帧直接返回并跳过补边与 OCR。",
+      "before": "LineReader._recognize 先为裁图补齐占总面积超 53% 的全黑边框，再用整图平均绝对差小于 1.0 命中缓存，单数字变化被黑边稀释导致误命中并返回过期开箱数量与剩余文本。",
+      "changes": [
+        "config/packs.json 将 line_reader 的 cache_diff 替换为 cache_level=40 与 cache_share=0.001，对齐 config/summary.json 的 unchanged 规则。",
+        "code/pack_ocr.py 在 cv2.resize 后先转未填充灰度图执行显著变化像素占比判重，命中直接返回并跳过 cv2.copyMakeBorder 与 OCR 调用。",
+        "未命中缓存时再对缩放彩色图补黑边送入 self.engine(prepared)，保持 OCR 输入尺寸与填充边框接口不变，并缓存未填充灰度图。",
+        "tests/test_pack_vision.py 补充 LineReader.read() 真实入口 Red-on-base 测试，覆盖单数字变化、静止与低幅噪点及宽度变化。"
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "修复: 缓存误命中"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "3 个"
+        },
+        {
+          "label": "显著像素阈值",
+          "value": "40 / 0.1%"
+        },
+        {
+          "label": "新增契约测试",
+          "value": "3 项"
+        }
+      ],
+      "specs": [
+        "判重对象：未填充缩放灰度图",
+        "配置键：cache_level=40 cache_share=0.001",
+        "影响链路：remaining / open-button / upgrade"
+      ],
+      "title": "开箱单行 OCR 未填充灰度图显著像素占比判重"
+    },
+    "stats": "3 文件 · +54 / -6",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:43:30.025086+00:00"
+  },
+  "Relogys/Evo#125": {
+    "asset_path": "relogys/evo/pr_125.png",
+    "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
+    "head_sha": "c67069a2f1cbc67573b9f53029a312cf7c677d7a",
+    "input_hash": "spec:d7ba0002b108",
+    "mode": "spec",
+    "spec": {
+      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
+      "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
+      "changes": [
+        {
+          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
+          "title": "赛后错峰触发转封装"
+        },
+        {
+          "desc": "在 process_info.throttle 中通过 NtSetInformationProcess 设置 ProcessIoPriority=1，仅作用于 Evo 子进程且异常静默降级。",
+          "title": "后台 ffmpeg 低磁盘 I/O 优先级"
+        },
+        {
+          "desc": "obs_control.remux 新增 faststart=True 参数，仅高光母片传 False 省去二次读写，整局录屏与高光成片保持 +faststart。",
+          "title": "高光临时母片跳过 +faststart"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "性能: 赛后错峰"
+      ],
+      "metrics": [
+        {
+          "label": "改动文件",
+          "value": "4 个"
+        },
+        {
+          "label": "新增契约",
+          "value": "6 项全绿"
+        },
+        {
+          "label": "兜底超时",
+          "value": "30 秒"
+        }
+      ],
+      "specs": [
+        {
+          "label": "同盘串行锁",
+          "value": "_remux_slot 完整保留"
+        },
+        {
+          "label": "尾部 moov 兼容",
+          "value": "支持 32/64 位 mdat"
+        },
+        {
+          "label": "异常降级",
+          "value": "旧系统/无权静默回退"
+        }
+      ],
+      "title": "赛后错峰转封装与低磁盘 I/O 优先级"
+    },
+    "stats": "4 文件 · +327 / -25",
+    "status": "ok",
+    "updated_at": "2026-12-31T05:43:36.218000+00:00"
+  },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
     "branch": "stitch/track-obs-session-log-errors-jm1-97ebee70-888f-47f9-97aa-2f2239b65d6d",
