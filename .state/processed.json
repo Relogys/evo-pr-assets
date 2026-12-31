@@ -10067,7 +10067,7 @@
   "Relogys/Evo#123": {
     "asset_path": "relogys/evo/pr_123.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "d4258d162db437f368c943adce54d8f5c9fd79a8",
+    "head_sha": "d3ce2577a68f2fd90764c5675f4d2758e471bff6",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -10115,7 +10115,7 @@
     },
     "stats": "2 文件 · +442 / -32",
     "status": "ok",
-    "updated_at": "2026-12-31T05:40:26.735648+00:00"
+    "updated_at": "2026-12-31T07:09:25.021925+00:00"
   },
   "Relogys/Evo#124": {
     "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
@@ -10489,6 +10489,84 @@
     },
     "status": "ok",
     "updated_at": "2026-12-16T11:20:27.633692+00:00"
+  },
+  "Relogys/Evo#130": {
+    "asset_path": "relogys/evo/pr_130.png",
+    "branch": "stitch/fix-hdr-tonemap-and-6row-rewards-jm1-4ff6b686-d2d2-4805-b65c-4b4955248e5c",
+    "head_sha": "a5a31cbc480efba2e87ae738f2ed510c1a24c10c",
+    "input_hash": "spec:8d3e97313664",
+    "mode": "spec",
+    "spec": {
+      "after": "在 FreshFrames 新帧入口结合显示器 HDR 查询与帧直方图发灰门控按需执行非线性 LUT，恢复标准 SDR 亮度与饱和度且严防双重过曝；网格探测扩展至 6 行 30 格，准确定位底部货币区域。",
+      "before": "开启 Windows HDR 时 8-bit 截屏黑位抬升至 45~60、纯白封顶 179、蓝字亮度仅 84，导致开箱标题、橙边与箱型识别全部失效；十连开 6 行奖励页受限于 3 行扫描范围，底部货币框误裁到第 4 行。",
+      "changes": [
+        {
+          "desc": "封装 Windows 高级色彩查询、步长直方图发灰门控与 256 级非线性 LUT，非 Windows 安全降级且无 cv2 可回退。",
+          "title": "新增 hdr_tonemap.py"
+        },
+        {
+          "desc": "在 capture.py 新帧返回前按需映射，SDR 显示器零开销透传，缓存旧帧直接复用避免重复拉伸。",
+          "title": "接入 FreshFrames 新帧路径"
+        },
+        {
+          "desc": "wgc_winrt.py 保持 B8G8R8A8 帧池兼容，初始化与热切换周期复检并记录一次性 HDR 启停日志。",
+          "title": "WGC 一次性 HDR 日志"
+        },
+        {
+          "desc": "pack_rewards.py 将探测范围与行聚类上限扩至 6 行，确保 _batch_layout 准确定位底部货币行。",
+          "title": "扩展 6 行奖励网格聚类"
+        }
+      ],
+      "checks": [
+        {
+          "label": "轻量自核",
+          "value": "通过"
+        },
+        {
+          "label": "Red-on-base",
+          "value": "通过"
+        },
+        {
+          "label": "修复",
+          "value": "HDR映射"
+        }
+      ],
+      "metrics": [
+        {
+          "label": "HDR 帧门控 + LUT",
+          "note": "3440×1440 单帧耗时，SDR 0ms 跳过",
+          "value": "5.4ms"
+        },
+        {
+          "label": "奖励网格上限",
+          "note": "GRID_SEARCH 纵向由 0.52 扩至 0.82",
+          "value": "6 行 30 格"
+        },
+        {
+          "label": "新增契约验证",
+          "note": "Red-on-base 复现并通过回归套件",
+          "value": "4 项全绿"
+        }
+      ],
+      "specs": [
+        {
+          "label": "LUT 映射参数",
+          "value": "黑位 48 / 白点 179 / Gamma 0.42"
+        },
+        {
+          "label": "发灰门控条件",
+          "value": "p05∈[35,75] 且 max∈[145,205]"
+        },
+        {
+          "label": "热切换复检间隔",
+          "value": "每 5 秒复查 DisplayConfig 状态"
+        }
+      ],
+      "title": "全局 HDR 色调映射与 6 行奖励修复"
+    },
+    "stats": "5 文件 · +451 / -9",
+    "status": "ok",
+    "updated_at": "2026-12-31T07:09:19.380294+00:00"
   },
   "Relogys/Evo#14": {
     "asset_path": "relogys/evo/pr_14.png",
