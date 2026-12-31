@@ -10179,9 +10179,9 @@
     "updated_at": "2026-12-31T07:15:08.537169+00:00"
   },
   "Relogys/Evo#124": {
-    "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
+    "head_sha": "a06ceb62f85e2c8de8acda832414852ff0782a23",
     "stats": "3 文件 · +54 / -6",
-    "updated_at": "2026-12-31T05:44:16.422918+00:00"
+    "updated_at": "2026-12-31T07:46:21.660362+00:00"
   },
   "Relogys/Evo#125": {
     "asset_path": "relogys/evo/pr_125.png",
@@ -10443,7 +10443,7 @@
   "Relogys/Evo#129": {
     "asset_path": "relogys/evo/pr_129.png",
     "branch": "stitch/fix/pack-hdr-lut-6-row-rewards-jm0-3b469a32-8a40-46a0-9f1e-8c2ccc488d42",
-    "head_sha": "0e0b5ab9d8a97a8c8c87e7a33a10d3a101da1bfd",
+    "head_sha": "9b8c2586efc12c95cf9cc5c993d6660ab59dc103",
     "input_hash": "spec:5169fc3d7478",
     "mode": "spec",
     "spec": {
@@ -10490,9 +10490,9 @@
       ],
       "title": "开箱识别：HDR 按需 LUT 归一化与 6 行奖励网格"
     },
-    "stats": "4 文件 · +194 / -14",
+    "stats": "4 文件 · +217 / -14",
     "status": "ok",
-    "updated_at": "2026-12-31T07:12:54.221654+00:00"
+    "updated_at": "2026-12-31T07:46:22.048460+00:00"
   },
   "Relogys/Evo#13": {
     "asset_path": "relogys/evo/pr_13.png",
