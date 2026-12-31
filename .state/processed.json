@@ -9212,7 +9212,7 @@
   "Evo-Apex/Evo#388": {
     "asset_path": "evo-apex/evo/pr_388.png",
     "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
-    "head_sha": "3cc76482b9d42a4492b4895da402fb405a01fdb7",
+    "head_sha": "d0ded0e0cb974509e0c24c34ec28a6ea5218b7b9",
     "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
@@ -9258,14 +9258,14 @@
       ],
       "title": "OBS 自动分割多分段无损拼接与提示"
     },
-    "stats": "2 文件 · +610 / -31",
+    "stats": "2 文件 · +657 / -32",
     "status": "ok",
-    "updated_at": "2026-12-31T08:12:18.517895+00:00"
+    "updated_at": "2026-12-31T08:24:51.644328+00:00"
   },
   "Evo-Apex/Evo#389": {
     "asset_path": "evo-apex/evo/pr_389.png",
     "branch": "stitch/fix/pack-hdr-lut-6-row-rewards-jm0-3b469a32-8a40-46a0-9f1e-8c2ccc488d42",
-    "head_sha": "9acf7abb2bd087b201686cb5a36e8261029200b2",
+    "head_sha": "24ea391d476c3d4cddc940e440f8ad258a2a0cdd",
     "input_hash": "spec:5169fc3d7478",
     "mode": "spec",
     "spec": {
@@ -9314,7 +9314,7 @@
     },
     "stats": "4 文件 · +217 / -16",
     "status": "ok",
-    "updated_at": "2026-12-31T08:12:19.090641+00:00"
+    "updated_at": "2026-12-31T08:24:50.990617+00:00"
   },
   "Evo-Apex/Evo#390": {
     "asset_path": "evo-apex/evo/pr_390.png",
