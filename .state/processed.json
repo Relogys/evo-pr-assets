@@ -8939,7 +8939,7 @@
     },
     "stats": "2 文件 · +220 / -0",
     "status": "ok",
-    "updated_at": "2026-12-31T05:56:18.293614+00:00"
+    "updated_at": "2026-12-31T05:57:07.229809+00:00"
   },
   "Evo-Apex/Evo#379": {
     "head_sha": "1728052ec7271dd0fb690a37250d32e334c7390e",
@@ -8952,149 +8952,53 @@
     "updated_at": "2026-12-31T05:41:56.015956+00:00"
   },
   "Evo-Apex/Evo#382": {
-    "asset_path": "evo-apex/evo/pr_382.png",
-    "branch": "stitch/defer-remux-low-io-skip-faststart-jm1-caf96eb8-a3a8-4da5-ad9d-decd81c1fd03",
     "head_sha": "c67069a2f1cbc67573b9f53029a312cf7c677d7a",
-    "input_hash": "spec:d7ba0002b108",
-    "mode": "spec",
-    "spec": {
-      "after": "结算页 3 秒尾帧后先及时停录，将重 I/O 转封装延后至回大厅、结算完成、直排、30 秒兜底或 close() 触发；后台 ffmpeg 增加 Windows 低磁盘 I/O 优先级；仅高光临时母片跳过 +faststart 省去二次整文件读写。",
-      "before": "进入结算页仅 3 秒后即启动后台 ffmpeg 整文件转封装，且无低磁盘优先级并对仅高光临时母片无条件执行 +faststart 二次整文件读写，与 SQLite 结算入库和 2K PNG 截图落盘正面抢盘导致 10–37 秒慢帧。",
-      "changes": [
-        {
-          "desc": "结算页过尾帧先调用 stop_recording 停录，将 rec.finish 延后至回大厅、结算完成通知、直排新局、30 秒兜底或 close() 时启动。",
-          "title": "赛后错峰触发转封装"
-        },
-        {
-          "desc": "在 process_info.throttle 中通过 NtSetInformationProcess 设置 ProcessIoPriority=1，仅作用于 Evo 子进程且异常静默降级。",
-          "title": "后台 ffmpeg 低磁盘 I/O 优先级"
-        },
-        {
-          "desc": "obs_control.remux 新增 faststart=True 参数，仅高光母片传 False 省去二次读写，整局录屏与高光成片保持 +faststart。",
-          "title": "高光临时母片跳过 +faststart"
-        }
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "性能: 赛后错峰"
-      ],
-      "metrics": [
-        {
-          "label": "改动文件",
-          "value": "4 个"
-        },
-        {
-          "label": "新增契约",
-          "value": "6 项全绿"
-        },
-        {
-          "label": "兜底超时",
-          "value": "30 秒"
-        }
-      ],
-      "specs": [
-        {
-          "label": "同盘串行锁",
-          "value": "_remux_slot 完整保留"
-        },
-        {
-          "label": "尾部 moov 兼容",
-          "value": "支持 32/64 位 mdat"
-        },
-        {
-          "label": "异常降级",
-          "value": "旧系统/无权静默回退"
-        }
-      ],
-      "title": "赛后错峰转封装与低磁盘 I/O 优先级"
-    },
     "stats": "4 文件 · +327 / -25",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:55:43.670233+00:00"
+    "updated_at": "2026-12-31T05:57:14.001138+00:00"
   },
   "Evo-Apex/Evo#383": {
-    "asset_path": "evo-apex/evo/pr_383.png",
-    "branch": "stitch/fix-lobby-merge-calibrated-reads-jm0-71c199fb-b125-48a0-b9a7-ab16b49be1db",
     "head_sha": "ebe3be6001c2f446a364aabecbaa7477a4d55b10",
-    "input_hash": "spec:e4c2e8277122",
-    "mode": "spec",
-    "spec": {
-      "after": "无总分时遍历全部候选读数并按段位完整度稳定择优，保证段位各字段同源不混拼，缺名时跨候选补全玩家名；同时维持总分快路径与校准成功统计口径完全不变。",
-      "before": "官方与校准区域均未读出总分时，LobbyWatcher._read 以首候选直接返回并丢弃后续校准读数，导致非排位大厅无法两帧锁名、排位残缺帧被误判空白并提前放弃整次识别。",
-      "changes": [
-        "保留有总分快路径与 orders 优先级，命中 score 时继续更新 calibrated 并立即返回不增加额外开销",
-        "无总分时按 tier 与 progress 完整度稳定择优，确保 tier、division、progress 与徽章字段严格同源",
-        "选中结果缺少玩家名时从其余候选补全首个非空 name，且不因残缺帧误置 calibrated 影响官方回退判断",
-        "在 test_lobby_player_name.py 补充非排位锁名、排位残缺帧续存与双向互补合并 3 组 Red-on-base 测试"
-      ],
-      "checks": [
-        {
-          "label": "轻量自核",
-          "value": "通过"
-        },
-        {
-          "label": "Red-on-base",
-          "value": "通过"
-        },
-        {
-          "label": "修复",
-          "value": "合并读数"
-        }
-      ],
-      "metrics": [
-        {
-          "label": "改动文件",
-          "value": "2 个"
-        },
-        {
-          "label": "新增契约测试",
-          "value": "3 组"
-        },
-        {
-          "label": "回归通过率",
-          "value": "15 / 15"
-        }
-      ],
-      "specs": [
-        {
-          "label": "核心入口",
-          "value": "LobbyWatcher._read"
-        },
-        {
-          "label": "受影响模块",
-          "value": "code/lobby.py"
-        },
-        {
-          "label": "测试类型",
-          "value": "Type A 契约测试"
-        }
-      ],
-      "title": "大厅无总分读数合并保留段位与玩家名"
-    },
     "stats": "2 文件 · +98 / -3",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:56:13.326989+00:00"
+    "updated_at": "2026-12-31T05:57:11.476349+00:00"
   },
   "Evo-Apex/Evo#384": {
-    "asset_path": "evo-apex/evo/pr_384.png",
-    "branch": "stitch/fix-filter-suspended-calibration-profiles-jm1-2177ea71-1ba2-4a62-9dd5-8fb251f1d33c",
     "head_sha": "53f695a811550115c196f367f807ab1a871ddd4a",
-    "input_hash": "spec:6c07ff155752",
+    "stats": "2 文件 · +80 / -2",
+    "updated_at": "2026-12-31T05:57:11.965827+00:00"
+  },
+  "Evo-Apex/Evo#385": {
+    "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
+    "stats": "3 文件 · +54 / -6",
+    "updated_at": "2026-12-31T05:57:12.462057+00:00"
+  },
+  "Evo-Apex/Evo#386": {
+    "head_sha": "6471298e2f7e618a504c65a39696c3d2519cf7cd",
+    "stats": "7 文件 · +577 / -2",
+    "updated_at": "2026-12-31T05:57:12.952787+00:00"
+  },
+  "Evo-Apex/Evo#387": {
+    "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
+    "stats": "4 文件 · +581 / -0",
+    "updated_at": "2026-12-31T05:57:13.461325+00:00"
+  },
+  "Evo-Apex/Evo#388": {
+    "asset_path": "evo-apex/evo/pr_388.png",
+    "branch": "stitch/fix-obs-split-file-concat-jm1-1ba4c5e1-d953-44a9-8d1f-9994578cd3fd",
+    "head_sha": "d4258d162db437f368c943adce54d8f5c9fd79a8",
+    "input_hash": "spec:d249c159b07f",
     "mode": "spec",
     "spec": {
-      "after": "build_calibration_status 复用内存态 CalibrationHealth 跳过已达停用阈值的配置，准确回退未就绪与向导待完成状态，同时在纯停用页场景下继续抑制无效的排位赛循环提示。",
-      "before": "本机校准配置连续失败达停用阈值后，RoiResolver 已跳过该配置，但 build_calibration_status 仍将其计入就绪态并自动关闭向导，导致面板误报已适配且无法重新启动向导。",
+      "after": "ObsRecording 全程按序去重收集并消费全部录制分段，多分段走安全校验与 UTF-8 ffconcat 无损拼接转封装并清理全部源分段，设置页检测到 SplitFile 开启时自动温和提示。",
+      "before": "OBS 开启自动分割文件后，对局触发 RecordFileChanged 切分多文件，旧代码仅处理 StopRecord 返回的单个路径，导致长对局录像被截断且其余分段滞留磁盘，设置页也无提示。",
       "changes": [
-        "在 state.py 导入 FAILURE_THRESHOLD 并新增 suspended_pages，跳过已达停用阈值的配置避免计入 sizes 与 local_core。",
-        "复用 build_calibration_status 已加载的 CalibrationHealth 实例做纯内存查表比对，不增加磁盘与网络开销。",
-        "将 needs_ranked_calibration 改为检查是否存在非停用缺失核心页，兼顾纯停用页不循环提示与其他缺失页正常提醒。",
-        "在 test_ui_calibration_official_first.py 新增 A 类 Red-on-base 契约测试，覆盖向导保持、同页共存与重存恢复。"
+        "ObsRecording 新增 _segments 与 _drain_file_changed，在 start、poll 与 _stop 按序去重收集并消费 RecordFileChanged",
+        "新增 concat_remux 与 _is_safe_file，多分段安全校验后生成 UTF-8 ffconcat 列表无损拼接，写 parts 并清理全部分段",
+        "ObsClient 新增 split_file_enabled 兼容 AdvOut 与 SimpleOutput，describe 检测到自动分割开启时附带设置页提示"
       ],
       "checks": [
         "轻量自核: 通过",
         "Red-on-base: 通过",
-        "修复: 口径对齐"
+        "修复: 分段拼接"
       ],
       "metrics": [
         {
@@ -9102,210 +9006,33 @@
           "value": "2 个"
         },
         {
-          "label": "新增 IO",
-          "value": "0 次"
+          "label": "新增回归用例",
+          "value": "9 项"
         },
         {
-          "label": "回归通过",
-          "value": "79 项"
+          "label": "单段路径改动",
+          "value": "0 侵入"
         }
       ],
       "specs": [
         {
-          "label": "停用阈值",
-          "value": "FAILURE_THRESHOLD = 3"
+          "label": "拼接命令",
+          "value": "concat -c copy"
         },
         {
-          "label": "影响入口",
-          "value": "onboarding / start-auto / live_auto"
+          "label": "路径校验",
+          "value": "拒符号链接/重解析点"
         },
         {
-          "label": "恢复机制",
-          "value": "重存配置内容哈希变更自动归零"
+          "label": "单段兼容",
+          "value": "沿用既有 remux"
         }
       ],
-      "title": "校准状态过滤已停用配置"
+      "title": "OBS 自动分割多分段无损拼接与提示"
     },
-    "stats": "2 文件 · +80 / -2",
+    "stats": "2 文件 · +442 / -32",
     "status": "ok",
-    "updated_at": "2026-12-31T05:56:07.752428+00:00"
-  },
-  "Evo-Apex/Evo#385": {
-    "asset_path": "evo-apex/evo/pr_385.png",
-    "branch": "stitch/fix/pack-ocr-cache-pixel-share-jm1-1005fbfa-e3a0-4fd3-ae15-76a1c7eb7349",
-    "head_sha": "0873ac3300a5afe4ae6c31b2368d096e931327fd",
-    "input_hash": "spec:e06081e3ecaa",
-    "mode": "spec",
-    "spec": {
-      "after": "改为在未填充的缩放灰度图上统计像素差大于 cache_level=40 的显著变化占比并与 cache_share=0.001 比较，单数字变化可靠失效缓存，静止与低幅噪点帧直接返回并跳过补边与 OCR。",
-      "before": "LineReader._recognize 先为裁图补齐占总面积超 53% 的全黑边框，再用整图平均绝对差小于 1.0 命中缓存，单数字变化被黑边稀释导致误命中并返回过期开箱数量与剩余文本。",
-      "changes": [
-        "config/packs.json 将 line_reader 的 cache_diff 替换为 cache_level=40 与 cache_share=0.001，对齐 config/summary.json 的 unchanged 规则。",
-        "code/pack_ocr.py 在 cv2.resize 后先转未填充灰度图执行显著变化像素占比判重，命中直接返回并跳过 cv2.copyMakeBorder 与 OCR 调用。",
-        "未命中缓存时再对缩放彩色图补黑边送入 self.engine(prepared)，保持 OCR 输入尺寸与填充边框接口不变，并缓存未填充灰度图。",
-        "tests/test_pack_vision.py 补充 LineReader.read() 真实入口 Red-on-base 测试，覆盖单数字变化、静止与低幅噪点及宽度变化。"
-      ],
-      "checks": [
-        "轻量自核: 通过",
-        "Red-on-base: 通过",
-        "修复: 缓存误命中"
-      ],
-      "metrics": [
-        {
-          "label": "改动文件",
-          "value": "3 个"
-        },
-        {
-          "label": "显著像素阈值",
-          "value": "40 / 0.1%"
-        },
-        {
-          "label": "新增契约测试",
-          "value": "3 项"
-        }
-      ],
-      "specs": [
-        "判重对象：未填充缩放灰度图",
-        "配置键：cache_level=40 cache_share=0.001",
-        "影响链路：remaining / open-button / upgrade"
-      ],
-      "title": "开箱单行 OCR 未填充灰度图显著像素占比判重"
-    },
-    "stats": "3 文件 · +54 / -6",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:56:02.239471+00:00"
-  },
-  "Evo-Apex/Evo#386": {
-    "asset_path": "evo-apex/evo/pr_386.png",
-    "branch": "stitch/post-game-session-report-popup-jm1-343ca8ae-47de-440f-b143-34e9d38e758e",
-    "head_sha": "6471298e2f7e618a504c65a39696c3d2519cf7cd",
-    "input_hash": "spec:57380f88d290",
-    "mode": "spec",
-    "spec": {
-      "after": "游戏正常退出并落库后，自动以只读 SQLite 聚合本轮有效对局并拉起或置前面板弹出原生本次战报卡片，集中展示场次、击杀、伤害、吃鸡、平均排名与单局最高，支持开关记忆。",
-      "before": "玩家结束一轮游玩退出游戏后，Evo 仅完成最后对局入库并保持静默，没有本次游玩会话的聚合汇总与自动弹窗，玩家需要手动打开面板进入总览或战绩页逐局核算本轮战绩。",
-      "changes": [
-        "新增 code/session_report.py 收敛本轮对局聚合、只读 SQLite 触发、纯内存锁一次性待展示状态及自动弹出开关读写。",
-        "在 code/evo_app.py 接入极小会话起止钩子，游戏启动记录起始时间，退出落库后有有效局则拉起或置前面板窗口。",
-        "在 code/panel_app.py 注入模板变量并注册 pending 与带 CSRF 校验的 dismiss 接口，支持新开与已开窗口即时展示。",
-        "新增原生 dialog 战报卡片并复用深浅色主题变量，全程 textContent 更新无内联脚本轮询，补齐契约单测与界面截图验证。"
-      ],
-      "checks": [
-        {
-          "label": "轻量自核",
-          "value": "通过"
-        },
-        {
-          "label": "功能单测",
-          "value": "通过"
-        },
-        {
-          "label": "功能",
-          "value": "本次战报"
-        }
-      ],
-      "metrics": [
-        {
-          "label": "核心新模块",
-          "note": "session_report 独立收敛",
-          "value": "1 个"
-        },
-        {
-          "label": "聚合指标",
-          "note": "复用 in_stats 过滤规则",
-          "value": "10 项"
-        },
-        {
-          "label": "功能单测",
-          "note": "正向边界与 CSRF 全覆盖",
-          "value": "3 组全绿"
-        }
-      ],
-      "specs": [
-        {
-          "label": "并发隔离",
-          "value": "纯内存锁，SQLite 与配置读写均在锁外"
-        },
-        {
-          "label": "安全校验",
-          "value": "POST 关闭接口复用全局 CSRF token"
-        },
-        {
-          "label": "交互方式",
-          "value": "原生 dialog 卡片，focus 按需拉取无轮询"
-        }
-      ],
-      "title": "退出游戏后自动弹出本次战报弹窗"
-    },
-    "stats": "7 文件 · +577 / -2",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:55:56.498156+00:00"
-  },
-  "Evo-Apex/Evo#387": {
-    "asset_path": "evo-apex/evo/pr_387.png",
-    "branch": "stitch/account-delete-player-name-jm0-55db632f-fb4f-4562-9556-2b0dbc61bd52",
-    "head_sha": "f25a57e019e69af253e3c6252825f69127f9db01",
-    "input_hash": "spec:a700202e94fb",
-    "mode": "spec",
-    "spec": {
-      "after": "多昵称账号的每个昵称行新增删除入口与双模式确认弹窗，玩家可一键将错名对局归并改名至主昵称或连同记录彻底删除，提交后自动失效云同步指纹并将最新列表与变更推送到小程序。",
-      "before": "当 OCR 偶发将玩家昵称识别为相近错拼并记录少量对局时，账户页仅支持整账号删除（需至少两个账号）或迁移归属，误识别错名无法从账号下单独移除且会长期同步至微信小程序。",
-      "changes": [
-        "数据层新增 remove_player_name 原子事务函数，校验账号归属并拒绝删空最后唯一昵称，彻底删除前自动备份数据库",
-        "面板路由新增 POST /accounts/delete-name，受 CSRF 口令保护并复用安全截图清理逻辑，操作后返回中文提示",
-        "账户页模板在账号昵称数不少于两个时渲染删除按钮与双模式确认弹窗，单昵称账号不展示以保持界面简洁",
-        "变更提交后自动失效账号缓存与 cloud_sync 空闲指纹，由 pending 自动生成账号更新、对局改名或 deleted 同步清单"
-      ],
-      "checks": [
-        {
-          "label": "轻量自核",
-          "value": "通过"
-        },
-        {
-          "label": "功能单测",
-          "value": "通过"
-        },
-        {
-          "label": "功能",
-          "value": "单名清理"
-        }
-      ],
-      "metrics": [
-        {
-          "label": "清理模式",
-          "sub": "归并改名 / 彻底删除",
-          "value": "2 种"
-        },
-        {
-          "label": "改动文件",
-          "sub": "数据层/路由/模板/测试",
-          "value": "4 个"
-        },
-        {
-          "label": "边界防护",
-          "sub": "单名/跨号/CSRF/自动备份",
-          "value": "4 重"
-        }
-      ],
-      "specs": [
-        {
-          "label": "数据安全",
-          "value": "事务原子提交 + 删前自动备份"
-        },
-        {
-          "label": "同步衔接",
-          "value": "零改动小程序服务端自动差分同步"
-        },
-        {
-          "label": "验证覆盖",
-          "value": "功能单测 + 关联回归 + 面板实机截图"
-        }
-      ],
-      "title": "账户页：支持单昵称归并改名或彻底删除并自动同步小程序"
-    },
-    "stats": "4 文件 · +581 / -0",
-    "status": "ok",
-    "updated_at": "2026-12-31T05:55:50.872299+00:00"
+    "updated_at": "2026-12-31T05:57:01.741373+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
