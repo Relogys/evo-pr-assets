@@ -10911,6 +10911,141 @@
     "status": "ok",
     "updated_at": "2026-12-31T15:57:00.909391+00:00"
   },
+  "Relogys/Evo#133": {
+    "asset_path": "relogys/evo/pr_133.png",
+    "branch": "stitch/fix-hdr-ocr-and-xp-entry-fee-tolerance-jm1-88a67216-39db-48d6-a21e-14b7cde28690",
+    "head_sha": "30ce8da7d9b777e335bcf4cafba9125dc2b45d01",
+    "input_hash": "spec:1b50ab5226ad",
+    "mode": "spec",
+    "spec": {
+      "after": "将按需 HDR LUT 归一化下沉至公共 ocr 模块并在大厅与经验值页单次复用，同时在四格 RP 严格闭环且反推入场费合法时容忍入场费单格误读正常落库。",
+      "before": "开启 HDR 后未映射发灰帧送入主战绩 OCR 导致大厅小字漏读，同时经验值页即使四格 RP 严格闭环，也会因入场费单格误读触发校验报错而被整页拒收。",
+      "changes": [
+        {
+          "desc": "将 normalize_hdr_frame 与 _hdr_lut 下沉至 code/ocr.py 并由 pack_ocr.py 直接复用导出，消除重复维护。",
+          "title": "公共 HDR LUT 下沉"
+        },
+        {
+          "desc": "在 LobbyReader.read 与 xp_page.read_rp / read_xp 入口按帧归一化一次，SDR 与暗场帧零拷贝直通。",
+          "title": "大厅与经验值页接入"
+        },
+        {
+          "desc": "仅在四格 RP 闭环、名次有效、定级分非负、入场费为负且反推值在 -150 到 0 内时放行入场费误读。",
+          "title": "四格闭环入场费容错"
+        },
+        {
+          "desc": "补齐简英正向放行、七类反向守卫以及单次 HDR 归一化与 SDR 零拷贝契约测试，覆盖全部主链路。",
+          "title": "离线契约与回归测试"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 双层护航"
+      ],
+      "metrics": [
+        {
+          "label": "生产改动文件",
+          "value": "4 个"
+        },
+        {
+          "label": "SDR 帧开销",
+          "value": "零拷贝"
+        },
+        {
+          "label": "离线单测通过",
+          "value": "44+ 项"
+        }
+      ],
+      "specs": [
+        {
+          "label": "入场费反推区间",
+          "value": "-150 ~ 0"
+        },
+        {
+          "label": "归一化频率",
+          "value": "每帧 1 次"
+        },
+        {
+          "label": "静态门禁",
+          "value": "ci_checks + ruff"
+        }
+      ],
+      "title": "HDR 归一化复用与经验值页入场费容错"
+    },
+    "stats": "6 文件 · +312 / -53",
+    "status": "ok",
+    "updated_at": "2026-12-31T15:58:45.903105+00:00"
+  },
+  "Relogys/Evo#134": {
+    "asset_path": "relogys/evo/pr_134.png",
+    "branch": "stitch/fix-webview2-nav-retry-fallback-jm1-069d15ae-bf16-4c3b-8aab-23c931afb95f",
+    "head_sha": "26a076707e5f0f6a2c5d1a5c81cb245865226fc3",
+    "input_hash": "spec:98e37a19ba4b",
+    "mode": "spec",
+    "spec": {
+      "after": "本机导航失败立即输出 EVO_LOGW 并后台 0.5 秒探活端口，自动执行最多 2 次短退避重载；耗尽后渲染深色无边框兜底页，内嵌拖动标题栏、最小化关闭与安全本机恢复按钮。",
+      "before": "无边框窗口遭遇本机连接中断时，导航失败回调零日志且未覆盖 Unknown 与 UnexpectedError，也不做自动重试，重试失败后停留在原生白屏错误页导致窗口无法拖动、刷新或关闭。",
+      "changes": [
+        {
+          "desc": "覆盖 Unknown 与 UnexpectedError 等本机失败状态，立即打 EVO_LOGW 并在后台线程 0.5s 探活端口区分进程离线与代理干扰。",
+          "title": "补齐导航失败告警与后台探活"
+        },
+        {
+          "desc": "在 UI 线程最多调度 2 次短退避重载，于新导航开始、面板成功加载、托盘唤回及窗口退出时统一取消定时器防悬空回调。",
+          "title": "新增短退避自动 Reload 闭环"
+        },
+        {
+          "desc": "重试耗尽后移除启动画面并调用 NavigateToString 渲染深色兜底页，内嵌可拖动标题栏、关闭按钮与代理加速器排查提示。",
+          "title": "渲染深色无边框本地兜底页"
+        },
+        {
+          "desc": "仅暴露无参 reload_panel 与 open_panel_in_browser 操作构造期固化本机地址，拒绝网页传参并同步补齐离线契约单测。",
+          "title": "白名单门面安全导出恢复接口"
+        }
+      ],
+      "checks": [
+        "轻量自核: 通过",
+        "Red-on-base: 通过",
+        "容错: 闭环兜底"
+      ],
+      "metrics": [
+        {
+          "label": "自动重载",
+          "note": "0.8s / 1.6s 短退避",
+          "value": "最多 2 次"
+        },
+        {
+          "label": "端口探活",
+          "note": "后台守护线程非阻塞",
+          "value": "0.5s 异步"
+        },
+        {
+          "label": "门面隔离",
+          "note": "固化本机 URL 禁传参",
+          "value": "+2 白名单"
+        }
+      ],
+      "specs": [
+        {
+          "label": "改动范围",
+          "value": "3 个文件"
+        },
+        {
+          "label": "锁内规范",
+          "value": "零阻塞 IO"
+        },
+        {
+          "label": "兜底配色",
+          "value": "深色主题一致"
+        }
+      ],
+      "title": "WebView2 本机导航失败自愈与深色无边框兜底页"
+    },
+    "stats": "3 文件 · +543 / -8",
+    "status": "ok",
+    "updated_at": "2026-12-31T15:58:51.941713+00:00"
+  },
   "Relogys/Evo#14": {
     "asset_path": "relogys/evo/pr_14.png",
     "branch": "stitch/fix-hub-api-read-capped-bytes-jm0-0d5ffd8e-19db-413f-8753-0c0d4e28a9b7",
