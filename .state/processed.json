@@ -9618,6 +9618,66 @@
     "status": "ok",
     "updated_at": "2027-01-01T04:53:22.622178+00:00"
   },
+  "Evo-Apex/Evo#400": {
+    "asset_path": "evo-apex/evo/pr_400.png",
+    "branch": "feat/beta-pass-gate",
+    "head_sha": "156d28740dd16c6277cf649f310b5c286a5a0baf",
+    "input_hash": "spec:cbeac7e5a15a",
+    "mode": "spec",
+    "spec": {
+      "after": "新增离线 Ed25519 签发工具与默认关闭的启动门控，在接触数据库前核验白名单并提供 14 天加密宽限；未通过时零改库零写登录态，仅内测构建开启。",
+      "before": "内测包外发缺少离线可验签的访问约束，测试员白名单管理依赖额外服务端改造或明文配置；未授权启动还会提前建库或写入登录态，污染玩家原有战绩数据。",
+      "changes": [
+        "tools/sign_beta_pass.py：离线生成仓外私钥与脱敏哈希清单，支持 txt/csv 导入与签发验签自检",
+        "code/beta_pass.py：懒加载 Ed25519 验签、防回滚远程拉取、GET /v1/me 核验与 14 天 DPAPI 宽限",
+        "code/beta_gate_ui.py：纯标准库本地门控页与 WebView2 绿色运行时兜底，零导入数据库与面板模块",
+        "code/account.py 与 build.py：拆分零落盘登录核验，打包期自动拦截私钥与散落清单防误入正式包"
+      ],
+      "checks": [
+        "跨模审计: 通过",
+        "功能单测: 通过",
+        "安全: 默认关"
+      ],
+      "kicker": "TRUSTED BETA GATE",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "未通过门控时原 evo.db 零改动",
+          "value": "0 改库"
+        },
+        {
+          "accent": false,
+          "label": "离线签名脱敏哈希且零明文邮箱",
+          "value": "Ed25519"
+        },
+        {
+          "accent": false,
+          "label": "DPAPI 加密缓存防断网误拦",
+          "value": "14 天宽限"
+        }
+      ],
+      "module": "内测打包与启动门控",
+      "note": "51 项专项单测与 115 组回归全绿，正式版默认关闭不影响免登录离线使用",
+      "specs": [
+        {
+          "key": "默认状态",
+          "value": "正式版关闭零冷启动开销"
+        },
+        {
+          "key": "零副作用",
+          "value": "先验白名单再写登录与认领主库"
+        },
+        {
+          "key": "改动边界",
+          "value": "零新增依赖不改账户服务端"
+        }
+      ],
+      "title": "内测版新增离线验签通行证与白名单门控"
+    },
+    "stats": "13 文件 · +2743 / -6",
+    "status": "ok",
+    "updated_at": "2027-01-01T15:21:07.105823+00:00"
+  },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
     "branch": "stitch/fix-runasadmin-fallback-and-window-offset-jm0-7d226368-adb9-4877-9fa0-60c5cfcdcfbc",
