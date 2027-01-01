@@ -9496,7 +9496,7 @@
   "Evo-Apex/Evo#397": {
     "asset_path": "evo-apex/evo/pr_397.png",
     "branch": "stitch/fix-hdr-ocr-and-xp-entry-fee-tolerance-jm1-88a67216-39db-48d6-a21e-14b7cde28690",
-    "head_sha": "30ce8da7d9b777e335bcf4cafba9125dc2b45d01",
+    "head_sha": "c7ec483edb58564e309353e02ae57790763e36d8",
     "input_hash": "spec:c97a9ba6dcad",
     "mode": "spec",
     "spec": {
@@ -9555,9 +9555,68 @@
       ],
       "title": "HDR 归一化复用与经验值页入场费容错"
     },
-    "stats": "6 文件 · +312 / -53",
+    "stats": "6 文件 · +319 / -53",
     "status": "ok",
-    "updated_at": "2027-01-01T03:56:13.911769+00:00"
+    "updated_at": "2027-01-01T04:53:31.977368+00:00"
+  },
+  "Evo-Apex/Evo#398": {
+    "asset_path": "evo-apex/evo/pr_398.png",
+    "branch": "feat/hdr-status-detection",
+    "head_sha": "8a3f12fd28e27de916d6802bd8675b10495d20a3",
+    "input_hash": "spec:650cf0f084ab",
+    "mode": "spec",
+    "spec": {
+      "after": "只读系统接口得到开 关 未知三态 总览页与开箱页开启时弹提示条 状态变化只记一行日志 开箱待核对原因带上 HDR 排查提示 读不到记未知不误判",
+      "before": "开着 HDR 时截屏过曝 开箱数量与箱型容易漏读 但日志和面板里看不出玩家有没有开 HDR 只能靠猜",
+      "changes": [
+        "code/game_window.py：新增三态 HDR 检测 并接入 game_screen 与 panel_view 及状态变化日志",
+        "code/pack_watcher.py：启动行 选择页告警与待核对原因追加 HDR 信息 带 2 秒缓存",
+        "panel 模板：总览页与开箱页新增 HDR 提示条 复用 10 秒轮询"
+      ],
+      "checks": [
+        "独立审计: 通过",
+        "单测: 作者 Windows 实测",
+        "隐私: 不记玩家名与路径"
+      ],
+      "kicker": "HDR DIAGNOSTICS",
+      "metrics": [
+        {
+          "accent": true,
+          "label": "开 关 未知 读不到绝不当作关",
+          "value": "三态"
+        },
+        {
+          "accent": false,
+          "label": "开箱轮询不重复查系统接口",
+          "value": "2s 缓存"
+        },
+        {
+          "accent": false,
+          "label": "只读 Win32 接口 不注入游戏",
+          "value": "零依赖"
+        }
+      ],
+      "module": "显示与开箱",
+      "note": "未在真实开着 HDR 的机器上跑整局 建议合并后实机开关一次 HDR 核对",
+      "specs": [
+        {
+          "key": "系统接口",
+          "value": "DisplayConfigGetDeviceInfo 只读"
+        },
+        {
+          "key": "改动规模",
+          "value": "7 个文件 +354 -18"
+        },
+        {
+          "key": "新增依赖",
+          "value": "零"
+        }
+      ],
+      "title": "Windows HDR 三态检测与开箱排障提示"
+    },
+    "stats": "7 文件 · +354 / -18",
+    "status": "ok",
+    "updated_at": "2027-01-01T04:53:22.622178+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
