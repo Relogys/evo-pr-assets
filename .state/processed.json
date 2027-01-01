@@ -9437,7 +9437,7 @@
   "Evo-Apex/Evo#392": {
     "asset_path": "evo-apex/evo/pr_392.png",
     "branch": "fix/aspect-16x11-guess",
-    "head_sha": "fb8662f168fc779efef83e9f31eedb3a32484570",
+    "head_sha": "3167477ceccacabfdc98b3606917b7644293ffcf",
     "input_hash": "spec:21347488874e",
     "mode": "spec",
     "spec": {
@@ -9489,9 +9489,9 @@
       ],
       "title": "自动比例投票补入 16比11 候选并保持非官方语义"
     },
-    "stats": "2 文件 · +35 / -6",
+    "stats": "2 文件 · +62 / -14",
     "status": "ok",
-    "updated_at": "2026-12-31T09:33:18.580866+00:00"
+    "updated_at": "2027-01-01T15:33:15.338792+00:00"
   },
   "Evo-Apex/Evo#397": {
     "asset_path": "evo-apex/evo/pr_397.png",
@@ -9621,7 +9621,7 @@
   "Evo-Apex/Evo#400": {
     "asset_path": "evo-apex/evo/pr_400.png",
     "branch": "feat/beta-pass-gate",
-    "head_sha": "156d28740dd16c6277cf649f310b5c286a5a0baf",
+    "head_sha": "577b6c2e4fbfa384ee1ae24fe909d81388e83d34",
     "input_hash": "spec:cbeac7e5a15a",
     "mode": "spec",
     "spec": {
@@ -9676,7 +9676,7 @@
     },
     "stats": "13 文件 · +2743 / -6",
     "status": "ok",
-    "updated_at": "2027-01-01T15:21:07.105823+00:00"
+    "updated_at": "2027-01-01T15:33:14.928359+00:00"
   },
   "Relogys/Evo#100": {
     "asset_path": "relogys/evo/pr_100.png",
