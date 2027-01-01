@@ -11039,7 +11039,7 @@
   "Relogys/Evo#133": {
     "asset_path": "relogys/evo/pr_133.png",
     "branch": "stitch/fix-hdr-ocr-and-xp-entry-fee-tolerance-jm1-88a67216-39db-48d6-a21e-14b7cde28690",
-    "head_sha": "30ce8da7d9b777e335bcf4cafba9125dc2b45d01",
+    "head_sha": "c7ec483edb58564e309353e02ae57790763e36d8",
     "input_hash": "spec:1b50ab5226ad",
     "mode": "spec",
     "spec": {
@@ -11098,9 +11098,9 @@
       ],
       "title": "HDR 归一化复用与经验值页入场费容错"
     },
-    "stats": "6 文件 · +312 / -53",
+    "stats": "6 文件 · +319 / -53",
     "status": "ok",
-    "updated_at": "2026-12-31T15:58:45.903105+00:00"
+    "updated_at": "2027-01-01T10:00:08.848956+00:00"
   },
   "Relogys/Evo#134": {
     "asset_path": "relogys/evo/pr_134.png",
